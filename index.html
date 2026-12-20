@@ -922,7 +922,7 @@
           <label class="toggle"><input type="checkbox" id="soundToggle" checked /><span class="toggle-ui"></span></label>
         </div>
         <div class="settings-row">
-          <div class="setting-info"><div class="name">إشعارات المتصفح</div><div class="desc">تنبيهك حتى لو كنت في تبويب آخر</div></div>
+          <div class="setting-info"><div class="name">إشعارات التنبيه</div><div class="desc">تنبيهك عند انتهاء المرحلة حتى لو كان التطبيق في الخلفية</div></div>
           <label class="toggle"><input type="checkbox" id="notifyToggle" /><span class="toggle-ui"></span></label>
         </div>
         <div class="settings-row">
@@ -1112,12 +1112,74 @@
     } catch (e) {}
   }
 
+  // ---------- Native Android notifications (Capacitor) ----------
+  const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  const LN = () => (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) || null;
+  const PHASE_NOTIF_ID = 1001;
+
+  async function initNativeNotifications() {
+    if (!NATIVE || !LN()) return;
+    try {
+      await LN().createChannel({
+        id: 'sakoon-phase',
+        name: 'تنبيهات مراحل الدراسة',
+        description: 'إشعارات عند انتهاء جلسات الدراسة والراحة',
+        importance: 5,
+        sound: 'default',
+        vibration: true,
+        visibility: 1
+      });
+    } catch (e) {}
+  }
+
+  async function cancelPhaseNotification() {
+    if (!NATIVE || !LN()) return;
+    try {
+      await LN().cancel({ notifications: [{ id: PHASE_NOTIF_ID }] });
+    } catch (e) {}
+  }
+
+  async function schedulePhaseNotification() {
+    if (!NATIVE || !LN() || !state.notify || !state.running || !state.endAt) return;
+    try {
+      await cancelPhaseNotification();
+      const plan = currentPlan();
+      const phase = currentPhase();
+      const next = plan[(state.phaseIndex + 1) % plan.length];
+      const title = phase.type === 'focus' ? 'انتهت جلسة الدراسة ✅' : 'انتهت الراحة ☕';
+      const body = 'حان وقت: ' + phaseLabelText(next) + ' (' + next.minutes + ' دقيقة)';
+      await LN().schedule({
+        notifications: [{
+          id: PHASE_NOTIF_ID,
+          title,
+          body,
+          scheduleAt: new Date(state.endAt),
+          channelId: 'sakoon-phase',
+          sound: 'default',
+          allowWhileIdle: true
+        }]
+      });
+    } catch (e) {}
+  }
+
   async function notifyUser(title, body) {
-    if (!state.notify || !('Notification' in window)) return;
+    if (!state.notify) return;
+    if (NATIVE) return; // background delivery is handled by the scheduled native notification
+    if (!('Notification' in window)) return;
     try { if (Notification.permission === 'granted') new Notification(title, { body }); } catch (e) {}
   }
 
   async function ensureNotificationPermission() {
+    if (NATIVE) {
+      if (!LN()) return false;
+      try {
+        const perm = await LN().checkPermissions();
+        if (perm.display === 'granted') return true;
+        if (perm.display === 'denied') { showToast('تم حظر الإشعارات من إعدادات الأندرويد.'); return false; }
+        const res = await LN().requestPermissions();
+        return res.display === 'granted';
+      } catch (e) { return false; }
+    }
     if (!('Notification' in window)) { showToast('المتصفح لا يدعم الإشعارات.'); return false; }
     if (Notification.permission === 'granted') return true;
     if (Notification.permission === 'denied') { showToast('تم حظر الإشعارات من إعدادات المتصفح.'); return false; }
@@ -1346,11 +1408,13 @@
     state.running = true;
     state.endAt = Date.now() + state.remainingMs;
     saveState(); render(); startTick();
+    schedulePhaseNotification();
   }
 
   function pauseTimer() {
     if (state.running && state.endAt) state.remainingMs = Math.max(0, state.endAt - Date.now());
     state.running = false; state.endAt = null;
+    cancelPhaseNotification();
     stopTick(); saveState(); render();
   }
 
@@ -1400,6 +1464,7 @@
 
   function handlePhaseComplete() {
     stopTick();
+    cancelPhaseNotification();
     state.running = false; state.endAt = null; state.remainingMs = 0;
     const plan = currentPlan();
     const phase = currentPhase();
@@ -1492,8 +1557,14 @@
       if (e.target.checked) {
         const ok = await ensureNotificationPermission();
         state.notify = ok; e.target.checked = ok;
-        if (ok) showToast('تم تفعيل إشعارات المتصفح.');
-      } else state.notify = false;
+        if (ok) {
+          showToast(NATIVE ? 'تم تفعيل إشعارات الأندرويد.' : 'تم تفعيل إشعارات المتصفح.');
+          schedulePhaseNotification();
+        }
+      } else {
+        state.notify = false;
+        cancelPhaseNotification();
+      }
       saveState();
     });
     el.autoToggle.addEventListener('change', e => { state.autoNext = e.target.checked; saveState(); });
@@ -1543,8 +1614,10 @@
         delete state._simCursor;
         if (state.autoNext) {
           state.running = true; state.endAt = nextEnd; startTick();
+          schedulePhaseNotification();
         } else {
           state.running = false; state.endAt = null;
+          cancelPhaseNotification();
           state.remainingMs = phaseDurationMs(nextPhase);
           showToast('انتهت مرحلة أثناء غيابك. جاهز للمرحلة التالية.');
         }
@@ -1568,8 +1641,9 @@
     if (state.running && state.endAt) {
       const now = Date.now();
       if (now >= state.endAt) catchUpMissedPhases(now);
-      else { state.remainingMs = state.endAt - now; startTick(); }
+      else { state.remainingMs = state.endAt - now; startTick(); schedulePhaseNotification(); }
     }
+    initNativeNotifications();
     bindTasks();
     bindEvents();
     updateClock();

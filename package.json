@@ -1,0 +1,19 @@
+{
+  "name": "sakoon-study",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sakoon study timer PWA and Android APK wrapper",
+  "scripts": {
+    "build:web": "node scripts/copy-web.js",
+    "cap:add:android": "npx cap add android",
+    "cap:sync": "npm run build:web && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "6.2.1",
+    "@capacitor/core": "6.2.1",
+    "@capacitor/local-notifications": "6.1.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "6.2.1"
+  }
+}

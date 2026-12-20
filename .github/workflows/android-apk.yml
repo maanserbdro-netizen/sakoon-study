@@ -1,0 +1,131 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'sw.js'
+      - 'manifest.webmanifest'
+      - 'icon.svg'
+      - 'package.json'
+      - 'capacitor.config.json'
+      - 'scripts/**'
+      - '.github/workflows/android-apk.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install web + capacitor dependencies
+        run: npm install
+
+      - name: Prepare www folder
+        run: npm run build:web
+
+      - name: Add/sync Android platform
+        run: |
+          if [ ! -d android ]; then npx cap add android; fi
+          npx cap sync android
+
+      - name: Ensure notification permissions
+        run: |
+          MF=android/app/src/main/AndroidManifest.xml
+          if ! grep -q 'android.permission.POST_NOTIFICATIONS' "$MF"; then
+            sed -i 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android"#<manifest xmlns:android="http://schemas.android.com/apk/res/android"\n    xmlns:tools="http://schemas.android.com/tools"#' "$MF"
+            sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.WAKE_LOCK" />\n    <application#' "$MF"
+          fi
+          cat "$MF" | head -n 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Generate signing keystore if absent
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
+            KEYTOOL="$(dirname $(dirname $(readlink -f $(which java))))/bin/keytool"
+            "$KEYTOOL" -genkeypair -v -keystore sakoon-release.jks \
+              -alias sakoon -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass 'sakoon1234' -keypass 'sakoon1234' \
+              -dname "CN=Sakoon, OU=Study, O=Sakoon, L=Algiers, ST=Algiers, C=DZ" || \
+            keytool -genkeypair -v -keystore sakoon-release.jks \
+              -alias sakoon -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass 'sakoon1234' -keypass 'sakoon1234' \
+              -dname "CN=Sakoon, OU=Study, O=Sakoon, L=Algiers, ST=Algiers, C=DZ"
+            if [ ! -f sakoon-release.jks ]; then
+              echo "Keystore was not generated" && exit 1
+            fi
+            B64=$(base64 -w 0 sakoon-release.jks)
+            gh secret set ANDROID_KEYSTORE_BASE64 --repo "$GITHUB_REPOSITORY" --body "$B64"
+            gh secret set ANDROID_KEYSTORE_PASSWORD --repo "$GITHUB_REPOSITORY" --body "sakoon1234"
+            gh secret set ANDROID_KEY_ALIAS --repo "$GITHUB_REPOSITORY" --body "sakoon"
+            gh secret set ANDROID_KEY_PASSWORD --repo "$GITHUB_REPOSITORY" --body "sakoon1234"
+          else
+            echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > sakoon-release.jks
+          fi
+
+      - name: Configure signing
+        run: |
+          APP=android/app/build.gradle
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('android/app/build.gradle')
+          s = p.read_text()
+          if 'signingConfigs' not in s:
+              marker = 'android {'
+              block = """android {
+    signingConfigs {
+        release {
+            storeFile file('../sakoon-release.jks')
+            storePassword 'sakoon1234'
+            keyAlias 'sakoon'
+            keyPassword 'sakoon1234'
+        }
+    }
+"""
+              s = s.replace(marker, block, 1)
+          if 'signingConfig signingConfigs.release' not in s:
+              s = s.replace('buildTypes {\n        release {', 'buildTypes {\n        release {\n            signingConfig signingConfigs.release', 1)
+          p.write_text(s)
+          print('signing configured')
+          PY
+          mv sakoon-release.jks android/sakoon-release.jks
+
+      - name: Build signed APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sakoon-release-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+
+      - name: Create GitHub Release with APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: سكون v1.0.0 — تطبيق أندرويد
+          body: |
+            تطبيق سكون للدراسة على الأندرويد مع إشعارات أصلية.
+
+            التثبيت: حمّل ملف APK ثم افتحه واسمح بالتثبيت من مصادر غير معروفة.
+          files: android/app/build/outputs/apk/release/app-release.apk
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
