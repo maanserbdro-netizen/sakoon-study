@@ -40,36 +40,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Generate signing keystore if absent
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Verify signing keystore
         run: |
-          if [ -z "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
-            KEYTOOL="$(dirname $(dirname $(readlink -f $(which java))))/bin/keytool"
-            "$KEYTOOL" -genkeypair -v -keystore sakoon-release.jks \
-              -alias sakoon -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass 'sakoon1234' -keypass 'sakoon1234' \
-              -dname "CN=Sakoon, OU=Study, O=Sakoon, L=Algiers, ST=Algiers, C=DZ" || \
-            keytool -genkeypair -v -keystore sakoon-release.jks \
-              -alias sakoon -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass 'sakoon1234' -keypass 'sakoon1234' \
-              -dname "CN=Sakoon, OU=Study, O=Sakoon, L=Algiers, ST=Algiers, C=DZ"
-            if [ ! -f sakoon-release.jks ]; then
-              echo "Keystore was not generated" && exit 1
-            fi
-            B64=$(base64 -w 0 sakoon-release.jks)
-            gh secret set ANDROID_KEYSTORE_BASE64 --repo "$GITHUB_REPOSITORY" --body "$B64"
-            gh secret set ANDROID_KEYSTORE_PASSWORD --repo "$GITHUB_REPOSITORY" --body "sakoon1234"
-            gh secret set ANDROID_KEY_ALIAS --repo "$GITHUB_REPOSITORY" --body "sakoon"
-            gh secret set ANDROID_KEY_PASSWORD --repo "$GITHUB_REPOSITORY" --body "sakoon1234"
-          else
-            echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > sakoon-release.jks
-          fi
+          test -f sakoon-release.p12 || (echo "Missing sakoon-release.p12" && exit 1)
 
       - name: Configure signing
         run: |
           python3 scripts/configure-signing.py
-          mv sakoon-release.jks android/sakoon-release.jks
+          mv sakoon-release.p12 android/sakoon-release.p12
 
       - name: Build signed APK
         run: |

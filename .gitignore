@@ -4,3 +4,4 @@ android/
 .DS_Store
 *.iml
 .gradle/
+!sakoon-release.p12

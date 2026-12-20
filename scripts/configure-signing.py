@@ -8,7 +8,8 @@ if 'signingConfigs' not in s:
     block = """android {
     signingConfigs {
         release {
-            storeFile file('../sakoon-release.jks')
+            storeFile file('../sakoon-release.p12')
+            storeType 'PKCS12'
             storePassword 'sakoon1234'
             keyAlias 'sakoon'
             keyPassword 'sakoon1234'
