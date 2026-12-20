@@ -1,9 +1,12 @@
-const CACHE = 'sakoon-v3';
+const CACHE = 'sakoon-v4';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './icon.svg'
+  './icon.svg',
+  './icon-192.png',
+  './icon-512.png',
+  './apple-touch-icon.png'
 ];
 
 self.addEventListener('install', (event) => {
