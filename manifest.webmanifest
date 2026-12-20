@@ -1,0 +1,20 @@
+{
+  "name": "سكون — رفيق الدراسة",
+  "short_name": "سكون",
+  "description": "تطبيق دراسة بالتوقيت والمهام يعمل على الهاتف والحاسوب",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#182724",
+  "theme_color": "#1a2e2a",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
