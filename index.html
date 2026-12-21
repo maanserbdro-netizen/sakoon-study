@@ -116,6 +116,28 @@
       color: var(--ink-muted);
       font-size: 14px;
     }
+    .brand-credit {
+      margin-top: 6px !important;
+      font-size: 11px !important;
+      color: #8ea39d !important;
+      letter-spacing: 0.2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .brand-credit::before {
+      content: "";
+      width: 18px;
+      height: 1px;
+      background: rgba(215,168,110,0.55);
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .brand-credit span {
+      color: #d8c6a8;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
     .header-meta {
       display: flex;
       align-items: center;
@@ -784,6 +806,7 @@
         <div>
           <h1>سكون</h1>
           <p>رفيقك للدراسة بتركيز وهدوء</p>
+          <p class="brand-credit">صنع <span>maanser badro</span></p>
         </div>
       </div>
       <div class="header-meta">
@@ -1097,18 +1120,41 @@
       if (!Ctx) return;
       const ctx = new Ctx();
       const now = ctx.currentTime;
-      [523.25, 659.25, 783.99].forEach((freq,i) => {
-        const o = ctx.createOscillator();
-        const g = ctx.createGain();
-        o.type = 'sine';
-        o.frequency.value = freq;
-        g.gain.setValueAtTime(0.0001, now + i*0.18);
-        g.gain.exponentialRampToValueAtTime(0.12, now + i*0.18 + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + i*0.18 + 0.35);
-        o.connect(g); g.connect(ctx.destination);
-        o.start(now + i*0.18); o.stop(now + i*0.18 + 0.36);
-      });
-      setTimeout(() => { ctx.close && ctx.close(); }, 1200);
+      // Loud, clear alarm pattern (repeats 3 times)
+      const pattern = [880, 988, 1174.66, 988, 880];
+      const rounds = 3;
+      let t = now;
+      for (let r = 0; r < rounds; r++) {
+        pattern.forEach((freq) => {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = 'square';
+          o.frequency.setValueAtTime(freq, t);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.75, t + 0.01);
+          g.gain.setValueAtTime(0.75, t + 0.12);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.start(t);
+          o.stop(t + 0.17);
+          t += 0.18;
+        });
+        t += 0.18; // small pause between rounds
+      }
+      // Final long tone
+      const o2 = ctx.createOscillator();
+      const g2 = ctx.createGain();
+      o2.type = 'sine';
+      o2.frequency.setValueAtTime(1318.5, t);
+      g2.gain.setValueAtTime(0.0001, t);
+      g2.gain.exponentialRampToValueAtTime(0.85, t + 0.02);
+      g2.gain.setValueAtTime(0.85, t + 0.45);
+      g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+      o2.connect(g2); g2.connect(ctx.destination);
+      o2.start(t); o2.stop(t + 0.72);
+      const total = (t - now) + 0.9;
+      setTimeout(() => { try { ctx.close(); } catch (e) {} }, Math.ceil(total * 1000));
     } catch (e) {}
   }
 

@@ -6,10 +6,10 @@
 https://maanserbdro-netizen.github.io/sakoon-study/
 
 ## تحميل تطبيق الأندرويد APK (مع إشعارات أصلية)
-**رابط مباشر للتحميل:**
-https://github.com/maanserbdro-netizen/sakoon-study/releases/download/v1.0.0/app-release.apk
+**رابط مباشر للتحميل (آخر إصدار):**
+https://github.com/maanserbdro-netizen/sakoon-study/releases/latest/download/app-release.apk
 
-صفحة الإصدار: https://github.com/maanserbdro-netizen/sakoon-study/releases/tag/v1.0.0
+صفحة الإصدارات: https://github.com/maanserbdro-netizen/sakoon-study/releases/latest
 
 ### تثبيت APK على الأندرويد
 1. افتح رابط التحميل من متصفح الهاتف.

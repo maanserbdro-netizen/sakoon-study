@@ -64,10 +64,11 @@ jobs:
       - name: Create GitHub Release with APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: سكون v1.0.0 — تطبيق أندرويد
+          tag_name: v1.0.1
+          name: سكون v1.0.1 — تطبيق أندرويد
           body: |
             تطبيق سكون للدراسة على الأندرويد مع إشعارات أصلية.
+            تحديث: صوت تنبيه أقوى عند انتهاء العد + إضافة اسم المصمم في الواجهة.
 
             التثبيت: حمّل ملف APK ثم افتحه واسمح بالتثبيت من مصادر غير معروفة.
           files: android/app/build/outputs/apk/release/app-release.apk
