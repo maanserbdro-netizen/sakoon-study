@@ -53,7 +53,18 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon
+          # Maven Central sometimes returns 429; retry a few times before failing.
+          for attempt in 1 2 3; do
+            echo "Build attempt $attempt"
+            if ./gradlew assembleRelease --no-daemon; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Retrying after dependency fetch failure..."
+              sleep 30
+            fi
+          done
+          exit 1
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
