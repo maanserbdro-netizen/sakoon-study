@@ -745,7 +745,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
       flex-wrap: wrap;
     }
     .material-head label {
@@ -753,10 +753,20 @@
       font-weight: 700;
       color: var(--ink-muted);
     }
+    .material-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     .btn-small {
       padding: 8px 12px;
       font-size: 12px;
       min-width: auto;
+    }
+    .btn-ok {
+      background: rgba(127,198,166,0.14);
+      border-color: rgba(127,198,166,0.35);
+      color: #bfe6d4;
     }
     .material-file {
       font-size: 12px;
@@ -764,6 +774,41 @@
       margin-bottom: 10px;
       word-break: break-word;
     }
+    .pdf-select-wrap { margin-bottom: 10px; }
+    .pdf-select-wrap label {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
+    }
+    .pdf-list {
+      margin: 8px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .pdf-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--ink-dim);
+      background: rgba(0,0,0,0.12);
+      border-radius: 8px;
+      padding: 7px 9px;
+    }
+    .pdf-list-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pdf-remove {
+      background: none;
+      border: none;
+      color: #d99b8e;
+      cursor: pointer;
+      font-size: 11px;
+      padding: 2px 4px;
+      flex-shrink: 0;
+    }
+    .pdf-remove:hover { color: #f0b3a6; }
     .page-range {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1044,11 +1089,18 @@
 
           <div class="material-box">
             <div class="material-head">
-              <label>مادة الدراسة (PDF)</label>
-              <button class="btn btn-small" id="pickPdfBtn" type="button">إضافة PDF</button>
-              <input id="pdfInput" type="file" accept="application/pdf" style="display:none" />
+              <label>محاضرات الدراسة (PDF)</label>
+              <div class="material-actions">
+                <button class="btn btn-small" id="pickPdfBtn" type="button">إضافة PDF</button>
+                <button class="btn btn-small btn-ok" id="pdfOkBtn" type="button">حسناً</button>
+              </div>
+              <input id="pdfInput" type="file" accept="application/pdf" multiple style="display:none" />
             </div>
-            <div class="material-file" id="pdfFileName">لم يتم اختيار ملف بعد</div>
+            <div class="material-file" id="pdfFileName">لم يتم اختيار محاضرة بعد</div>
+            <div class="pdf-select-wrap">
+              <label for="pdfSelect">المحاضرة المعتمدة للأسئلة</label>
+              <select class="input" id="pdfSelect"><option value="">لا توجد محاضرات مضافة</option></select>
+            </div>
             <div class="page-range">
               <div class="field" style="margin:0">
                 <label for="pageFrom">من صفحة</label>
@@ -1059,7 +1111,8 @@
                 <input class="input" id="pageTo" type="number" min="1" placeholder="9" />
               </div>
             </div>
-            <div class="material-hint" id="pdfHint">سيتم توليد أسئلة مراجعة من الصفحات المحددة بناءً على محتوى الـ PDF.</div>
+            <div class="pdf-list" id="pdfList"></div>
+            <div class="material-hint" id="pdfHint">يمكنك إضافة أكثر من محاضرة، ثم اختيار المحاضرة المطلوبة والضغط «حسناً». الأسئلة تُبنى من الصفحات المحددة في المحاضرة المعتمدة.</div>
           </div>
         </section>
 
@@ -1215,6 +1268,8 @@
       lightSecondary1: '',
       lightSecondary2: '',
       pdfName: '',
+      pdfFiles: [],
+      activePdfId: '',
       pageFrom: '',
       pageTo: '',
       lastAnswers: {},
@@ -1235,6 +1290,7 @@
       const parsed = JSON.parse(raw);
       const base = defaultState();
       const merged = { ...base, ...parsed, deepSecondaryTasks: { ...base.deepSecondaryTasks, ...(parsed.deepSecondaryTasks || {}) } };
+      if (!Array.isArray(merged.pdfFiles)) merged.pdfFiles = [];
       if (merged.lastDate !== todayKey()) {
         merged.completedFocusSessions = 0;
         merged.completedCycles = 0;
@@ -1272,7 +1328,7 @@
   }
 
   const el = {};
-  const ids = ['clockTime','clockDate','statusDot','statusText','modeDeepBtn','modeLightBtn','phaseLabel','phaseLabelText','sessionTitle','timeDisplay','timeSub','stepCounter','ringProgress','startPauseBtn','resetBtn','skipBtn','stepsBar','progressPercent','mainTaskWrap','mainTaskLabel','mainTask','secondaryTaskWrap','secondaryTask','cycleGoalWrap','cycleGoal','lightSecondary1Wrap','lightSecondary1','lightSecondary2Wrap','lightSecondary2','pickPdfBtn','pdfInput','pdfFileName','pageFrom','pageTo','pdfHint','taskHint','statSessions','statMinutes','statCycles','todayLabel','quoteText','quoteAuthor','timeline','planHint','modeNote','soundToggle','notifyToggle','autoToggle','quizModal','quizTitle','quizSub','quizQuestions','quizCloseBtn','quizSaveBtn','toast'];
+  const ids = ['clockTime','clockDate','statusDot','statusText','modeDeepBtn','modeLightBtn','phaseLabel','phaseLabelText','sessionTitle','timeDisplay','timeSub','stepCounter','ringProgress','startPauseBtn','resetBtn','skipBtn','stepsBar','progressPercent','mainTaskWrap','mainTaskLabel','mainTask','secondaryTaskWrap','secondaryTask','cycleGoalWrap','cycleGoal','lightSecondary1Wrap','lightSecondary1','lightSecondary2Wrap','lightSecondary2','pickPdfBtn','pdfOkBtn','pdfInput','pdfFileName','pdfSelect','pdfList','pageFrom','pageTo','pdfHint','taskHint','statSessions','statMinutes','statCycles','todayLabel','quoteText','quoteAuthor','timeline','planHint','modeNote','soundToggle','notifyToggle','autoToggle','quizModal','quizTitle','quizSub','quizQuestions','quizCloseBtn','quizSaveBtn','toast'];
   ids.forEach(id => { el[id] = document.getElementById(id); });
 
   function currentPlan() { return MODES[state.mode].build(); }
@@ -1563,8 +1619,9 @@
     if (document.activeElement !== el.lightSecondary1) el.lightSecondary1.value = state.lightSecondary1 || '';
     if (document.activeElement !== el.lightSecondary2) el.lightSecondary2.value = state.lightSecondary2 || '';
 
-    if (state.pdfName) el.pdfFileName.textContent = 'الملف: ' + state.pdfName;
-    else el.pdfFileName.textContent = 'لم يتم اختيار ملف بعد';
+    renderPdfList();
+    if (state.pdfName) el.pdfFileName.textContent = 'المحاضرة المعتمدة: ' + state.pdfName;
+    else el.pdfFileName.textContent = 'لم يتم اختيار محاضرة بعد';
     if (document.activeElement !== el.pageFrom) el.pageFrom.value = state.pageFrom || '';
     if (document.activeElement !== el.pageTo) el.pageTo.value = state.pageTo || '';
 
@@ -1735,8 +1792,8 @@
     if (state.mode === 'deep') {
       if (phase.type === 'focus' && phase.session) {
         quizzes.push({ kind: 'secondary', taskText: secondaryTaskForPhase(phase) });
-      } else if (phase.type === 'long') {
-        quizzes.push({ kind: 'comprehensive', taskText: mainTaskForQuiz() });
+        // The 4-focus-session cycle ends immediately after session 4 (before the long break).
+        if (phase.session === 4) quizzes.push({ kind: 'comprehensive', taskText: mainTaskForQuiz() });
       }
     } else {
       // Light mode: task group 1 ends after 45+60, group 2 after 90+120.
@@ -1788,28 +1845,103 @@
     });
   }
 
-  async function savePdfFile(file) {
+  async function savePdfFiles(files) {
     const db = await openPdfDb();
-    const buf = await file.arrayBuffer();
+    const saved = [];
+    for (const file of files) {
+      const buf = await file.arrayBuffer();
+      const id = 'pdf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(PDF_STORE, 'readwrite');
+        tx.objectStore(PDF_STORE).put({ id, name: file.name, buf }, id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      saved.push({ id, name: file.name });
+    }
+    db.close();
+    return saved;
+  }
+
+  async function loadPdfFile(id) {
+    const db = await openPdfDb();
+    const get = (key) => new Promise((resolve, reject) => {
+      const tx = db.transaction(PDF_STORE, 'readonly');
+      const req = tx.objectStore(PDF_STORE).get(key);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+    let rec = id ? await get(id) : null;
+    if (!rec) rec = await get('current'); // older single-file version
+    db.close();
+    return rec;
+  }
+
+  async function deletePdfFile(id) {
+    const db = await openPdfDb();
     await new Promise((resolve, reject) => {
       const tx = db.transaction(PDF_STORE, 'readwrite');
-      tx.objectStore(PDF_STORE).put({ name: file.name, buf }, 'current');
+      tx.objectStore(PDF_STORE).delete(id);
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
     });
     db.close();
   }
 
-  async function loadPdfFile() {
-    const db = await openPdfDb();
-    const rec = await new Promise((resolve, reject) => {
-      const tx = db.transaction(PDF_STORE, 'readonly');
-      const req = tx.objectStore(PDF_STORE).get('current');
-      req.onsuccess = () => resolve(req.result || null);
-      req.onerror = () => reject(req.error);
+  function renderPdfList() {
+    if (!el.pdfSelect || !el.pdfList) return;
+    el.pdfSelect.innerHTML = '';
+    el.pdfList.innerHTML = '';
+    if (!state.pdfFiles.length) {
+      const opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = 'لا توجد محاضرات مضافة';
+      el.pdfSelect.appendChild(opt);
+      return;
+    }
+    state.pdfFiles.forEach(f => {
+      const opt = document.createElement('option');
+      opt.value = f.id;
+      opt.textContent = f.name;
+      el.pdfSelect.appendChild(opt);
+
+      const row = document.createElement('div');
+      row.className = 'pdf-list-item';
+      const name = document.createElement('span');
+      name.textContent = f.name;
+      name.title = f.name;
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'pdf-remove';
+      del.textContent = 'حذف';
+      del.dataset.pdfId = f.id;
+      row.appendChild(name);
+      row.appendChild(del);
+      el.pdfList.appendChild(row);
     });
-    db.close();
-    return rec;
+    el.pdfSelect.value = state.activePdfId || state.pdfFiles[0].id;
+  }
+
+  function applySelectedPdf(id) {
+    const file = state.pdfFiles.find(f => f.id === id);
+    if (!file) return;
+    state.activePdfId = file.id;
+    state.pdfName = file.name;
+    saveState();
+    render();
+  }
+
+  async function migrateLegacyPdf() {
+    if (state.pdfFiles.length || !state.pdfName) return;
+    try {
+      const rec = await loadPdfFile('current');
+      if (!rec) return;
+      state.pdfFiles = [{ id: 'current', name: rec.name || state.pdfName }];
+      state.activePdfId = 'current';
+      state.pdfName = rec.name || state.pdfName;
+      saveState();
+      render();
+    } catch (e) {}
   }
 
   let pdfJsReady = null;
@@ -1818,9 +1950,9 @@
     if (pdfJsReady) return pdfJsReady;
     pdfJsReady = new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+      s.src = 'vendor/pdf.min.js';
       s.onload = () => {
-        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
         resolve(window.pdfjsLib);
       };
       s.onerror = () => reject(new Error('PDF.js load failed'));
@@ -1829,23 +1961,36 @@
     return pdfJsReady;
   }
 
-  async function extractPdfText(fromPage, toPage) {
-    const rec = await loadPdfFile();
+  async function extractPdfText(fromPage, toPage, pdfId) {
+    const rec = await loadPdfFile(pdfId || state.activePdfId);
     if (!rec || !rec.buf) throw new Error('NO_PDF');
     const pdfjsLib = await ensurePdfJs();
     const doc = await pdfjsLib.getDocument({ data: rec.buf.slice(0) }).promise;
     const total = doc.numPages;
     const from = Math.max(1, Math.min(total, fromPage || 1));
     const to = Math.max(from, Math.min(total, toPage || from));
-    let text = '';
+    let full = '';
+    const pages = [];
+    let usedPages = 0;
     for (let p = from; p <= to; p++) {
       const page = await doc.getPage(p);
       const content = await page.getTextContent();
       const strings = content.items.map(it => it.str).filter(Boolean);
-      text += `\n[صفحة ${p}]\n` + strings.join(' ');
-      if (text.length > 18000) { text += '\n[تم اختصار النص لطول مناسب]'; break; }
+      const pageText = strings.join(' ').replace(/\s+/g, ' ').trim();
+      pages.push({ page: p, text: pageText });
+      full += `\n[صفحة ${p}]\n` + pageText;
+      usedPages = p - from + 1;
+      if (full.length > 18000) { full += '\n[تم اختصار النص لطول مناسب]'; break; }
     }
-    return { text: text.trim(), from, to, total, name: rec.name || state.pdfName || 'PDF' };
+    return {
+      text: full.trim(),
+      pages,
+      usedPages,
+      from,
+      to,
+      total,
+      name: rec.name || state.pdfName || 'PDF'
+    };
   }
 
   function getSelectedPageRange() {
@@ -1875,8 +2020,51 @@
       `نص المحاضرة:\n${materialText}`;
   }
 
+  function hasGeminiKey() {
+    return !!GEMINI_API_KEY && GEMINI_API_KEY !== 'PUT_YOUR_GEMINI_API_KEY_HERE';
+  }
+
+  function generateLocalQuestions(kind, taskText, range, extracted) {
+    const wanted = kind === 'secondary' ? 2 : 4;
+    const taskWords = (taskText || '').split(/\s+/).filter(w => w.length >= 4 && !/^\d+$/.test(w)).slice(0, 12);
+    const pages = (extracted.pages && extracted.pages.length)
+      ? extracted.pages
+      : [{ page: extracted.from, text: extracted.text || '' }];
+    const candidates = [];
+
+    pages.forEach(pg => {
+      (pg.text || '').split(/[.!؟؟]+\s*/).forEach(part => {
+        const clean = part.replace(/\s+/g, ' ').trim();
+        if (clean.length < 35 || clean.length > 260) return;
+        let score = taskWords.reduce((n, w) => n + (clean.indexOf(w) !== -1 ? 2 : 0), 0);
+        candidates.push({ page: pg.page, text: clean, score });
+      });
+    });
+
+    if (!candidates.length) {
+      const fallback = (extracted.text || '').replace(/\s+/g, ' ').trim().slice(0, 180);
+      if (!fallback) return 'لم يتم العثور على نص كافٍ في الصفحات المحددة. جرّب نطاق صفحات آخر.';
+      return `س1: من الصفحة ${range.from}، ما الذي ورد حول «${fallback}»؟`;
+    }
+
+    candidates.sort((a, b) => (b.score - a.score) || (a.page - b.page));
+    const picked = [];
+    for (const c of candidates) {
+      if (picked.length >= wanted) break;
+      if (picked.some(p => p.text === c.text)) continue;
+      picked.push(c);
+    }
+    if (kind === 'comprehensive') picked.sort((a, b) => a.page - b.page);
+
+    const taskLine = (taskText || '').trim() ? ` (مرتبط بـ: ${(taskText || '').trim()})` : '';
+    return picked.map((c, i) => {
+      const snippet = c.text.length > 150 ? c.text.slice(0, 150) + '…' : c.text;
+      return `س${i + 1}: من الصفحة ${c.page}${taskLine}، ما الذي ورد في النص حول: «${snippet}»؟`;
+    }).join('\n');
+  }
+
   async function askGemini(prompt) {
-    if (!GEMINI_API_KEY || GEMINI_API_KEY === 'PUT_YOUR_GEMINI_API_KEY_HERE') {
+    if (!hasGeminiKey()) {
       throw new Error('NO_KEY');
     }
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
@@ -1966,40 +2154,90 @@
     );
 
     try {
-      const extracted = await extractPdfText(range.from, range.to);
+      const extracted = await extractPdfText(range.from, range.to, state.activePdfId);
       const prompt = buildQuizPrompt(kind, taskText, range, extracted.text);
-      const questions = await askGemini(prompt);
+      let questions;
+      let mode = 'ذكاء اصطناعي (Gemini)';
+
+      if (hasGeminiKey()) {
+        try {
+          questions = await askGemini(prompt);
+        } catch (apiErr) {
+          questions = generateLocalQuestions(kind, taskText, range, extracted);
+          mode = 'محلي (تعذر الاتصال بـ Gemini)';
+        }
+      } else {
+        questions = generateLocalQuestions(kind, taskText, range, extracted);
+        mode = 'محلي';
+      }
+
       showQuizModal(
         kind === 'secondary' ? 'مراجعة المهمة الثانوية' : 'المراجعة الشاملة للدورة',
-        `المصدر: ${extracted.name} — الصفحات ${extracted.from} إلى ${extracted.to}. الأسئلة مبنية على محتوى المحاضرة فقط.`,
+        `المصدر: ${extracted.name} — الصفحات ${extracted.from} إلى ${extracted.to} | التوليد: ${mode}. الأسئلة مبنية على محتوى المحاضرة فقط.`,
         questions
       );
     } catch (e) {
       const msg = String(e && e.message || e);
       let reason = 'تعذر توليد الأسئلة.';
-      if (msg === 'NO_PDF') reason = 'لم يتم اختيار ملف PDF. أضف ملف المحاضرة أولاً.';
-      else if (msg === 'NO_KEY') reason = 'مفتاح Gemini غير مضبوط في الكود. ضع المفتاح في المتغير GEMINI_API_KEY داخل index.html.';
-      else if (msg.indexOf('PDF.js load failed') !== -1) reason = 'تعذر تحميل مكتبة قراءة PDF. تأكد من الاتصال بالإنترنت.';
-      else if (msg.indexOf('API_ERROR') !== -1) reason = 'فشل الاتصال بخدمة Gemini. تحقق من المفتاح أو الاتصال بالإنترنت.';
-      showQuizModal('تنبيه المراجعة', reason, 'أضف ملف PDF وحدد الصفحات، ثم تأكد من إعداد مفتاح Gemini في الكود.');
+      if (msg === 'NO_PDF') reason = 'لم يتم اختيار محاضرة. أضف PDF ثم اضغط «حسناً».';
+      else if (msg.indexOf('PDF.js load failed') !== -1) reason = 'تعذر تحميل مكتبة قراءة PDF. أعد فتح التطبيق ثم حاول مرة أخرى.';
+      showQuizModal('تنبيه المراجعة', reason, 'أضف محاضرة وحدد الصفحات، ثم اضغط «حسناً».');
     }
   }
 
   function bindMaterial() {
     el.pickPdfBtn.addEventListener('click', () => el.pdfInput.click());
     el.pdfInput.addEventListener('change', async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
       try {
-        await savePdfFile(file);
-        state.pdfName = file.name;
+        const saved = await savePdfFiles(files);
+        state.pdfFiles = state.pdfFiles.concat(saved);
+        if (!state.activePdfId && saved.length) {
+          state.activePdfId = saved[0].id;
+          state.pdfName = saved[0].name;
+        }
         saveState();
-        el.pdfFileName.textContent = 'الملف: ' + file.name;
-        showToast(state.pageFrom || state.pageTo ? 'تم حفظ ملف PDF.' : 'تم حفظ ملف PDF. حدد الصفحات التي تريد مراجعتها.');
+        render();
+        e.target.value = '';
+        showToast('تمت إضافة ' + saved.length + ' محاضرة. اختر المحاضرة ثم اضغط «حسناً».');
       } catch (err) {
-        showToast('تعذر حفظ ملف PDF.');
+        showToast('تعذر حفظ ملفات PDF.');
       }
     });
+
+    el.pdfSelect.addEventListener('change', e => { applySelectedPdf(e.target.value); });
+
+    el.pdfOkBtn.addEventListener('click', () => {
+      const id = el.pdfSelect.value;
+      const file = state.pdfFiles.find(f => f.id === id);
+      if (!file) {
+        showToast('أضف محاضرة أولاً.');
+        return;
+      }
+      applySelectedPdf(id);
+      showToast('تم اعتماد المحاضرة: ' + file.name);
+    });
+
+    el.pdfList.addEventListener('click', async (e) => {
+      const btn = e.target.closest('.pdf-remove');
+      if (!btn) return;
+      const id = btn.dataset.pdfId;
+      try {
+        await deletePdfFile(id);
+        state.pdfFiles = state.pdfFiles.filter(f => f.id !== id);
+        if (state.activePdfId === id) {
+          state.activePdfId = state.pdfFiles.length ? state.pdfFiles[0].id : '';
+          state.pdfName = state.pdfFiles.length ? state.pdfFiles[0].name : '';
+        }
+        saveState();
+        render();
+        showToast('تم حذف المحاضرة.');
+      } catch (err) {
+        showToast('تعذر حذف المحاضرة.');
+      }
+    });
+
     el.pageFrom.addEventListener('input', e => { state.pageFrom = e.target.value; saveState(); });
     el.pageTo.addEventListener('input', e => { state.pageTo = e.target.value; saveState(); });
     el.quizCloseBtn.addEventListener('click', () => hideQuizModal());
@@ -2153,6 +2391,7 @@
     }
     initNativeNotifications();
     bindMaterial();
+    migrateLegacyPdf();
     bindTasks();
     bindEvents();
     updateClock();

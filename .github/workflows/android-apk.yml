@@ -75,11 +75,11 @@ jobs:
       - name: Create GitHub Release with APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.3
-          name: سكون v1.0.3 — تطبيق أندرويد
+          tag_name: v1.0.4
+          name: سكون v1.0.4 — تطبيق أندرويد
           body: |
             تطبيق سكون للدراسة على الأندرويد مع إشعارات أصلية.
-            تحديث: مادة PDF ونطاق صفحات وأسئلة مراجعة مولّدة من المحتوى عبر Gemini (المفتاح يُضاف في الكود).
+            تحديث: دعم عدة محاضرات PDF، زر «حسناً» لاعتماد المحاضرة، أسئلة محلية احتياطية تعمل بدون مفتاح، وظهور الأسئلة فور انتهاء الدورة.
 
             التثبيت: حمّل ملف APK ثم افتحه واسمح بالتثبيت من مصادر غير معروفة.
           files: android/app/build/outputs/apk/release/app-release.apk
