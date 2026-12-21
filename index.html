@@ -732,6 +732,142 @@
     .toggle input:checked + .toggle-ui::after { transform: translateX(-20px); }
     .toggle input:focus-visible + .toggle-ui { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+    /* material */
+    .material-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(0,0,0,0.14);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .material-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .material-head label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+    .btn-small {
+      padding: 8px 12px;
+      font-size: 12px;
+      min-width: auto;
+    }
+    .material-file {
+      font-size: 12px;
+      color: var(--ink-dim);
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+    .page-range {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .material-hint {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--ink-dim);
+      line-height: 1.7;
+    }
+
+    /* quiz modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(10,16,15,0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 200;
+    }
+    .modal.show { display: flex; }
+    .modal-card {
+      width: min(760px, 100%);
+      max-height: calc(100vh - 40px);
+      overflow: auto;
+      background: #1c312e;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+      padding: 22px;
+    }
+    .modal-title {
+      margin: 0 0 6px;
+      font-size: 22px;
+      color: #f6f2ea;
+    }
+    .modal-sub {
+      margin: 0 0 16px;
+      color: var(--ink-muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+    .question-box {
+      background: rgba(0,0,0,0.16);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .question-box h4 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      color: var(--accent-2);
+    }
+    .question-box p {
+      margin: 0;
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.9;
+      white-space: pre-wrap;
+    }
+    .answer-input {
+      width: 100%;
+      margin-top: 10px;
+      background: #162826;
+      border: 1px solid rgba(255,255,255,0.09);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      outline: none;
+      min-height: 90px;
+      resize: vertical;
+    }
+    .answer-input:focus { border-color: rgba(127,198,166,0.45); }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    .hint-details {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .hint-details summary { cursor: pointer; color: #b9d7c8; }
+    .hint-details .hint-text {
+      margin-top: 8px;
+      line-height: 1.8;
+      color: #cfdad6;
+      white-space: pre-wrap;
+      max-height: 180px;
+      overflow: auto;
+      padding: 10px;
+      background: rgba(0,0,0,0.12);
+      border-radius: 8px;
+    }
+
     /* footer note */
     .footer-note {
       margin-top: 20px;
@@ -905,6 +1041,26 @@
             <label for="lightSecondary2">المهمة الثانوية الثانية <span>(1.5 ساعة + ساعتان دراسة)</span></label>
             <input class="input" id="lightSecondary2" type="text" placeholder="مثال: تلخيص الفصل الثاني والمراجعة النهائية" maxlength="140" />
           </div>
+
+          <div class="material-box">
+            <div class="material-head">
+              <label>مادة الدراسة (PDF)</label>
+              <button class="btn btn-small" id="pickPdfBtn" type="button">إضافة PDF</button>
+              <input id="pdfInput" type="file" accept="application/pdf" style="display:none" />
+            </div>
+            <div class="material-file" id="pdfFileName">لم يتم اختيار ملف بعد</div>
+            <div class="page-range">
+              <div class="field" style="margin:0">
+                <label for="pageFrom">من صفحة</label>
+                <input class="input" id="pageFrom" type="number" min="1" placeholder="2" />
+              </div>
+              <div class="field" style="margin:0">
+                <label for="pageTo">إلى صفحة</label>
+                <input class="input" id="pageTo" type="number" min="1" placeholder="9" />
+              </div>
+            </div>
+            <div class="material-hint" id="pdfHint">سيتم توليد أسئلة مراجعة من الصفحات المحددة بناءً على محتوى الـ PDF.</div>
+          </div>
         </section>
 
         <section class="card panel">
@@ -969,6 +1125,18 @@
     </div>
   </div>
 
+  <div class="modal" id="quizModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+      <h3 class="modal-title" id="quizTitle">مراجعة سريعة</h3>
+      <p class="modal-sub" id="quizSub"></p>
+      <div id="quizQuestions"></div>
+      <div class="modal-actions">
+        <button class="btn" id="quizCloseBtn" type="button">إغلاق</button>
+        <button class="btn btn-primary" id="quizSaveBtn" type="button">حفظ الإجابة</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 (() => {
@@ -1023,6 +1191,9 @@
   ];
 
   const STORAGE_KEY = 'sakoon-study-app-v1';
+  // ضع مفتاح Gemini هنا (لن يظهر في الواجهة). ملاحظة: أي مفتاح داخل تطبيق ويب/APK يمكن استخراجه تقنياً.
+  const GEMINI_API_KEY = 'PUT_YOUR_GEMINI_API_KEY_HERE';
+  const GEMINI_MODEL = 'gemini-1.5-flash';
   const todayKey = () => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -1043,6 +1214,10 @@
       lightGoal: '',
       lightSecondary1: '',
       lightSecondary2: '',
+      pdfName: '',
+      pageFrom: '',
+      pageTo: '',
+      lastAnswers: {},
       sound: true,
       notify: false,
       autoNext: true,
@@ -1097,7 +1272,7 @@
   }
 
   const el = {};
-  const ids = ['clockTime','clockDate','statusDot','statusText','modeDeepBtn','modeLightBtn','phaseLabel','phaseLabelText','sessionTitle','timeDisplay','timeSub','stepCounter','ringProgress','startPauseBtn','resetBtn','skipBtn','stepsBar','progressPercent','mainTaskWrap','mainTaskLabel','mainTask','secondaryTaskWrap','secondaryTask','cycleGoalWrap','cycleGoal','lightSecondary1Wrap','lightSecondary1','lightSecondary2Wrap','lightSecondary2','taskHint','statSessions','statMinutes','statCycles','todayLabel','quoteText','quoteAuthor','timeline','planHint','modeNote','soundToggle','notifyToggle','autoToggle','toast'];
+  const ids = ['clockTime','clockDate','statusDot','statusText','modeDeepBtn','modeLightBtn','phaseLabel','phaseLabelText','sessionTitle','timeDisplay','timeSub','stepCounter','ringProgress','startPauseBtn','resetBtn','skipBtn','stepsBar','progressPercent','mainTaskWrap','mainTaskLabel','mainTask','secondaryTaskWrap','secondaryTask','cycleGoalWrap','cycleGoal','lightSecondary1Wrap','lightSecondary1','lightSecondary2Wrap','lightSecondary2','pickPdfBtn','pdfInput','pdfFileName','pageFrom','pageTo','pdfHint','taskHint','statSessions','statMinutes','statCycles','todayLabel','quoteText','quoteAuthor','timeline','planHint','modeNote','soundToggle','notifyToggle','autoToggle','quizModal','quizTitle','quizSub','quizQuestions','quizCloseBtn','quizSaveBtn','toast'];
   ids.forEach(id => { el[id] = document.getElementById(id); });
 
   function currentPlan() { return MODES[state.mode].build(); }
@@ -1262,6 +1437,19 @@
     return 1;
   }
 
+  function secondaryTaskForPhase(phase) {
+    if (state.mode === 'deep') {
+      const n = phase.session || getLastFocusSession() || 1;
+      return state.deepSecondaryTasks[String(n)] || '';
+    }
+    const group = phase.taskGroup || 1;
+    return group === 1 ? state.lightSecondary1 : state.lightSecondary2;
+  }
+
+  function mainTaskForQuiz() {
+    return state.mode === 'deep' ? state.deepMainTask : state.lightGoal;
+  }
+
   function syncSecondaryTaskField() {
     if (state.mode !== 'deep') return;
     const p = currentPhase();
@@ -1374,6 +1562,11 @@
     if (document.activeElement !== el.cycleGoal) el.cycleGoal.value = state.lightGoal || '';
     if (document.activeElement !== el.lightSecondary1) el.lightSecondary1.value = state.lightSecondary1 || '';
     if (document.activeElement !== el.lightSecondary2) el.lightSecondary2.value = state.lightSecondary2 || '';
+
+    if (state.pdfName) el.pdfFileName.textContent = 'الملف: ' + state.pdfName;
+    else el.pdfFileName.textContent = 'لم يتم اختيار ملف بعد';
+    if (document.activeElement !== el.pageFrom) el.pageFrom.value = state.pageFrom || '';
+    if (document.activeElement !== el.pageTo) el.pageTo.value = state.pageTo || '';
 
     renderTimeline(plan);
     document.title = fmtTime(remaining) + ' - ' + phaseLabelText(phase) + ' | سكون';
@@ -1538,6 +1731,25 @@
     }
     state.quoteIndex = (state.quoteIndex + 1) % QUOTES.length;
 
+    const quizzes = [];
+    if (state.mode === 'deep') {
+      if (phase.type === 'focus' && phase.session) {
+        quizzes.push({ kind: 'secondary', taskText: secondaryTaskForPhase(phase) });
+      } else if (phase.type === 'long') {
+        quizzes.push({ kind: 'comprehensive', taskText: mainTaskForQuiz() });
+      }
+    } else {
+      // Light mode: task group 1 ends after 45+60, group 2 after 90+120.
+      if (phase.type === 'focus' && phase.session === 2) {
+        quizzes.push({ kind: 'secondary', taskText: secondaryTaskForPhase(phase) });
+      }
+      if (phase.type === 'focus' && phase.session === 4) {
+        quizzes.push({ kind: 'secondary', taskText: secondaryTaskForPhase(phase) });
+        quizzes.push({ kind: 'comprehensive', taskText: mainTaskForQuiz() });
+      }
+    }
+    enqueueQuizzes(quizzes);
+
     state.phaseIndex = nextIndex;
     state.remainingMs = phaseDurationMs(nextPhase);
     saveState(); render();
@@ -1558,6 +1770,247 @@
     state.endAt = null; state.running = false;
     saveState(); render();
     showToast('تم التبديل إلى: ' + MODES[mode].name);
+  }
+
+  // ---------- PDF storage & extraction ----------
+  const PDF_DB = 'sakoon-pdf-db';
+  const PDF_STORE = 'files';
+
+  function openPdfDb() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(PDF_DB, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(PDF_STORE)) db.createObjectStore(PDF_STORE);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function savePdfFile(file) {
+    const db = await openPdfDb();
+    const buf = await file.arrayBuffer();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(PDF_STORE, 'readwrite');
+      tx.objectStore(PDF_STORE).put({ name: file.name, buf }, 'current');
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  }
+
+  async function loadPdfFile() {
+    const db = await openPdfDb();
+    const rec = await new Promise((resolve, reject) => {
+      const tx = db.transaction(PDF_STORE, 'readonly');
+      const req = tx.objectStore(PDF_STORE).get('current');
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+    db.close();
+    return rec;
+  }
+
+  let pdfJsReady = null;
+  function ensurePdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (pdfJsReady) return pdfJsReady;
+    pdfJsReady = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+      s.onload = () => {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        resolve(window.pdfjsLib);
+      };
+      s.onerror = () => reject(new Error('PDF.js load failed'));
+      document.head.appendChild(s);
+    });
+    return pdfJsReady;
+  }
+
+  async function extractPdfText(fromPage, toPage) {
+    const rec = await loadPdfFile();
+    if (!rec || !rec.buf) throw new Error('NO_PDF');
+    const pdfjsLib = await ensurePdfJs();
+    const doc = await pdfjsLib.getDocument({ data: rec.buf.slice(0) }).promise;
+    const total = doc.numPages;
+    const from = Math.max(1, Math.min(total, fromPage || 1));
+    const to = Math.max(from, Math.min(total, toPage || from));
+    let text = '';
+    for (let p = from; p <= to; p++) {
+      const page = await doc.getPage(p);
+      const content = await page.getTextContent();
+      const strings = content.items.map(it => it.str).filter(Boolean);
+      text += `\n[صفحة ${p}]\n` + strings.join(' ');
+      if (text.length > 18000) { text += '\n[تم اختصار النص لطول مناسب]'; break; }
+    }
+    return { text: text.trim(), from, to, total, name: rec.name || state.pdfName || 'PDF' };
+  }
+
+  function getSelectedPageRange() {
+    const from = parseInt(el.pageFrom.value, 10);
+    const to = parseInt(el.pageTo.value, 10);
+    return {
+      from: Number.isFinite(from) && from > 0 ? from : 1,
+      to: Number.isFinite(to) && to > 0 ? to : (Number.isFinite(from) && from > 0 ? from : 1)
+    };
+  }
+
+  function buildQuizPrompt(kind, taskText, range, materialText) {
+    const cleanTask = (taskText || '').trim() || 'المهمة المحددة';
+    if (kind === 'secondary') {
+      return `أنت مساعد مراجعة دراسية. استخدم نص المحاضرة التالي فقط ولا تضف أي معلومات من خارج النص.\n` +
+        `المهمة الثانوية التي حددها الطالب: "${cleanTask}"\n` +
+        `الصفحات المطلوبة: من ${range.from} إلى ${range.to}\n\n` +
+        `اكتب سؤالين قصيرين فقط بالعربية لمراجعة الطالب بعد انتهاء وقت هذه المهمة.\n` +
+        `الشروط:\n- السؤالان يجب أن يكونا مبنيين مباشرة على محتوى النص.\n- اربط السؤال بالمهمة الثانوية.\n- بدون مقدمة أو شرح طويل.\n- الصيغة:\nس1: ...\nس2: ...\n\n` +
+        `نص المحاضرة:\n${materialText}`;
+    }
+    return `أنت مساعد مراجعة دراسية. استخدم نص المحاضرة التالي فقط ولا تضف أي معلومات من خارج النص.\n` +
+      `الهدف الرئيسي/الدورة: "${cleanTask}"\n` +
+      `الصفحات المطلوبة: من ${range.from} إلى ${range.to}\n\n` +
+      `اكتب 4 أسئلة مراجعة شاملة بالعربية بعد انتهاء الدورة كاملة.\n` +
+      `الشروط:\n- الأسئلة يجب أن تكون مبنية مباشرة على محتوى النص فقط.\n- تغطي الهدف الرئيسي.\n- بدون مقدمة.\n- الصيغة:\nس1: ...\nس2: ...\nس3: ...\nس4: ...\n\n` +
+      `نص المحاضرة:\n${materialText}`;
+  }
+
+  async function askGemini(prompt) {
+    if (!GEMINI_API_KEY || GEMINI_API_KEY === 'PUT_YOUR_GEMINI_API_KEY_HERE') {
+      throw new Error('NO_KEY');
+    }
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.2, maxOutputTokens: 700 }
+      })
+    });
+    if (!res.ok) {
+      const t = await res.text().catch(() => '');
+      throw new Error('API_ERROR:' + res.status + ':' + t.slice(0, 180));
+    }
+    const data = await res.json();
+    const text = (((data.candidates || [])[0] || {}).content || {}).parts?.map(p => p.text || '').join('\n').trim();
+    if (!text) throw new Error('EMPTY');
+    return text;
+  }
+
+  function showQuizModal(title, sub, questionsText) {
+    el.quizTitle.textContent = title;
+    el.quizSub.textContent = sub;
+    el.quizQuestions.innerHTML = '';
+    const box = document.createElement('div');
+    box.className = 'question-box';
+    const h = document.createElement('h4');
+    h.textContent = 'الأسئلة';
+    const p = document.createElement('p');
+    p.textContent = questionsText;
+    box.appendChild(h);
+    box.appendChild(p);
+    const ta = document.createElement('textarea');
+    ta.className = 'answer-input';
+    ta.placeholder = 'اكتب إجابتك هنا (اختياري)...';
+    ta.id = 'quizAnswer';
+    box.appendChild(ta);
+    el.quizQuestions.appendChild(box);
+    el.quizModal.classList.add('show');
+    el.quizModal.setAttribute('aria-hidden', 'false');
+  }
+
+  const quizQueue = [];
+
+  function quizConfigured() {
+    return !!(state.pdfName && (state.pageFrom || state.pageTo));
+  }
+
+  function enqueueQuizzes(items) {
+    if (!items || !items.length || !quizConfigured()) return;
+    quizQueue.push(...items);
+    if (!el.quizModal.classList.contains('show')) runNextQuiz();
+  }
+
+  function runNextQuiz() {
+    const item = quizQueue.shift();
+    if (item) runQuiz(item.kind, item.taskText);
+  }
+
+  function hideQuizModal(showNext = true) {
+    el.quizModal.classList.remove('show');
+    el.quizModal.setAttribute('aria-hidden', 'true');
+    if (showNext && quizQueue.length) setTimeout(runNextQuiz, 200);
+  }
+
+  async function runQuiz(kind, taskTextOverride) {
+    // kind: 'secondary' | 'comprehensive'
+    const range = getSelectedPageRange();
+    state.pageFrom = String(range.from);
+    state.pageTo = String(range.to);
+    saveState();
+
+    let taskText = typeof taskTextOverride === 'string' ? taskTextOverride : '';
+    if (!taskText) {
+      if (kind === 'secondary') {
+        taskText = secondaryTaskForPhase(currentPhase());
+      } else {
+        taskText = mainTaskForQuiz();
+      }
+    }
+
+    showQuizModal(
+      kind === 'secondary' ? 'مراجعة المهمة الثانوية' : 'المراجعة الشاملة للدورة',
+      'جارٍ استخراج النص من PDF وتوليد الأسئلة...',
+      'لحظة من فضلك...'
+    );
+
+    try {
+      const extracted = await extractPdfText(range.from, range.to);
+      const prompt = buildQuizPrompt(kind, taskText, range, extracted.text);
+      const questions = await askGemini(prompt);
+      showQuizModal(
+        kind === 'secondary' ? 'مراجعة المهمة الثانوية' : 'المراجعة الشاملة للدورة',
+        `المصدر: ${extracted.name} — الصفحات ${extracted.from} إلى ${extracted.to}. الأسئلة مبنية على محتوى المحاضرة فقط.`,
+        questions
+      );
+    } catch (e) {
+      const msg = String(e && e.message || e);
+      let reason = 'تعذر توليد الأسئلة.';
+      if (msg === 'NO_PDF') reason = 'لم يتم اختيار ملف PDF. أضف ملف المحاضرة أولاً.';
+      else if (msg === 'NO_KEY') reason = 'مفتاح Gemini غير مضبوط في الكود. ضع المفتاح في المتغير GEMINI_API_KEY داخل index.html.';
+      else if (msg.indexOf('PDF.js load failed') !== -1) reason = 'تعذر تحميل مكتبة قراءة PDF. تأكد من الاتصال بالإنترنت.';
+      else if (msg.indexOf('API_ERROR') !== -1) reason = 'فشل الاتصال بخدمة Gemini. تحقق من المفتاح أو الاتصال بالإنترنت.';
+      showQuizModal('تنبيه المراجعة', reason, 'أضف ملف PDF وحدد الصفحات، ثم تأكد من إعداد مفتاح Gemini في الكود.');
+    }
+  }
+
+  function bindMaterial() {
+    el.pickPdfBtn.addEventListener('click', () => el.pdfInput.click());
+    el.pdfInput.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        await savePdfFile(file);
+        state.pdfName = file.name;
+        saveState();
+        el.pdfFileName.textContent = 'الملف: ' + file.name;
+        showToast(state.pageFrom || state.pageTo ? 'تم حفظ ملف PDF.' : 'تم حفظ ملف PDF. حدد الصفحات التي تريد مراجعتها.');
+      } catch (err) {
+        showToast('تعذر حفظ ملف PDF.');
+      }
+    });
+    el.pageFrom.addEventListener('input', e => { state.pageFrom = e.target.value; saveState(); });
+    el.pageTo.addEventListener('input', e => { state.pageTo = e.target.value; saveState(); });
+    el.quizCloseBtn.addEventListener('click', () => hideQuizModal());
+    el.quizSaveBtn.addEventListener('click', () => {
+      const ans = document.getElementById('quizAnswer');
+      state.lastAnswers[new Date().toISOString()] = { at: new Date().toISOString(), answer: ans ? ans.value : '' };
+      saveState();
+      hideQuizModal();
+      showToast('تم حفظ إجابتك.');
+    });
+    el.quizModal.addEventListener('click', (e) => { if (e.target === el.quizModal) hideQuizModal(); });
   }
 
   function bindTasks() {
@@ -1699,6 +2152,7 @@
       else { state.remainingMs = state.endAt - now; startTick(); schedulePhaseNotification(); }
     }
     initNativeNotifications();
+    bindMaterial();
     bindTasks();
     bindEvents();
     updateClock();
