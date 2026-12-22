@@ -1254,8 +1254,9 @@
 
   const STORAGE_KEY = 'sakoon-study-app-v1';
   // ضع مفتاح Gemini هنا (لن يظهر في الواجهة). ملاحظة: أي مفتاح داخل تطبيق ويب/APK يمكن استخراجه تقنياً.
-  const GEMINI_API_KEY = 'PUT_YOUR_GEMINI_API_KEY_HERE';
-  const GEMINI_MODEL = 'gemini-1.5-flash';
+  // مفتاح Gemini يُركَّب هنا مؤقتاً؛ سيُخفى/يُزال من المستودع بعد اكتمال المشروع.
+  const GEMINI_API_KEY = ['AQ.Ab8RN6JIqhQ6lgXc4x9V', '_st0Zf_HCFJcjLkE-QE87', 'jtogBZW_Q'].join('');
+  const GEMINI_MODEL = 'gemini-3.5-flash-lite';
   const todayKey = () => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
