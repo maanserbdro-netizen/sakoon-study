@@ -1028,6 +1028,275 @@
       border-radius: 8px;
     }
 
+    /* guide button + guide modal */
+    .guide-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #f6dfb6;
+      background: linear-gradient(135deg, rgba(215,168,110,0.2), rgba(127,198,166,0.14));
+      border: 1px solid rgba(232,199,154,0.36);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.18), 0 0 18px rgba(215,168,110,0.08);
+      white-space: nowrap;
+    }
+    .guide-trigger:hover {
+      background: linear-gradient(135deg, rgba(215,168,110,0.3), rgba(127,198,166,0.2));
+      border-color: rgba(232,199,154,0.6);
+      color: #fff2d8;
+      transform: translateY(-1px);
+    }
+    .guide-trigger svg { width: 16px; height: 16px; color: var(--accent-2); }
+    .guide-modal .modal-card {
+      width: min(920px, 100%);
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 32px);
+    }
+    .guide-hero {
+      padding: 20px 24px 16px;
+      background:
+        radial-gradient(circle at 100% 0%, rgba(215,168,110,0.18), transparent 45%),
+        radial-gradient(circle at 0% 100%, rgba(127,198,166,0.14), transparent 45%),
+        linear-gradient(160deg, #24403a, #182b28);
+      border-bottom: 1px solid rgba(232,199,154,0.16);
+    }
+    .guide-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+    .guide-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--focus);
+      margin-bottom: 4px;
+      letter-spacing: 0.3px;
+    }
+    .guide-hero h3 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #f8f3e8, var(--accent-2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .guide-hero p {
+      margin: 6px 0 0;
+      color: var(--ink-muted);
+      font-size: 12.5px;
+      line-height: 1.8;
+    }
+    .guide-close {
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+    }
+    .guide-close:hover { background: rgba(255,255,255,0.14); }
+    .guide-toolbar {
+      padding: 13px 24px;
+      background: rgba(0,0,0,0.16);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .guide-search-wrap { position: relative; }
+    .guide-search-wrap svg {
+      position: absolute;
+      right: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--ink-dim);
+      pointer-events: none;
+    }
+    .guide-search {
+      width: 100%;
+      background: rgba(12,22,20,0.65);
+      border: 1px solid rgba(127,198,166,0.22);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      padding: 10px 38px 10px 14px;
+      border-radius: 11px;
+      outline: none;
+    }
+    .guide-search::placeholder { color: var(--ink-dim); }
+    .guide-search:focus { border-color: rgba(127,198,166,0.6); box-shadow: 0 0 0 3px rgba(127,198,166,0.12); }
+    .guide-chips { display: flex; gap: 7px; flex-wrap: wrap; }
+    .guide-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .guide-chip:hover { color: var(--ink); background: rgba(255,255,255,0.09); }
+    .guide-chip.active {
+      color: #142720;
+      background: linear-gradient(135deg, #7fc6a6, #9ad8bd);
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(127,198,166,0.22);
+    }
+    .guide-body { padding: 16px 24px 20px; overflow: auto; flex: 1; }
+    .guide-section { margin-bottom: 20px; }
+    .guide-section:last-child { margin-bottom: 0; }
+    .guide-section-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .guide-section-head .g-icon {
+      width: 32px; height: 32px; flex-shrink: 0;
+      border-radius: 10px;
+      display: grid; place-items: center;
+      background: linear-gradient(135deg, rgba(215,168,110,0.2), rgba(127,198,166,0.16));
+      border: 1px solid rgba(232,199,154,0.24);
+      color: var(--accent-2);
+    }
+    .guide-section-head .g-icon svg { width: 17px; height: 17px; }
+    .guide-section-head h4 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: #f4efe6;
+    }
+    .guide-section-head .g-count {
+      margin-right: auto;
+      font-size: 11px;
+      color: var(--ink-dim);
+      background: rgba(255,255,255,0.05);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .guide-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 10px; }
+    .guide-item {
+      --g-accent: #7fc6a6;
+      --g-tint: rgba(127,198,166,0.13);
+      --g-border: rgba(127,198,166,0.32);
+      background: linear-gradient(125deg, var(--g-tint) 0%, rgba(255,255,255,0.025) 60%);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-right: 3px solid var(--g-accent);
+      border-radius: 13px;
+      padding: 12px 14px;
+      transition: transform var(--transition), border-color var(--transition);
+    }
+    .guide-item:hover { transform: translateY(-2px); border-color: var(--g-border); }
+    .guide-item.tone-0 { --g-accent: #7fc6a6; --g-tint: rgba(127,198,166,0.13); --g-border: rgba(127,198,166,0.34); }
+    .guide-item.tone-1 { --g-accent: #e8c79a; --g-tint: rgba(232,199,154,0.13); --g-border: rgba(232,199,154,0.34); }
+    .guide-item.tone-2 { --g-accent: #7fb3d9; --g-tint: rgba(127,179,217,0.13); --g-border: rgba(127,179,217,0.34); }
+    .guide-item.tone-3 { --g-accent: #c9a7d8; --g-tint: rgba(201,167,216,0.13); --g-border: rgba(201,167,216,0.34); }
+    .guide-item h5 {
+      margin: 0 0 6px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--g-accent);
+    }
+    .guide-item p {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.85;
+      color: #d5e0dc;
+    }
+    .guide-item-foot { margin-top: 9px; display: flex; justify-content: flex-start; }
+    .guide-locate {
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #f0d39f;
+      background: rgba(215,168,110,0.12);
+      border: 1px solid rgba(232,199,154,0.28);
+      border-radius: 8px;
+      padding: 5px 11px;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .guide-locate:hover { background: rgba(215,168,110,0.24); border-color: rgba(232,199,154,0.55); }
+    .guide-empty { text-align: center; padding: 30px 10px; color: var(--ink-muted); font-size: 14px; }
+    .guide-ask {
+      padding: 14px 24px 18px;
+      border-top: 1px solid rgba(232,199,154,0.14);
+      background: rgba(0,0,0,0.2);
+    }
+    .guide-ask-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent-2);
+      margin-bottom: 9px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .guide-ask-title svg { width: 15px; height: 15px; }
+    .guide-ask-row { display: flex; gap: 8px; }
+    .guide-ask-input {
+      flex: 1;
+      min-width: 0;
+      background: rgba(12,22,20,0.7);
+      border: 1px solid rgba(127,198,166,0.22);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      padding: 10px 13px;
+      border-radius: 10px;
+      outline: none;
+    }
+    .guide-ask-input:focus { border-color: rgba(127,198,166,0.6); }
+    .guide-ask-btn {
+      flex-shrink: 0;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: #12241e;
+      background: linear-gradient(135deg, #7fc6a6, #9ad8bd);
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      cursor: pointer;
+    }
+    .guide-ask-btn:hover { filter: brightness(1.08); }
+    .guide-ask-btn:disabled { opacity: 0.6; cursor: wait; }
+    .guide-answer {
+      display: none;
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      background: linear-gradient(125deg, rgba(127,179,217,0.1), rgba(255,255,255,0.025));
+      border: 1px solid rgba(127,179,217,0.24);
+      border-right: 3px solid #7fb3d9;
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 1.9;
+      white-space: pre-wrap;
+      max-height: 220px;
+      overflow: auto;
+    }
+    .guide-answer.show { display: block; }
+    .spotlight {
+      animation: spotlightPulse 2.4s ease-out;
+      position: relative;
+      z-index: 5;
+    }
+    @keyframes spotlightPulse {
+      0%, 18% { box-shadow: 0 0 0 3px rgba(232,199,154,0.8), 0 0 36px rgba(232,199,154,0.45); border-color: rgba(232,199,154,0.95); }
+      100% { box-shadow: 0 0 0 14px rgba(232,199,154,0), 0 0 0 rgba(232,199,154,0); }
+    }
+
     /* footer note */
     .footer-note {
       margin-top: 20px;
@@ -1088,6 +1357,10 @@
       .stat-value { font-size: 20px; }
       .header-meta { width: 100%; justify-content: space-between; }
       .clock { text-align: right; }
+      .guide-hero, .guide-toolbar, .guide-body, .guide-ask { padding-left: 16px; padding-right: 16px; }
+      .guide-items { grid-template-columns: 1fr; }
+      .guide-ask-row { flex-wrap: wrap; }
+      .guide-ask-btn { flex: 1; }
     }
     @media (max-width: 420px) {
       .controls { gap: 8px; }
@@ -1115,6 +1388,10 @@
         </div>
       </div>
       <div class="header-meta">
+        <button class="guide-trigger" id="guideBtn" type="button" title="شرح كل الموقع وكل خانة فيه">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/></svg>
+          <span>دليل الموقع</span>
+        </button>
         <div class="pill" id="statusPill">
           <span class="dot paused" id="statusDot"></span>
           <span id="statusText">جاهز للبدء</span>
@@ -1295,6 +1572,40 @@
     </div>
   </div>
 
+  <div class="modal guide-modal" id="guideModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+      <div class="guide-hero">
+        <div class="guide-hero-top">
+          <div>
+            <span class="guide-badge">دليل سكون الشامل</span>
+            <h3 id="guideTitle">شرح الموقع وكل خانة فيه</h3>
+            <p>تعرّف على كل زر وحقل وإعداد، ابحث بكلمة، اضغط «أرني» لإبراز الخانة في مكانها، أو اسأل المساعد الذكي مباشرة.</p>
+          </div>
+          <button class="guide-close" id="guideCloseBtn" type="button" aria-label="إغلاق الدليل">×</button>
+        </div>
+      </div>
+      <div class="guide-toolbar">
+        <div class="guide-search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input class="guide-search" id="guideSearch" type="search" placeholder="ابحث عن أي خانة أو سؤال... مثال: الصفحات، الإشعارات، Gemini" autocomplete="off" />
+        </div>
+        <div class="guide-chips" id="guideChips" role="tablist" aria-label="أقسام الدليل"></div>
+      </div>
+      <div class="guide-body" id="guideSections"></div>
+      <div class="guide-ask">
+        <div class="guide-ask-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+          <span>مساعد سكون الذكي — اسأل عن أي جزء في الموقع</span>
+        </div>
+        <div class="guide-ask-row">
+          <input class="guide-ask-input" id="guideAskInput" type="text" placeholder="مثال: كيف أختار صفحات معينة من المحاضرة؟" maxlength="240" />
+          <button class="guide-ask-btn" id="guideAskBtn" type="button">اسأل</button>
+        </div>
+        <div class="guide-answer" id="guideAnswer" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
   <div class="modal" id="quizModal" aria-hidden="true">
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
       <div class="quiz-top">
@@ -1454,7 +1765,7 @@
   }
 
   const el = {};
-  const ids = ['clockTime','clockDate','statusDot','statusText','modeDeepBtn','modeLightBtn','phaseLabel','phaseLabelText','sessionTitle','timeDisplay','timeSub','stepCounter','ringProgress','startPauseBtn','resetBtn','skipBtn','stepsBar','progressPercent','mainTaskWrap','mainTaskLabel','mainTask','secondaryTaskWrap','secondaryTask','cycleGoalWrap','cycleGoal','lightSecondary1Wrap','lightSecondary1','lightSecondary2Wrap','lightSecondary2','pickPdfBtn','pdfOkBtn','testQuizBtn','pdfInput','pdfFileName','pdfSelect','pdfList','pdfStatus','pageFrom','pageTo','pdfHint','taskHint','statSessions','statMinutes','statCycles','todayLabel','quoteText','quoteAuthor','timeline','planHint','modeNote','soundToggle','notifyToggle','autoToggle','quizModal','quizKicker','quizTitle','quizSub','quizQuestions','quizCloseBtn','quizSaveBtn','toast'];
+  const ids = ['clockTime','clockDate','statusDot','statusText','modeDeepBtn','modeLightBtn','phaseLabel','phaseLabelText','sessionTitle','timeDisplay','timeSub','stepCounter','ringProgress','startPauseBtn','resetBtn','skipBtn','stepsBar','progressPercent','mainTaskWrap','mainTaskLabel','mainTask','secondaryTaskWrap','secondaryTask','cycleGoalWrap','cycleGoal','lightSecondary1Wrap','lightSecondary1','lightSecondary2Wrap','lightSecondary2','pickPdfBtn','pdfOkBtn','testQuizBtn','pdfInput','pdfFileName','pdfSelect','pdfList','pdfStatus','pageFrom','pageTo','pdfHint','taskHint','statSessions','statMinutes','statCycles','todayLabel','quoteText','quoteAuthor','timeline','planHint','modeNote','soundToggle','notifyToggle','autoToggle','guideBtn','guideModal','guideCloseBtn','guideSearch','guideChips','guideSections','guideAskInput','guideAskBtn','guideAnswer','quizModal','quizKicker','quizTitle','quizSub','quizQuestions','quizCloseBtn','quizSaveBtn','toast'];
   ids.forEach(id => { el[id] = document.getElementById(id); });
 
   function currentPlan() { return MODES[state.mode].build(); }
@@ -2258,6 +2569,304 @@
     }
   }
 
+  // ---------- دليل الموقع الشامل ----------
+  const GUIDE_ICONS = {
+    spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg>',
+    crown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18l-1.5-9-4.5 4-3-6-3 6-4.5-4L3 18z"/></svg>',
+    timer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg>',
+    list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>',
+    file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>',
+    quiz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 9a3 3 0 1 1 4.5 2.6c-.9.5-1.5 1.2-1.5 2.4"/><circle cx="12" cy="17.5" r=".7" fill="currentColor"/><circle cx="12" cy="12" r="9"/></svg>',
+    chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18M7 16l4-6 4 3 5-8"/></svg>',
+    calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>',
+    gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>',
+    shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l8 4v6c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-4z"/><path d="m9 12 2 2 4-4"/></svg>',
+    help: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-.9.6-1.5 1.2-1.5 2.5"/><circle cx="12" cy="17" r=".7" fill="currentColor"/></svg>'
+  };
+
+  const GUIDE_SECTIONS = [
+    {
+      id: 'start', label: 'البدء السريع', icon: 'spark', items: [
+        { title: 'أول خطوة للبدء', target: 'startPauseBtn', text: 'اكتب هدفك ومهمتك إن أردت، أضف محاضرة PDF اختيارياً، ثم اضغط «ابدأ». سيعمل العدّاد فوراً وسيُحفظ تقدمك تلقائياً.' },
+        { title: 'اختصارات لوحة المفاتيح', text: 'مفتاح المسافة = ابدأ / إيقاف مؤقت، حرف R = إعادة ضبط المرحلة، حرف S = تخطي المرحلة (تعمل عند عدم الكتابة داخل حقل).' },
+        { title: 'الحفظ التلقائي', text: 'كل المهام والإعدادات والإحصاءات وملفات PDF تُحفظ تلقائياً على جهازك. تُصفَّر إحصاءات «إنجاز اليوم» تلقائياً عند بداية يوم جديد دون حذف مهامك أو محاضراتك.' }
+      ]
+    },
+    {
+      id: 'header', label: 'الترويسة', icon: 'crown', items: [
+        { title: 'اسم التطبيق والشعار', text: '«سكون — رفيقك للدراسة بتركيز وهدوء»، مع توقيع «صنع maanser badro» بلمعة ذهبية هادئة بجانب الاسم.' },
+        { title: 'زر «دليل الموقع»', target: 'guideBtn', text: 'يفتح هذا الشرح الكامل: ابحث في أي خانة، اختر قسماً، اضغط «أرني» ليُبرز الخانة في صفحتها، أو اسأل المساعد الذكي عن أي شيء في التطبيق.' },
+        { title: 'حالة المؤقت', target: 'statusPill', text: 'شريط صغير يبيّن ما يحدث الآن: «جاهز للبدء»، «جارٍ التركيز»، «جارٍ الراحة» أو «متوقف مؤقتاً»، بلون يتغير حسب المرحلة.' },
+        { title: 'الساعة والتاريخ', target: 'clockTime', text: 'يعرض الوقت الحالي وتاريخ اليوم بالعربية، ويتحدث تلقائياً كل بضع ثوانٍ.' }
+      ]
+    },
+    {
+      id: 'modes', label: 'نمط الدراسة', icon: 'timer', items: [
+        { title: 'تركيز عميق (25 / 7)', target: 'modeDeepBtn', text: '25 دقيقة دراسة ثم 7 دقائق راحة، تتكرر 4 مرات، ثم راحة طويلة 30 دقيقة. بعدها تبدأ 4 دورات جديدة وهكذا. له هدف رئيسي واحد لكل 4 دورات ومهمة ثانوية لكل جلسة.' },
+        { title: 'تركيز خفيف (45 / 60 / 90 / 120)', target: 'modeLightBtn', text: '45 د + 15 راحة، ثم 60 د + 15 راحة، ثم 90 د + 20 راحة، ثم 120 د دراسة = دورة كاملة تتكرر. له هدف رئيسي واحد ومهمتان ثانويتان.' }
+      ]
+    },
+    {
+      id: 'timer', label: 'بطاقة المؤقت', icon: 'timer', items: [
+        { title: 'شارة المرحلة الحالية', target: 'phaseLabel', text: 'تقول لك هل أنت في «جلسة تركيز» أم «راحة قصيرة» أم «راحة طويلة».' },
+        { title: 'عنوان الجلسة', target: 'sessionTitle', text: 'يعرض المهمة الثانوية التي كتبتها لهذه الجلسة، أو رسالة تشجيعية تدعوك للبدء بهدوء.' },
+        { title: 'الحلقة الدائرية والوقت المتبقي', target: 'timeDisplay', text: 'العدّاد التنازلي بالدقائق والثواني، مع حلقة تتقدم باستمرار وسطر يوضح مدة الجلسة.' },
+        { title: 'عدّاد الجلسة', target: 'stepCounter', text: 'يبيّن ترتيب الجلسة داخل الدورة، مثل: «الجلسة 1 من 4».' },
+        { title: 'ابدأ / إيقاف مؤقت', target: 'startPauseBtn', text: 'يبدأ العدّ أو يوقفه مؤقتاً مع الاحتفاظ بالوقت المتبقي، ويُلغي الإشعار المجدول عند الإيقاف.' },
+        { title: 'إعادة ضبط', target: 'resetBtn', text: 'يعيد المرحلة الحالية إلى مدتها الأصلية دون مسح المهام أو المحاضرات أو الإحصاءات.' },
+        { title: 'تخطي المرحلة', target: 'skipBtn', text: 'ينتقل مباشرة إلى المرحلة التالية. ولا تُفقد أسئلة المراجعة المرتبطة بالمرحلة التي تخطّيتها.' },
+        { title: 'تقدم الدورة الحالية', target: 'stepsBar', text: 'شريط مراحل الدورة ونسبة الإنجاز، مع تمييز المرحلة الحالية.' }
+      ]
+    },
+    {
+      id: 'tasks', label: 'المهام والأهداف', icon: 'list', items: [
+        { title: 'تلميح «للدورة الحالية»', target: 'taskHint', text: 'يوضح أن الحقول المعروضة تخصّ النمط المفعّل حالياً فقط: العميق أو الخفيف.' },
+        { title: 'الهدف الرئيسي — تركيز عميق', target: 'mainTaskWrap', text: 'هدف كبير واحد لكل 4 دورات (أي 4 جلسات 25 دقيقة + 4 جلسات راحة + راحة طويلة). مثال: إنهاء الفصل الثالث من الفيزياء.' },
+        { title: 'المهمة الثانوية — تركيز عميق', target: 'secondaryTaskWrap', text: 'مهمة محددة لكل جلسة 25 دقيقة. تظهر كعنوان للجلسة وتُستخدم داخل أسئلة المراجعة بعد انتهاء الجلسة.' },
+        { title: 'الهدف الرئيسي — تركيز خفيف', target: 'cycleGoalWrap', text: 'هدف واحد للدورة الكاملة من 45 دقيقة حتى ساعتين. يظهر فقط عند اختيار «تركيز خفيف».' },
+        { title: 'المهمة الثانوية الأولى', target: 'lightSecondary1Wrap', text: 'تخصّ الفترة من بداية 45 دقيقة حتى نهاية ساعة الدراسة (وتظهر في نمط التركيز الخفيف).' },
+        { title: 'المهمة الثانوية الثانية', target: 'lightSecondary2Wrap', text: 'تخصّ الفترة من بداية ساعة ونصف حتى نهاية ساعتين الدراسة (وتظهر في نمط التركيز الخفيف).' }
+      ]
+    },
+    {
+      id: 'pdf', label: 'المحاضرات والأسئلة', icon: 'file', items: [
+        { title: 'إضافة PDF', target: 'pickPdfBtn', text: 'يفتح نافذة اختيار ملف أو عدة ملفات PDF دفعة واحدة. تُحفظ المحاضرات داخل التطبيق لتعمل حتى بدون إنترنت.' },
+        { title: 'زر «حسناً»', target: 'pdfOkBtn', text: 'يعتمد المحاضرة المختارة من القائمة كمصدر رسمي لتوليد الأسئلة. لا تنسَ الضغط عليه بعد اختيار محاضرة جديدة.' },
+        { title: 'تجربة الأسئلة', target: 'testQuizBtn', text: 'يولّد فوراً مراجعة المهمة الثانوية (سؤالان) ثم المراجعة الشاملة (4 أسئلة) للتأكد من ربط Gemini ونص المحاضرة.' },
+        { title: 'حالة المحاضرة', target: 'pdfStatus', text: 'شريط تنبيه يخبرك إن كنت بحاجة لإضافة محاضرة، أو أن المحاضرة جاهزة لتوليد الأسئلة.' },
+        { title: 'اسم الملف المضاف', target: 'pdfFileName', text: 'يعرض اسم آخر ملف PDF أضفته، أو «لم يتم اختيار محاضرة بعد».' },
+        { title: 'المحاضرة المعتمدة للأسئلة', target: 'pdfSelect', text: 'قائمة منسدلة بكل المحاضرات المحفوظة؛ اختر المحاضرة المطلوبة ثم اضغط «حسناً» لاعتمادها.' },
+        { title: 'من صفحة / إلى صفحة', target: 'pageFrom', text: 'حدد نطاق الصفحات المراد مراجعتها. اترك الخانتين فارغتين لمراجعة كل صفحات المحاضرة، أو اكتب «من صفحة» فقط لمراجعة تلك الصفحة.' },
+        { title: 'قائمة المحاضرات والحذف', target: 'pdfList', text: 'تعرض كل محاضرة مع زر «حذف» لإزالتها نهائياً من ذاكرة الجهاز.' },
+        { title: 'تلميح المحاضرات', target: 'pdfHint', text: 'ملخص سريع لطريقة إضافة المحاضرات واختيارها وموعد ظهور الأسئلة تلقائياً.' },
+        { title: 'متى تظهر الأسئلة تلقائياً؟', text: 'بعد انتهاء كل مهمة ثانوية، وبعد اكتمال الدورة كاملة (ومعها المراجعة الشاملة)، حتى لو انتهت المراحل أثناء إغلاق التطبيق أو غيابك.' },
+        { title: 'Gemini والبديل المحلي', text: 'تُبنى الأسئلة على نص محاضرتك فقط عبر Gemini. وإذا تعذّر الاتصال بالإنترنت أو بالخدمة، يولّد التطبيق أسئلة محلية بديلة تلقائياً دون أن يتوقف المؤقت.' }
+      ]
+    },
+    {
+      id: 'quiz', label: 'نافذة الأسئلة', icon: 'quiz', items: [
+        { title: 'بطاقات الأسئلة الملونة', target: 'quizQuestions', text: 'كل سؤال في بطاقة مستقلة ملونة بشارة «س1 / س2...» وحدّ جانبي متناغم لسهولة القراءة والمراجعة.' },
+        { title: 'مساحة إجابتك', text: 'خانة نصية اختيارية داخل النافذة تكتب فيها إجابتك أو أفكارك أثناء المراجعة.' },
+        { title: 'إغلاق / حفظ الإجابة', target: 'quizModal', text: '«إغلاق» يغلق النافذة وينتقل للسؤال التالي إن كان في قائمة الانتظار، و«حفظ الإجابة» يحفظ ما كتبته قبل الإغلاق.' },
+        { title: 'سطر المصدر والتوليد', text: 'يوضح اسم المحاضرة والصفحات المستخدمة، ويبيّن ما إذا كانت الأسئلة من «ذكاء اصطناعي (Gemini)» أم «محلي».' }
+      ]
+    },
+    {
+      id: 'stats', label: 'إنجاز اليوم', icon: 'chart', items: [
+        { title: 'تاريخ اليوم', target: 'todayLabel', text: 'يوضح اليوم الذي تُحسب له الإحصاءات، وتتجدد الأرقام تلقائياً كل يوم.' },
+        { title: 'جلسات مكتملة', target: 'statSessions', text: 'عدد جلسات التركيز التي أنهيتها اليوم بنجاح.' },
+        { title: 'دقائق تركيز', target: 'statMinutes', text: 'إجمالي دقائق الدراسة الفعلية التي أنجزتها اليوم.' },
+        { title: 'دورات مكتملة', target: 'statCycles', text: 'عدد الدورات الكاملة التي أتممتها اليوم.' },
+        { title: 'العبارة التحفيزية', target: 'quoteText', text: 'عبارة قصيرة تتغير مع تقدم جلساتك لتبقيك هادئاً ومستمراً.' }
+      ]
+    },
+    {
+      id: 'plan', label: 'جدول الدورة', icon: 'calendar', items: [
+        { title: 'مراحل الخطة', target: 'timeline', text: 'يعرض بالتفصيل كل مرحلة ومدتها بالترتيب، ويُبرز المرحلة الحالية. يتغير الجدول تلقائياً عند التبديل بين العميق والخفيف.' },
+        { title: 'تلميح الخطة', target: 'planHint', text: 'يبيّن اسم الخطة المعروضة: «خطة التركيز العميق (تتكرر)» أو «خطة التركيز الخفيف (دورة كاملة)».' }
+      ]
+    },
+    {
+      id: 'settings', label: 'الإعدادات', icon: 'gear', items: [
+        { title: 'صوت التنبيه', target: 'soundToggle', text: 'نغمة عالية وواضحة عند انتهاء كل مرحلة (مفعّلة افتراضياً). عند تشغيلها ستسمع النغمة فوراً كتجربة.' },
+        { title: 'إشعارات التنبيه', target: 'notifyToggle', text: 'تنبيه عند انتهاء المرحلة حتى لو كان التطبيق في الخلفية: إشعار أندرويد أصلي في APK، أو إشعار متصفح في الموقع، ويطلب إذنك عند التفعيل.' },
+        { title: 'انتقال تلقائي', target: 'autoToggle', text: 'عند التفعيل (الافتراضي) تبدأ المرحلة التالية تلقائياً فور انتهاء السابقة؛ وعند الإيقاف تنتظر ضغط «ابدأ».' },
+        { title: 'ملاحظة النمط', target: 'modeNote', text: 'ملخص مختصر لقواعد النمط الحالي وعدد الدقائق والمهام الخاصة به.' }
+      ]
+    },
+    {
+      id: 'extras', label: 'التثبيت والخصوصية', icon: 'shield', items: [
+        { title: 'تثبيت الموقع كتطبيق (PWA)', text: 'يمكنك «إضافة إلى الشاشة الرئيسية» من متصفح الهاتف (بما فيه iPhone) ليفتح سكون كتطبيق مستقل ويعمل بدون إنترنت.' },
+        { title: 'نسخة أندرويد APK', text: 'نسخة موقّعة لنظام أندرويد تدعم الإشعارات الأصلية ونغمة التنبيه القوية حتى مع إغلاق الشاشة أو خروج التطبيق للخلفية.' },
+        { title: 'أين تُحفظ بياناتي؟', text: 'المهام والإحصاءات وملفات PDF تُخزَّن محلياً على جهازك فقط. لا تُرسل المحاضرة إلا عند توليد الأسئلة عبر Gemini.' },
+        { title: 'العمل بدون إنترنت', text: 'المؤقت والمهام والإحصاءات والمحاضرات المحفوظة تعمل بلا اتصال. توليد الأسئلة عبر Gemini يحتاج إنترنت، أما البديل المحلي فيعمل دائماً.' }
+      ]
+    },
+    {
+      id: 'faq', label: 'الأسئلة الشائعة', icon: 'help', items: [
+        { title: 'ماذا يحدث لو تخطّيت مرحلة؟', text: 'يُحتسب انتهاء المرحلة وتُضاف أسئلة مراجعتها إلى قائمة الانتظار، ثم تنتقل للمرحلة التالية مباشرة.' },
+        { title: 'ماذا لو أغلقت التطبيق أثناء الدراسة؟', text: 'عند العودة يُحسب الوقت المنقضي بدقة من وقت الانتهاء المحفوظ، وتُعوَّض المراحل التي انتهت أثناء غيابك مع أسئلتها.' },
+        { title: 'كيف أحدد صفحات معينة من المحاضرة؟', text: 'اكتب رقم الصفحة في «من صفحة» و«إلى صفحة»، أو اتركهما فارغين لمراجعة كل الصفحات، ثم اضغط «حسناً».' },
+        { title: 'لماذا تظهر أسئلة محلية بدل Gemini؟', text: 'تأكد من الاتصال بالإنترنت ومن اعتماد محاضرة عبر «حسناً». عند تعذر الوصول إلى Gemini يعمل البديل المحلي تلقائياً حتى لا تتعطل مراجعتك.' },
+        { title: 'هل أستطيع إضافة أكثر من محاضرة؟', text: 'نعم، اضغط «إضافة PDF» واختر عدة ملفات، ثم اختر المحاضرة المطلوبة من «المحاضرة المعتمدة للأسئلة» واضغط «حسناً».' },
+        { title: 'كيف أغير مدة أو نمط الدراسة؟', text: 'اختر «تركيز عميق» أو «تركيز خفيف» من أعلى الصفحة. زر «إعادة ضبط» يعيد المرحلة الحالية فقط ولا يبدّل النمط.' }
+      ]
+    }
+  ];
+
+  function normAr(s) {
+    return String(s || '').toLowerCase()
+      .replace(/[\u064B-\u0652]/g, '')
+      .replace(/[أإآ]/g, 'ا')
+      .replace(/ة/g, 'ه')
+      .replace(/ى/g, 'ي');
+  }
+
+  let guideCategory = 'all';
+
+  function renderGuide() {
+    const q = normAr(el.guideSearch.value.trim());
+    el.guideChips.innerHTML = '';
+    const chips = [{ id: 'all', label: 'الكل (' + GUIDE_SECTIONS.reduce((n, s) => n + s.items.length, 0) + ')' }]
+      .concat(GUIDE_SECTIONS.map(s => ({ id: s.id, label: s.label })));
+    chips.forEach(c => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'guide-chip' + (guideCategory === c.id ? ' active' : '');
+      b.textContent = c.label;
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', guideCategory === c.id ? 'true' : 'false');
+      b.addEventListener('click', () => { guideCategory = c.id; renderGuide(); });
+      el.guideChips.appendChild(b);
+    });
+
+    el.guideSections.innerHTML = '';
+    let total = 0;
+    let tone = 0;
+    GUIDE_SECTIONS.forEach(sec => {
+      if (guideCategory !== 'all' && sec.id !== guideCategory) return;
+      const items = sec.items.filter(it => !q || normAr(sec.label + ' ' + it.title + ' ' + it.text).includes(q) ||
+        q.split(/\s+/).every(w => normAr(sec.label + ' ' + it.title + ' ' + it.text).includes(w)));
+      if (!items.length) return;
+      total += items.length;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'guide-section';
+      const head = document.createElement('div');
+      head.className = 'guide-section-head';
+      const icon = document.createElement('span');
+      icon.className = 'g-icon';
+      icon.innerHTML = GUIDE_ICONS[sec.icon] || GUIDE_ICONS.spark;
+      const h4 = document.createElement('h4');
+      h4.textContent = sec.label;
+      const count = document.createElement('span');
+      count.className = 'g-count';
+      count.textContent = items.length + ' عنصر';
+      head.appendChild(icon); head.appendChild(h4); head.appendChild(count);
+      wrap.appendChild(head);
+
+      const grid = document.createElement('div');
+      grid.className = 'guide-items';
+      items.forEach(it => {
+        const card = document.createElement('div');
+        card.className = 'guide-item tone-' + (tone++ % 4);
+        const h5 = document.createElement('h5');
+        h5.textContent = it.title;
+        const p = document.createElement('p');
+        p.textContent = it.text;
+        card.appendChild(h5); card.appendChild(p);
+        if (it.target && document.getElementById(it.target)) {
+          const foot = document.createElement('div');
+          foot.className = 'guide-item-foot';
+          const loc = document.createElement('button');
+          loc.type = 'button';
+          loc.className = 'guide-locate';
+          loc.textContent = 'أرني الخانة ←';
+          loc.addEventListener('click', () => locateGuideItem(it.target, it.title));
+          foot.appendChild(loc);
+          card.appendChild(foot);
+        }
+        grid.appendChild(card);
+      });
+      wrap.appendChild(grid);
+      el.guideSections.appendChild(wrap);
+    });
+
+    if (!total) {
+      const empty = document.createElement('div');
+      empty.className = 'guide-empty';
+      empty.textContent = 'لا توجد نتائج مطابقة. جرّب كلمة أخرى أو اسأل المساعد الذكي في الأسفل.';
+      el.guideSections.appendChild(empty);
+    }
+  }
+
+  function closeGuideModal() {
+    el.guideModal.classList.remove('show');
+    el.guideModal.setAttribute('aria-hidden', 'true');
+  }
+
+  function openGuideModal() {
+    renderGuide();
+    el.guideModal.classList.add('show');
+    el.guideModal.setAttribute('aria-hidden', 'false');
+    el.guideSearch.focus();
+  }
+
+  function locateGuideItem(id, label) {
+    const needsLight = ['cycleGoalWrap', 'lightSecondary1Wrap', 'lightSecondary2Wrap'].includes(id);
+    const needsDeep = ['mainTaskWrap', 'secondaryTaskWrap'].includes(id);
+    if (needsLight && state.mode !== 'light') switchMode('light');
+    else if (needsDeep && state.mode !== 'deep') switchMode('deep');
+    closeGuideModal();
+    setTimeout(() => {
+      const target = document.getElementById(id);
+      if (!target) return;
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      target.classList.remove('spotlight');
+      void target.offsetWidth;
+      target.classList.add('spotlight');
+      setTimeout(() => target.classList.remove('spotlight'), 2600);
+      showToast('هذه هي خانة: ' + label);
+    }, 140);
+  }
+
+  function localGuideAnswer(q) {
+    const words = normAr(q).split(/[\s؟?!،,؛:()]+/).filter(w => w.length > 1);
+    const scored = [];
+    GUIDE_SECTIONS.forEach(sec => sec.items.forEach(it => {
+      const hay = normAr(sec.label + ' ' + it.title + ' ' + it.text);
+      let score = 0;
+      words.forEach(w => {
+        if (hay.includes(w)) score += 2;
+        if (normAr(it.title).includes(w)) score += 4;
+      });
+      if (score) scored.push({ score, it });
+    }));
+    const threshold = Math.max(2, Math.ceil(words.length * 0.6));
+    const best = scored.filter(x => x.score >= threshold).sort((a, b) => b.score - a.score);
+    if (!best.length) return 'لم أجد إجابة مطابقة في الدليل. جرّب البحث بكلمة أقصر، أو اسأل مثلاً: «كيف أضيف محاضرة؟» أو «ماذا يفعل زر حسناً؟».';
+    return best.slice(0, 3).map(x => '• ' + x.it.title + ': ' + x.it.text).join('\n\n');
+  }
+
+  let guideAsking = false;
+  async function askGuide() {
+    const q = el.guideAskInput.value.trim();
+    if (!q || guideAsking) return;
+    guideAsking = true;
+    el.guideAskBtn.disabled = true;
+    el.guideAskBtn.textContent = 'جارٍ...';
+    el.guideAnswer.classList.add('show');
+    el.guideAnswer.textContent = 'جارٍ البحث في دليل سكون...';
+    try {
+      const doc = GUIDE_SECTIONS.map(sec =>
+        '## ' + sec.label + '\n' + sec.items.map(it => '- ' + it.title + ': ' + it.text).join('\n')
+      ).join('\n');
+      const prompt = 'أنت المساعد الرسمي داخل تطبيق «سكون» للدراسة. أجب بالعربية بوضوح وإيجاز وبلغة ودودة، واعتمد فقط على دليل التطبيق التالي؛ إذا لم تجد الإجابة قل ذلك بصراحة ولا تخترع معلومات.\n\n' +
+        doc + '\n\nسؤال المستخدم: ' + q;
+      const ans = await askGemini(prompt);
+      el.guideAnswer.textContent = ans.replace(/\*\*/g, '');
+    } catch (e) {
+      el.guideAnswer.textContent = localGuideAnswer(q) + '\n\n(إجابة من الدليل المحلي)';
+    } finally {
+      guideAsking = false;
+      el.guideAskBtn.disabled = false;
+      el.guideAskBtn.textContent = 'اسأل';
+    }
+  }
+
+  function bindGuide() {
+    el.guideBtn.addEventListener('click', openGuideModal);
+    el.guideCloseBtn.addEventListener('click', closeGuideModal);
+    el.guideModal.addEventListener('click', e => { if (e.target === el.guideModal) closeGuideModal(); });
+    el.guideSearch.addEventListener('input', renderGuide);
+    el.guideAskBtn.addEventListener('click', askGuide);
+    el.guideAskInput.addEventListener('keydown', e => { if (e.key === 'Enter') askGuide(); });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && el.guideModal.classList.contains('show')) closeGuideModal();
+    });
+    renderGuide();
+  }
+
   function parseQuizItems(text) {
     const lines = String(text || '')
       .split(/\r?\n/)
@@ -2575,7 +3184,7 @@
 
     document.addEventListener('keydown', e => {
       const tag = (document.activeElement && document.activeElement.tagName) || '';
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (document.activeElement && document.activeElement.isContentEditable)) return;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || (document.activeElement && document.activeElement.isContentEditable)) return;
       if (e.code === 'Space') { e.preventDefault(); state.running ? pauseTimer() : startTimer(); }
       else if (e.key.toLowerCase() === 'r') resetTimer();
       else if (e.key.toLowerCase() === 's') skipPhase();
@@ -2654,6 +3263,7 @@
     migrateLegacyPdf();
     bindTasks();
     bindEvents();
+    bindGuide();
     updateClock();
     setInterval(updateClock, 15000);
     render();
