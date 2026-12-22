@@ -1,6 +1,7 @@
 name: Build Android APK
 
-on: [workflow_dispatch, push]
+# مؤقتاً: لا يُبنى APK عند تحديث الموقع حتى اكتمال جميع الإضافات.
+on: workflow_dispatch
 
 permissions:
   contents: write

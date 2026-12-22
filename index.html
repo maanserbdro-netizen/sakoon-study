@@ -832,69 +832,168 @@
     .modal {
       position: fixed;
       inset: 0;
-      background: rgba(10,16,15,0.72);
+      background: rgba(9, 15, 14, 0.78);
+      backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 18px;
       z-index: 200;
     }
-    .modal.show { display: flex; }
+    .modal.show { display: flex; animation: modalFade 220ms ease-out; }
+    @keyframes modalFade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes cardRise { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
     .modal-card {
+      position: relative;
       width: min(760px, 100%);
-      max-height: calc(100vh - 40px);
+      max-height: calc(100vh - 36px);
       overflow: auto;
-      background: #1c312e;
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 18px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
-      padding: 22px;
+      background:
+        radial-gradient(circle at 100% 0%, rgba(215,168,110,0.14), transparent 42%),
+        radial-gradient(circle at 0% 100%, rgba(127,198,166,0.12), transparent 45%),
+        linear-gradient(165deg, #213a35 0%, #162825 100%);
+      border: 1px solid rgba(232,199,154,0.22);
+      border-radius: 22px;
+      box-shadow: 0 24px 70px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.07);
+      padding: 24px 24px 20px;
+      animation: cardRise 260ms cubic-bezier(.2,.8,.2,1);
     }
-    .modal-title {
-      margin: 0 0 6px;
-      font-size: 22px;
-      color: #f6f2ea;
+    .modal-card::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      border-radius: 22px 22px 0 0;
+      background: linear-gradient(90deg, var(--focus), var(--accent-2), var(--break));
+      opacity: .9;
     }
-    .modal-sub {
-      margin: 0 0 16px;
-      color: var(--ink-muted);
-      font-size: 13px;
-      line-height: 1.8;
-    }
-    .question-box {
-      background: rgba(0,0,0,0.16);
-      border: 1px solid rgba(255,255,255,0.06);
-      border-radius: 12px;
-      padding: 14px;
+    .quiz-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
       margin-bottom: 12px;
     }
-    .question-box h4 {
-      margin: 0 0 8px;
-      font-size: 14px;
+    .quiz-icon {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(127,198,166,0.22), rgba(215,168,110,0.22));
+      border: 1px solid rgba(232,199,154,0.28);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.2);
       color: var(--accent-2);
     }
-    .question-box p {
+    .quiz-icon svg { width: 24px; height: 24px; }
+    .quiz-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--focus);
+      margin-bottom: 2px;
+    }
+    .modal-title {
       margin: 0;
+      font-size: 21px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #f8f3e8, var(--accent-2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .modal-sub {
+      margin: 0 0 18px;
+      color: var(--ink-muted);
+      font-size: 12px;
+      line-height: 1.8;
+      background: rgba(0,0,0,0.16);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+    .question-list { display: flex; flex-direction: column; gap: 12px; }
+    .question-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: linear-gradient(120deg, var(--q-tint, rgba(127,198,166,0.12)) 0%, rgba(255,255,255,0.025) 58%);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-right: 3px solid var(--q-accent, var(--focus));
+      box-shadow: 0 6px 18px rgba(0,0,0,0.14), inset 0 1px 0 rgba(255,255,255,0.05);
+      transition: transform var(--transition), border-color var(--transition), background var(--transition);
+    }
+    .question-card:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(120deg, var(--q-tint), rgba(255,255,255,0.055) 58%);
+      border-color: var(--q-border);
+    }
+    .question-card.q-theme-0 { --q-accent: #7fc6a6; --q-tint: rgba(127,198,166,0.16); --q-border: rgba(127,198,166,0.38); }
+    .question-card.q-theme-1 { --q-accent: #e8c79a; --q-tint: rgba(232,199,154,0.16); --q-border: rgba(232,199,154,0.38); }
+    .question-card.q-theme-2 { --q-accent: #7fb3d9; --q-tint: rgba(127,179,217,0.16); --q-border: rgba(127,179,217,0.38); }
+    .question-card.q-theme-3 { --q-accent: #c9a7d8; --q-tint: rgba(201,167,216,0.16); --q-border: rgba(201,167,216,0.38); }
+    .question-badge {
+      flex-shrink: 0;
+      min-width: 44px;
+      height: 42px;
+      padding: 0 8px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--q-accent);
+      background: var(--q-tint);
+      border: 1px solid var(--q-border);
+      box-shadow: 0 0 18px var(--q-tint);
+    }
+    .question-body { flex: 1; min-width: 0; }
+    .question-text {
+      margin: 2px 0 0;
+      color: var(--ink);
+      font-size: 14.5px;
+      font-weight: 600;
+      line-height: 1.95;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .quiz-note {
+      background: rgba(127,179,217,0.08);
+      border: 1px solid rgba(127,179,217,0.22);
+      border-radius: 14px;
+      padding: 14px 16px;
       color: var(--ink);
       font-size: 14px;
       line-height: 1.9;
       white-space: pre-wrap;
     }
+    .answer-wrap {
+      display: block;
+      margin: 16px 0 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
     .answer-input {
       width: 100%;
-      margin-top: 10px;
-      background: #162826;
-      border: 1px solid rgba(255,255,255,0.09);
+      background: rgba(12, 22, 20, 0.6);
+      border: 1px solid rgba(127,198,166,0.22);
       color: var(--ink);
       font-family: inherit;
       font-size: 14px;
       padding: 12px 14px;
-      border-radius: 10px;
+      border-radius: 12px;
       outline: none;
-      min-height: 90px;
+      min-height: 88px;
       resize: vertical;
+      transition: border-color var(--transition), box-shadow var(--transition);
     }
-    .answer-input:focus { border-color: rgba(127,198,166,0.45); }
+    .answer-input::placeholder { color: var(--ink-dim); }
+    .answer-input:focus {
+      border-color: rgba(127,198,166,0.6);
+      box-shadow: 0 0 0 3px rgba(127,198,166,0.12);
+    }
     .modal-actions {
       display: flex;
       gap: 10px;
@@ -902,6 +1001,15 @@
       flex-wrap: wrap;
       margin-top: 16px;
     }
+    .modal-actions .btn-primary {
+      padding: 10px 22px;
+      font-size: 14px;
+      min-width: auto;
+      background: linear-gradient(135deg, #7fc6a6, #9ad8bd);
+      color: #12241e;
+      box-shadow: 0 6px 18px rgba(127,198,166,0.25);
+    }
+    .modal-actions .btn-primary:hover { background: linear-gradient(135deg, #8fd2b4, #abe2ca); }
     .hint-details {
       margin-top: 10px;
       font-size: 12px;
@@ -1189,7 +1297,15 @@
 
   <div class="modal" id="quizModal" aria-hidden="true">
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
-      <h3 class="modal-title" id="quizTitle">مراجعة سريعة</h3>
+      <div class="quiz-top">
+        <div class="quiz-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg>
+        </div>
+        <div>
+          <div class="quiz-kicker" id="quizKicker">مراجعة سكون</div>
+          <h3 class="modal-title" id="quizTitle">مراجعة سريعة</h3>
+        </div>
+      </div>
       <p class="modal-sub" id="quizSub"></p>
       <div id="quizQuestions"></div>
       <div class="modal-actions">
@@ -1338,7 +1454,7 @@
   }
 
   const el = {};
-  const ids = ['clockTime','clockDate','statusDot','statusText','modeDeepBtn','modeLightBtn','phaseLabel','phaseLabelText','sessionTitle','timeDisplay','timeSub','stepCounter','ringProgress','startPauseBtn','resetBtn','skipBtn','stepsBar','progressPercent','mainTaskWrap','mainTaskLabel','mainTask','secondaryTaskWrap','secondaryTask','cycleGoalWrap','cycleGoal','lightSecondary1Wrap','lightSecondary1','lightSecondary2Wrap','lightSecondary2','pickPdfBtn','pdfOkBtn','testQuizBtn','pdfInput','pdfFileName','pdfSelect','pdfList','pdfStatus','pageFrom','pageTo','pdfHint','taskHint','statSessions','statMinutes','statCycles','todayLabel','quoteText','quoteAuthor','timeline','planHint','modeNote','soundToggle','notifyToggle','autoToggle','quizModal','quizTitle','quizSub','quizQuestions','quizCloseBtn','quizSaveBtn','toast'];
+  const ids = ['clockTime','clockDate','statusDot','statusText','modeDeepBtn','modeLightBtn','phaseLabel','phaseLabelText','sessionTitle','timeDisplay','timeSub','stepCounter','ringProgress','startPauseBtn','resetBtn','skipBtn','stepsBar','progressPercent','mainTaskWrap','mainTaskLabel','mainTask','secondaryTaskWrap','secondaryTask','cycleGoalWrap','cycleGoal','lightSecondary1Wrap','lightSecondary1','lightSecondary2Wrap','lightSecondary2','pickPdfBtn','pdfOkBtn','testQuizBtn','pdfInput','pdfFileName','pdfSelect','pdfList','pdfStatus','pageFrom','pageTo','pdfHint','taskHint','statSessions','statMinutes','statCycles','todayLabel','quoteText','quoteAuthor','timeline','planHint','modeNote','soundToggle','notifyToggle','autoToggle','quizModal','quizKicker','quizTitle','quizSub','quizQuestions','quizCloseBtn','quizSaveBtn','toast'];
   ids.forEach(id => { el[id] = document.getElementById(id); });
 
   function currentPlan() { return MODES[state.mode].build(); }
@@ -2093,43 +2209,106 @@
     if (!hasGeminiKey()) {
       throw new Error('NO_KEY');
     }
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.2, maxOutputTokens: 700 }
-      })
+    // أرسل المفتاح في الترويسة حتى لا يظهر في روابط الشبكة أو سجل الكونسول.
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`;
+    const body = JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { temperature: 0.2, maxOutputTokens: 700 }
     });
-    if (!res.ok) {
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY },
+        body
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const text = (((data.candidates || [])[0] || {}).content || {}).parts?.map(p => p.text || '').join('\n').trim();
+        if (!text) throw new Error('EMPTY');
+        return text;
+      }
       const t = await res.text().catch(() => '');
+      if (attempt === 0 && (res.status === 429 || res.status === 503)) {
+        await new Promise(r => setTimeout(r, 900));
+        continue;
+      }
       throw new Error('API_ERROR:' + res.status + ':' + t.slice(0, 180));
     }
-    const data = await res.json();
-    const text = (((data.candidates || [])[0] || {}).content || {}).parts?.map(p => p.text || '').join('\n').trim();
-    if (!text) throw new Error('EMPTY');
-    return text;
+  }
+
+  function parseQuizItems(text) {
+    const lines = String(text || '')
+      .split(/\r?\n/)
+      .map(l => l.replace(/\*\*/g, '').replace(/^\s*[-•]\s*/, '').trim())
+      .filter(Boolean);
+    const items = [];
+    for (const line of lines) {
+      const m = line.match(/^س\s*([0-9٠-٩]+)\s*[:：]\s*(.+)$/) || line.match(/^([0-9٠-٩]+)\s*[.)]\s*(.+)$/);
+      if (m) items.push({ num: m[1], text: m[2].trim() });
+      else if (items.length) items[items.length - 1].text += '\n' + line;
+      else items.push({ num: '', text: line });
+    }
+    return items;
+  }
+
+  function renderQuizQuestions(container, questionsText) {
+    container.innerHTML = '';
+    const items = parseQuizItems(questionsText);
+
+    if (items.length && items.some(x => x.num)) {
+      const list = document.createElement('div');
+      list.className = 'question-list';
+      items.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'question-card q-theme-' + (idx % 4);
+
+        const badge = document.createElement('div');
+        badge.className = 'question-badge';
+        badge.textContent = item.num ? ('س' + item.num) : ('س' + (idx + 1));
+
+        const body = document.createElement('div');
+        body.className = 'question-body';
+        const p = document.createElement('p');
+        p.className = 'question-text';
+        p.textContent = item.text;
+        body.appendChild(p);
+
+        card.appendChild(badge);
+        card.appendChild(body);
+        list.appendChild(card);
+      });
+      container.appendChild(list);
+    } else {
+      const note = document.createElement('div');
+      note.className = 'quiz-note';
+      const p = document.createElement('p');
+      p.textContent = questionsText || '';
+      note.appendChild(p);
+      container.appendChild(note);
+    }
+
+    const label = document.createElement('label');
+    label.className = 'answer-wrap';
+    label.htmlFor = 'quizAnswer';
+    label.textContent = 'مساحة إجابتك (اختياري)';
+    const ta = document.createElement('textarea');
+    ta.className = 'answer-input';
+    ta.placeholder = 'اكتب إجابتك هنا أو أفكارك للمراجعة...';
+    ta.id = 'quizAnswer';
+    container.appendChild(label);
+    container.appendChild(ta);
   }
 
   function showQuizModal(title, sub, questionsText) {
+    el.quizKicker.textContent = title === 'المراجعة الشاملة للدورة'
+      ? 'اكتملت الدورة • أسئلة شاملة'
+      : title === 'مراجعة المهمة الثانوية'
+        ? 'بعد المهمة الثانوية • مراجعة سريعة'
+        : title === 'تنبيه المراجعة' ? 'إعداد المراجعة' : 'مراجعة سكون';
     el.quizTitle.textContent = title;
     el.quizSub.textContent = sub;
-    el.quizQuestions.innerHTML = '';
-    const box = document.createElement('div');
-    box.className = 'question-box';
-    const h = document.createElement('h4');
-    h.textContent = 'الأسئلة';
-    const p = document.createElement('p');
-    p.textContent = questionsText;
-    box.appendChild(h);
-    box.appendChild(p);
-    const ta = document.createElement('textarea');
-    ta.className = 'answer-input';
-    ta.placeholder = 'اكتب إجابتك هنا (اختياري)...';
-    ta.id = 'quizAnswer';
-    box.appendChild(ta);
-    el.quizQuestions.appendChild(box);
+    renderQuizQuestions(el.quizQuestions, questionsText);
     el.quizModal.classList.add('show');
     el.quizModal.setAttribute('aria-hidden', 'false');
   }
