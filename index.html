@@ -814,6 +814,13 @@
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
+    .material-status {
+      font-size: 11px;
+      color: #bfe6d4;
+      align-self: center;
+      line-height: 1.6;
+    }
+    .material-status.warn { color: #e6c184; }
     .material-hint {
       margin-top: 10px;
       font-size: 11px;
@@ -1093,7 +1100,9 @@
               <div class="material-actions">
                 <button class="btn btn-small" id="pickPdfBtn" type="button">إضافة PDF</button>
                 <button class="btn btn-small btn-ok" id="pdfOkBtn" type="button">حسناً</button>
+                <button class="btn btn-small" id="testQuizBtn" type="button">تجربة الأسئلة</button>
               </div>
+              <span class="material-status warn" id="pdfStatus">أضف محاضرة</span>
               <input id="pdfInput" type="file" accept="application/pdf" multiple style="display:none" />
             </div>
             <div class="material-file" id="pdfFileName">لم يتم اختيار محاضرة بعد</div>
@@ -1112,7 +1121,7 @@
               </div>
             </div>
             <div class="pdf-list" id="pdfList"></div>
-            <div class="material-hint" id="pdfHint">يمكنك إضافة أكثر من محاضرة، ثم اختيار المحاضرة المطلوبة والضغط «حسناً». الأسئلة تُبنى من الصفحات المحددة في المحاضرة المعتمدة.</div>
+            <div class="material-hint" id="pdfHint">أضف أكثر من محاضرة، واختر المحاضرة ثم اضغط «حسناً». اترك الصفحات فارغة لمراجعة كل الصفحات، أو استخدم «تجربة الأسئلة» للتأكد فوراً. الأسئلة تظهر تلقائياً بعد كل مهمة ثانوية وبعد اكتمال الدورة.</div>
           </div>
         </section>
 
@@ -1328,7 +1337,7 @@
   }
 
   const el = {};
-  const ids = ['clockTime','clockDate','statusDot','statusText','modeDeepBtn','modeLightBtn','phaseLabel','phaseLabelText','sessionTitle','timeDisplay','timeSub','stepCounter','ringProgress','startPauseBtn','resetBtn','skipBtn','stepsBar','progressPercent','mainTaskWrap','mainTaskLabel','mainTask','secondaryTaskWrap','secondaryTask','cycleGoalWrap','cycleGoal','lightSecondary1Wrap','lightSecondary1','lightSecondary2Wrap','lightSecondary2','pickPdfBtn','pdfOkBtn','pdfInput','pdfFileName','pdfSelect','pdfList','pageFrom','pageTo','pdfHint','taskHint','statSessions','statMinutes','statCycles','todayLabel','quoteText','quoteAuthor','timeline','planHint','modeNote','soundToggle','notifyToggle','autoToggle','quizModal','quizTitle','quizSub','quizQuestions','quizCloseBtn','quizSaveBtn','toast'];
+  const ids = ['clockTime','clockDate','statusDot','statusText','modeDeepBtn','modeLightBtn','phaseLabel','phaseLabelText','sessionTitle','timeDisplay','timeSub','stepCounter','ringProgress','startPauseBtn','resetBtn','skipBtn','stepsBar','progressPercent','mainTaskWrap','mainTaskLabel','mainTask','secondaryTaskWrap','secondaryTask','cycleGoalWrap','cycleGoal','lightSecondary1Wrap','lightSecondary1','lightSecondary2Wrap','lightSecondary2','pickPdfBtn','pdfOkBtn','testQuizBtn','pdfInput','pdfFileName','pdfSelect','pdfList','pdfStatus','pageFrom','pageTo','pdfHint','taskHint','statSessions','statMinutes','statCycles','todayLabel','quoteText','quoteAuthor','timeline','planHint','modeNote','soundToggle','notifyToggle','autoToggle','quizModal','quizTitle','quizSub','quizQuestions','quizCloseBtn','quizSaveBtn','toast'];
   ids.forEach(id => { el[id] = document.getElementById(id); });
 
   function currentPlan() { return MODES[state.mode].build(); }
@@ -1625,6 +1634,10 @@
     if (document.activeElement !== el.pageFrom) el.pageFrom.value = state.pageFrom || '';
     if (document.activeElement !== el.pageTo) el.pageTo.value = state.pageTo || '';
 
+    const pdfReady = !!(state.pdfName || state.pdfFiles.length);
+    el.pdfStatus.textContent = pdfReady ? 'جاهز للأسئلة' : 'أضف محاضرة';
+    el.pdfStatus.classList.toggle('warn', !pdfReady);
+
     renderTimeline(plan);
     document.title = fmtTime(remaining) + ' - ' + phaseLabelText(phase) + ' | سكون';
   }
@@ -1743,7 +1756,10 @@
 
   function skipPhase() {
     const wasRunning = state.running;
+    const phase = currentPhase();
     pauseTimer();
+    // Skipping is how many users test the flow: still show the review questions.
+    enqueueQuizzes(quizzesForPhase(state.mode, phase));
     advancePhase(wasRunning);
   }
 
@@ -1767,6 +1783,27 @@
     }
   }
 
+  function quizzesForPhase(mode, phase) {
+    const quizzes = [];
+    if (mode === 'deep') {
+      if (phase.type === 'focus' && phase.session) {
+        quizzes.push({ kind: 'secondary', taskText: secondaryTaskForPhase(phase) });
+        // The 4-focus-session cycle ends immediately after session 4 (before the long break).
+        if (phase.session === 4) quizzes.push({ kind: 'comprehensive', taskText: mainTaskForQuiz() });
+      }
+    } else {
+      // Light mode: task group 1 ends after 45+60, group 2 after 90+120.
+      if (phase.type === 'focus' && phase.session === 2) {
+        quizzes.push({ kind: 'secondary', taskText: secondaryTaskForPhase(phase) });
+      }
+      if (phase.type === 'focus' && phase.session === 4) {
+        quizzes.push({ kind: 'secondary', taskText: secondaryTaskForPhase(phase) });
+        quizzes.push({ kind: 'comprehensive', taskText: mainTaskForQuiz() });
+      }
+    }
+    return quizzes;
+  }
+
   function handlePhaseComplete() {
     stopTick();
     cancelPhaseNotification();
@@ -1788,24 +1825,7 @@
     }
     state.quoteIndex = (state.quoteIndex + 1) % QUOTES.length;
 
-    const quizzes = [];
-    if (state.mode === 'deep') {
-      if (phase.type === 'focus' && phase.session) {
-        quizzes.push({ kind: 'secondary', taskText: secondaryTaskForPhase(phase) });
-        // The 4-focus-session cycle ends immediately after session 4 (before the long break).
-        if (phase.session === 4) quizzes.push({ kind: 'comprehensive', taskText: mainTaskForQuiz() });
-      }
-    } else {
-      // Light mode: task group 1 ends after 45+60, group 2 after 90+120.
-      if (phase.type === 'focus' && phase.session === 2) {
-        quizzes.push({ kind: 'secondary', taskText: secondaryTaskForPhase(phase) });
-      }
-      if (phase.type === 'focus' && phase.session === 4) {
-        quizzes.push({ kind: 'secondary', taskText: secondaryTaskForPhase(phase) });
-        quizzes.push({ kind: 'comprehensive', taskText: mainTaskForQuiz() });
-      }
-    }
-    enqueueQuizzes(quizzes);
+    enqueueQuizzes(quizzesForPhase(state.mode, phase));
 
     state.phaseIndex = nextIndex;
     state.remainingMs = phaseDurationMs(nextPhase);
@@ -1994,11 +2014,16 @@
   }
 
   function getSelectedPageRange() {
-    const from = parseInt(el.pageFrom.value, 10);
-    const to = parseInt(el.pageTo.value, 10);
+    const fromRaw = parseInt(el.pageFrom.value, 10);
+    const toRaw = parseInt(el.pageTo.value, 10);
+    const hasFrom = Number.isFinite(fromRaw) && fromRaw > 0;
+    const hasTo = Number.isFinite(toRaw) && toRaw > 0;
+    const all = !hasFrom && !hasTo;
     return {
-      from: Number.isFinite(from) && from > 0 ? from : 1,
-      to: Number.isFinite(to) && to > 0 ? to : (Number.isFinite(from) && from > 0 ? from : 1)
+      from: hasFrom ? fromRaw : 1,
+      // A blank "to" means every page; extractPdfText clamps this to the real page count.
+      to: hasTo ? toRaw : (hasFrom ? fromRaw : Number.MAX_SAFE_INTEGER),
+      all
     };
   }
 
@@ -2111,7 +2136,8 @@
   const quizQueue = [];
 
   function quizConfigured() {
-    return !!(state.pdfName && (state.pageFrom || state.pageTo));
+    // A lecture is enough: blank page fields mean "all pages".
+    return !!(state.pdfName || state.pdfFiles.length);
   }
 
   function enqueueQuizzes(items) {
@@ -2134,9 +2160,11 @@
   async function runQuiz(kind, taskTextOverride) {
     // kind: 'secondary' | 'comprehensive'
     const range = getSelectedPageRange();
-    state.pageFrom = String(range.from);
-    state.pageTo = String(range.to);
-    saveState();
+    if (!state.activePdfId && state.pdfFiles.length) {
+      state.activePdfId = state.pdfFiles[0].id;
+      state.pdfName = state.pdfFiles[0].name;
+      saveState();
+    }
 
     let taskText = typeof taskTextOverride === 'string' ? taskTextOverride : '';
     if (!taskText) {
@@ -2155,7 +2183,8 @@
 
     try {
       const extracted = await extractPdfText(range.from, range.to, state.activePdfId);
-      const prompt = buildQuizPrompt(kind, taskText, range, extracted.text);
+      const effectiveRange = { from: extracted.from, to: extracted.to };
+      const prompt = buildQuizPrompt(kind, taskText, effectiveRange, extracted.text);
       let questions;
       let mode = 'ذكاء اصطناعي (Gemini)';
 
@@ -2163,13 +2192,19 @@
         try {
           questions = await askGemini(prompt);
         } catch (apiErr) {
-          questions = generateLocalQuestions(kind, taskText, range, extracted);
+          questions = generateLocalQuestions(kind, taskText, effectiveRange, extracted);
           mode = 'محلي (تعذر الاتصال بـ Gemini)';
         }
       } else {
-        questions = generateLocalQuestions(kind, taskText, range, extracted);
+        questions = generateLocalQuestions(kind, taskText, effectiveRange, extracted);
         mode = 'محلي';
       }
+
+      // Remember the real range so the UI and the next quiz stay in sync.
+      state.pageFrom = String(extracted.from);
+      state.pageTo = String(extracted.to);
+      saveState();
+      render();
 
       showQuizModal(
         kind === 'secondary' ? 'مراجعة المهمة الثانوية' : 'المراجعة الشاملة للدورة',
@@ -2217,6 +2252,17 @@
       }
       applySelectedPdf(id);
       showToast('تم اعتماد المحاضرة: ' + file.name);
+    });
+
+    el.testQuizBtn.addEventListener('click', () => {
+      if (!quizConfigured()) {
+        showToast('أضف محاضرة أولاً.');
+        return;
+      }
+      enqueueQuizzes([
+        { kind: 'secondary', taskText: 'مراجعة تجريبية للمهمة الثانوية' },
+        { kind: 'comprehensive', taskText: 'مراجعة تجريبية شاملة' }
+      ]);
     });
 
     el.pdfList.addEventListener('click', async (e) => {
@@ -2349,6 +2395,8 @@
       const phase = currentPhase();
       const phaseEnd = state._simCursor;
       recordPhaseCompletion(phase, plan);
+      // Don't lose reviews when the timer finished while the tab was closed/asleep.
+      enqueueQuizzes(quizzesForPhase(state.mode, phase));
 
       const nextIndex = (state.phaseIndex + 1) % plan.length;
       state.phaseIndex = nextIndex;
