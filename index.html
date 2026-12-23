@@ -1420,6 +1420,225 @@
       box-shadow: 0 0 14px var(--focus-soft);
     }
 
+    /* city / achievement interactive world */
+    .city-panel { overflow: hidden; }
+    .city-world-wrap {
+      position: relative;
+      height: 470px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--line-soft);
+      background: #142b2f;
+      box-shadow: inset 0 1px 0 var(--line-soft), 0 10px 30px rgba(0,0,0,0.16);
+      touch-action: none;
+    }
+    .city-world {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+      outline: none;
+    }
+    .city-world.dragging { cursor: grabbing; }
+    .city-hud {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: min(320px, calc(100% - 28px));
+      padding: 13px 15px;
+      border-radius: 16px;
+      background: color-mix(in srgb, var(--card-top) 88%, transparent);
+      border: 1px solid var(--line-soft);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 26px rgba(0,0,0,0.22);
+      pointer-events: none;
+    }
+    .city-hud-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .city-hud-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--focus-soft);
+      color: var(--accent);
+      border: 1px solid var(--line-soft);
+    }
+    .city-house-name {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .city-house-stage {
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.7;
+      margin-bottom: 10px;
+    }
+    .city-progress {
+      height: 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--line-soft);
+      overflow: hidden;
+    }
+    .city-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--focus), var(--accent));
+      box-shadow: 0 0 16px var(--focus-soft);
+      transition: width 450ms ease;
+    }
+    .city-progress-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 7px;
+      font-size: 11px;
+      color: var(--ink-dim);
+      flex-wrap: wrap;
+    }
+    .city-progress-meta span:last-child { color: var(--accent); font-weight: 700; }
+    .city-walk-hint {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      font-size: 11px;
+      color: var(--ink-muted);
+      background: color-mix(in srgb, var(--card-top) 82%, transparent);
+      border: 1px solid var(--line-soft);
+      backdrop-filter: blur(8px);
+      padding: 6px 12px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+    .city-selected-card {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      max-width: min(260px, calc(100% - 28px));
+      padding: 11px 34px 11px 14px;
+      border-radius: 14px;
+      background: color-mix(in srgb, var(--card-top) 92%, transparent);
+      border: 1px solid var(--line-soft);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.2);
+      z-index: 3;
+    }
+    .city-selected-card[hidden] { display: none; }
+    .city-card-close {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 2px 5px;
+    }
+    .city-selected-title { font-size: 14px; font-weight: 800; color: var(--ink); }
+    .city-selected-sub { font-size: 11.5px; color: var(--ink-muted); margin-top: 3px; line-height: 1.6; }
+    .city-controls {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      display: flex;
+      gap: 7px;
+      align-items: flex-end;
+      z-index: 3;
+    }
+    .city-ctrl {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--line-soft);
+      background: color-mix(in srgb, var(--card-top) 88%, transparent);
+      color: var(--ink);
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.16);
+      transition: transform 150ms ease, border-color 150ms ease;
+    }
+    .city-ctrl:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .city-dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 30px);
+      grid-template-rows: repeat(2, 30px);
+      gap: 3px;
+      margin-right: 4px;
+    }
+    .city-dir {
+      border: 1px solid var(--line-soft);
+      background: color-mix(in srgb, var(--card-top) 84%, transparent);
+      color: var(--ink);
+      border-radius: 8px;
+      font-size: 11px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      touch-action: none;
+      user-select: none;
+    }
+    .city-dir:active { background: var(--focus-soft); color: var(--accent); }
+    .city-up { grid-column: 2; grid-row: 1; }
+    .city-left { grid-column: 1; grid-row: 2; }
+    .city-down { grid-column: 2; grid-row: 2; }
+    .city-right { grid-column: 3; grid-row: 2; }
+    .city-minimap-wrap {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      padding: 5px;
+      border-radius: 14px;
+      background: color-mix(in srgb, var(--card-top) 82%, transparent);
+      border: 1px solid var(--line-soft);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.18);
+      z-index: 2;
+    }
+    .city-minimap {
+      width: 140px;
+      height: 100px;
+      display: block;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .city-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      padding: 0 4px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .city-total b { color: var(--accent); }
+    .city-keys { font-size: 11px; color: var(--ink-dim); }
+    @media (max-width: 900px) {
+      .city-world-wrap { height: 420px; }
+      .city-walk-hint { display: none; }
+    }
+    @media (max-width: 560px) {
+      .city-world-wrap { height: 390px; }
+      .city-hud { width: calc(100% - 28px); padding: 10px 12px; }
+      .city-controls { bottom: 10px; left: 10px; }
+      .city-minimap-wrap { display: none; }
+      .city-selected-card { bottom: 64px; right: 10px; }
+    }
+
     /* appearance switcher + palette swatches */
     .appearance-box {
       margin: 14px 0;
@@ -1916,6 +2135,59 @@
     </div>
 
     <div class="grid" style="margin-top: 22px;">
+      <section class="card panel city-panel" id="cityPanel" style="grid-column: 1 / -1;">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18"/><path d="M5 21V7l8-4 6 3v15"/><path d="M9 21v-6h4v6"/><path d="M9 10h1M13 10h1M13 14h1"/></svg></span>
+            مدينة إنجازي
+          </h2>
+          <span class="panel-hint" id="cityHint">كل تركيز يبني مدينتك</span>
+        </div>
+        <div class="city-world-wrap" id="cityWorldWrap">
+          <canvas id="cityWorld" class="city-world" tabindex="0" aria-label="عالم مدينة إنجازي التفاعلي: اسحب للتجوال، انقر على الأرض للمشي أو على بيت لزيارته"></canvas>
+          <div class="city-hud" id="cityHud">
+            <div class="city-hud-top">
+              <span class="city-hud-tag" id="cityHouseTag">قيد البناء</span>
+              <span class="city-house-name" id="cityHouseName">البيت 1 — بيت زمردي</span>
+            </div>
+            <div class="city-house-stage" id="cityHouseStage">جهّز الأرض وابدأ أول جلسة تركيز</div>
+            <div class="city-progress">
+              <div class="city-progress-fill" id="cityProgressFill" style="width:0%"></div>
+            </div>
+            <div class="city-progress-meta">
+              <span id="cityStepText">0 / 8 قطع</span>
+              <span id="cityNextText">البنة التالية بعد 25 د تركيز</span>
+            </div>
+          </div>
+          <div class="city-walk-hint">اسحب للتجوال • انقر على الأرض للمشي أو على بيت لزيارته</div>
+          <div class="city-selected-card" id="citySelectedCard" hidden>
+            <button class="city-card-close" id="cityCardCloseBtn" type="button" aria-label="إغلاق">✕</button>
+            <div class="city-selected-title" id="citySelectedTitle"></div>
+            <div class="city-selected-sub" id="citySelectedSub"></div>
+          </div>
+          <div class="city-controls">
+            <button class="city-ctrl" id="cityCenterBtn" type="button" title="الانتقال إلى البيت الحالي" aria-label="الانتقال إلى البيت الحالي">🏠</button>
+            <button class="city-ctrl" id="cityZoomInBtn" type="button" title="تكبير" aria-label="تكبير">＋</button>
+            <button class="city-ctrl" id="cityZoomOutBtn" type="button" title="تصغير" aria-label="تصغير">－</button>
+            <div class="city-dpad" aria-label="التجوال في المدينة">
+              <button class="city-dir city-up" data-dir="up" type="button" aria-label="تقدّم لأعلى">▲</button>
+              <button class="city-dir city-left" data-dir="left" type="button" aria-label="تقدّم لليسار">◀</button>
+              <button class="city-dir city-down" data-dir="down" type="button" aria-label="تقدّم لأسفل">▼</button>
+              <button class="city-dir city-right" data-dir="right" type="button" aria-label="تقدّم لليمين">▶</button>
+            </div>
+          </div>
+          <div class="city-minimap-wrap">
+            <canvas id="cityMinimap" class="city-minimap" width="140" height="100" title="خريطة المدينة — انقر للانتقال"></canvas>
+          </div>
+        </div>
+        <div class="city-footer">
+          <div class="city-total" id="cityTotal">0 دقيقة تركيز إجمالية • 0 منزل مكتمل • 0 قطعة بناء</div>
+          <div class="city-keys">الأسهم / WASD للمشي • عجلة الفأرة للتكبير • انقر على الخريطة للانتقال</div>
+        </div>
+      </section>
+    </div>
+
+    <div class="grid" style="margin-top: 22px;">
       <section class="card panel" id="journalPanel" style="grid-column: 1 / -1;">
         <div class="panel-header">
           <h2 class="panel-title">
@@ -2061,6 +2333,8 @@
       lastAnswers: {},
       reviewLog: [],
       dailyLog: {},
+      lifetimeFocusMinutes: 0,
+      cityBricks: 0,
       palette: 'emerald',
       theme: 'dark',
       soundscape: 'off',
@@ -2084,6 +2358,8 @@
       if (!Array.isArray(merged.pdfFiles)) merged.pdfFiles = [];
       if (!Array.isArray(merged.reviewLog)) merged.reviewLog = [];
       if (!merged.dailyLog || typeof merged.dailyLog !== 'object' || Array.isArray(merged.dailyLog)) merged.dailyLog = {};
+      if (typeof merged.lifetimeFocusMinutes !== 'number' || merged.lifetimeFocusMinutes < 0) merged.lifetimeFocusMinutes = 0;
+      if (typeof merged.cityBricks !== 'number' || merged.cityBricks < 0) merged.cityBricks = merged.lifetimeFocusMinutes / 25;
       if (!['emerald','sunset','violet','ocean'].includes(merged.palette)) merged.palette = 'emerald';
       if (!['dark','light'].includes(merged.theme)) merged.theme = 'dark';
       if (merged.lastDate !== todayKey()) {
@@ -2123,7 +2399,7 @@
   }
 
   const el = {};
-  const ids = ['clockTime','clockDate','statusDot','statusText','modeDeepBtn','modeLightBtn','phaseLabel','phaseLabelText','sessionTitle','timeDisplay','timeSub','stepCounter','ringProgress','startPauseBtn','resetBtn','skipBtn','stepsBar','progressPercent','mainTaskWrap','mainTaskLabel','mainTask','secondaryTaskWrap','secondaryTask','cycleGoalWrap','cycleGoal','lightSecondary1Wrap','lightSecondary1','lightSecondary2Wrap','lightSecondary2','pickPdfBtn','pdfOkBtn','testQuizBtn','pdfInput','pdfFileName','pdfSelect','pdfList','pdfStatus','pageFrom','pageTo','pdfHint','taskHint','statSessions','statMinutes','statCycles','todayLabel','quoteText','quoteAuthor','timeline','planHint','modeNote','soundToggle','notifyToggle','autoToggle','tourBtn','tourShield','tourSpot','tourPop','tourKicker','tourCloseBtn','tourTitle','tourText','tourProgressFill','tourSkipBtn','tourPrevBtn','tourNextBtn','tourSwitchBtn','quizModal','quizKicker','quizTitle','quizSub','quizQuestions','quizFeedback','quizEvaluateBtn','quizCloseBtn','quizSaveBtn','streakCount','bestDayValue','dayChart','chartCaption','themeDarkBtn','themeLightBtn','appearanceBox','exportBtn','importBtn','importInput','journalPanel','journalCount','journalSearch','journalClearBtn','journalList','toast'];
+  const ids = ['clockTime','clockDate','statusDot','statusText','modeDeepBtn','modeLightBtn','phaseLabel','phaseLabelText','sessionTitle','timeDisplay','timeSub','stepCounter','ringProgress','startPauseBtn','resetBtn','skipBtn','stepsBar','progressPercent','mainTaskWrap','mainTaskLabel','mainTask','secondaryTaskWrap','secondaryTask','cycleGoalWrap','cycleGoal','lightSecondary1Wrap','lightSecondary1','lightSecondary2Wrap','lightSecondary2','pickPdfBtn','pdfOkBtn','testQuizBtn','pdfInput','pdfFileName','pdfSelect','pdfList','pdfStatus','pageFrom','pageTo','pdfHint','taskHint','statSessions','statMinutes','statCycles','todayLabel','quoteText','quoteAuthor','timeline','planHint','modeNote','soundToggle','notifyToggle','autoToggle','tourBtn','tourShield','tourSpot','tourPop','tourKicker','tourCloseBtn','tourTitle','tourText','tourProgressFill','tourSkipBtn','tourPrevBtn','tourNextBtn','tourSwitchBtn','quizModal','quizKicker','quizTitle','quizSub','quizQuestions','quizFeedback','quizEvaluateBtn','quizCloseBtn','quizSaveBtn','streakCount','bestDayValue','dayChart','chartCaption','themeDarkBtn','themeLightBtn','appearanceBox','exportBtn','importBtn','importInput','journalPanel','journalCount','journalSearch','journalClearBtn','journalList','cityPanel','cityHint','cityWorldWrap','cityWorld','cityHud','cityHouseTag','cityHouseName','cityHouseStage','cityProgressFill','cityStepText','cityNextText','citySelectedCard','citySelectedTitle','citySelectedSub','cityCardCloseBtn','cityCenterBtn','cityZoomInBtn','cityZoomOutBtn','cityMinimap','cityTotal','toast'];
   ids.forEach(id => { el[id] = document.getElementById(id); });
 
   function currentPlan() { return MODES[state.mode].build(); }
@@ -2575,6 +2851,7 @@
 
     renderTimeline(plan);
     renderJournal();
+    renderCity();
     document.title = fmtTime(remaining) + ' - ' + phaseLabelText(phase) + ' | سكون';
   }
 
@@ -2629,6 +2906,793 @@
       item.appendChild(badge); item.appendChild(body); item.appendChild(status);
       el.timeline.appendChild(item);
     });
+  }
+
+  // ---------- مدينة الإنجاز (عالم تفاعلي للتجوال) ----------
+  const CITY_STEPS_PER_HOUSE = 8; // 8 قطع = منزل مكتمل
+  const CITY_BRICKS_PER_CYCLE = 4; // كل دورة كاملة = 4 قطع = نصف بيت
+  function cycleFocusMinutes(mode) {
+    return (MODES[mode] || MODES.deep).build()
+      .filter(x => x.type === 'focus').reduce((a, x) => a + x.minutes, 0);
+  }
+  const HOUSE_STYLES = [
+    { name: 'بيت زمردي',   wall: '#7fcfa9', wall2:'#4ea882', roof:'#e8a86a', roof2:'#c47a46', door:'#5a3f2f', window:'#fff2b8', accent:'#8fe3c0' },
+    { name: 'بيت الغروب',  wall: '#f2b07a', wall2:'#d98658', roof:'#e07a7a', roof2:'#b85862', door:'#5a3f2f', window:'#fff2b8', accent:'#ffd09a' },
+    { name: 'بيت بنفسجي',  wall: '#c5a8f0', wall2:'#9878cc', roof:'#78aee8', roof2:'#5688c8', door:'#4f3a63', window:'#fff2b8', accent:'#e0c8ff' },
+    { name: 'بيت المحيط',  wall: '#7fd0de', wall2:'#4fa8bc', roof:'#6f9fe8', roof2:'#4f78c4', door:'#3f5565', window:'#fff2b8', accent:'#b8ecf5' }
+  ];
+  const HOUSE_STAGE_NAMES = [
+    'جهّز الأرض وابدأ أول جلسة تركيز',
+    'تم وضع الأساس! الاستمرار يبني الجدران',
+    'رُصّت الأرضية، بيتك يبدأ بالظهور',
+    'ارتفع الجدار الأول 🧱',
+    'اكتمل الجداران، البيت يأخذ شكله',
+    'بدأ بناء السقف...',
+    'السقف جاهز! بقيت اللمسات الأخيرة',
+    'نُصبت النافذة والباب — لمسة أخيرة!',
+    'اكتمل المنزل! 🎉 منزل جديد بانتظارك'
+  ];
+  const CITY_HOUSES_PER_ROW = 6;
+
+  function cityState() {
+    const total = Math.max(0, Math.floor(state.lifetimeFocusMinutes || 0));
+    const bricks = Math.max(0, Number(state.cityBricks) || 0);
+    const totalSteps = Math.floor(bricks);
+    const housesCompleted = Math.floor(totalSteps / CITY_STEPS_PER_HOUSE);
+    const currentStep = totalSteps % CITY_STEPS_PER_HOUSE;
+    const fraction = bricks - totalSteps;
+    const rate = CITY_BRICKS_PER_CYCLE / cycleFocusMinutes(state.mode); // قطع لكل دقيقة تركيز
+    const minsToNextBrick = Math.max(1, Math.ceil((1 - fraction) / rate));
+    return { total, bricks, totalSteps, housesCompleted, currentStep, fraction, minsToNextBrick };
+  }
+
+  function houseStyle(index) {
+    return HOUSE_STYLES[index % HOUSE_STYLES.length];
+  }
+
+  function housePos(index) {
+    const row = Math.floor(index / CITY_HOUSES_PER_ROW);
+    const col = index % CITY_HOUSES_PER_ROW;
+    return { x: 230 + col * 330 + (row % 2 ? 70 : 0), y: 250 + row * 310 };
+  }
+
+  function cityBounds(housesCount) {
+    const last = housePos(Math.max(0, housesCount));
+    return { minX: -240, maxX: last.x + 340, minY: -80, maxY: last.y + 260 };
+  }
+
+  function cityHash(a, b) {
+    const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+    return v - Math.floor(v);
+  }
+
+  const cityView = {
+    inited: false,
+    x: housePos(0).x, y: housePos(0).y + 60, zoom: 0.95,
+    follow: true,
+    avatar: { x: housePos(0).x - 95, y: housePos(0).y + 92, tx: null, ty: null, step: 0, dir: 1 },
+    keys: {},
+    pointers: new Map(),
+    drag: null,
+    pinch: null,
+    selected: null,
+    fx: [],
+    lastSteps: null,
+    lastHouses: null,
+    time: 0,
+    lastFrame: 0
+  };
+
+  function cityResize() {
+    const cv = el.cityWorld;
+    if (!cv) return;
+    const r = cv.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.round(r.width * dpr));
+    const h = Math.max(1, Math.round(r.height * dpr));
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    cityView.dpr = dpr;
+    cityView.viewW = r.width;
+    cityView.viewH = r.height;
+  }
+
+  function cityClampCamera() {
+    const b = cityBounds(Math.max(1, cityState().housesCompleted + 1));
+    const padX = 220 / cityView.zoom;
+    const padY = 160 / cityView.zoom;
+    cityView.x = clamp(cityView.x, b.minX + padX, b.maxX - padX);
+    cityView.y = clamp(cityView.y, b.minY + padY, b.maxY - padY);
+  }
+
+  function cityScreenToWorld(px, py) {
+    return {
+      x: (px - cityView.viewW / 2) / cityView.zoom + cityView.x,
+      y: (py - cityView.viewH * 0.56) / cityView.zoom + cityView.y
+    };
+  }
+
+  function cityWalkTo(wx, wy) {
+    const b = cityBounds(Math.max(1, cityState().housesCompleted + 1));
+    cityView.avatar.tx = clamp(wx, b.minX + 80, b.maxX - 80);
+    cityView.avatar.ty = clamp(wy, 40, b.maxY - 60);
+    cityView.follow = true;
+  }
+
+  function cityCenterOnActive() {
+    const c = cityState();
+    const p = housePos(c.housesCompleted);
+    cityView.avatar.tx = null;
+    cityView.avatar.ty = null;
+    cityView.avatar.x = p.x - 95;
+    cityView.avatar.y = p.y + 92;
+    cityView.x = p.x;
+    cityView.y = p.y + 45;
+    cityView.follow = true;
+    cityView.selected = null;
+    el.citySelectedCard.hidden = true;
+    cityClampCamera();
+  }
+
+  function cityAddFx(wx, wy, text, color) {
+    cityView.fx.push({ x: wx, y: wy, text, color: color || '#ffe28a', life: 1.8, max: 1.8, vy: -28 });
+    for (let i = 0; i < 12; i++) {
+      const a = (Math.PI * 2 * i) / 12 + cityHash(i, cityView.time) * 0.5;
+      const sp = 32 + cityHash(i + 3, cityView.time) * 54;
+      cityView.fx.push({ x: wx, y: wy - 30, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 20,
+        r: 2.5 + cityHash(i, 7) * 3, life: 0.9, max: 0.9, color: color || '#ffe28a' });
+    }
+    if (cityView.fx.length > 80) cityView.fx.splice(0, cityView.fx.length - 80);
+  }
+
+  function cityDrawHouse(ctx, index, step, isActive, isSelected) {
+    const p = housePos(index);
+    const s = houseStyle(index);
+    const st = clamp(step, 0, CITY_STEPS_PER_HOUSE);
+    const x = p.x, y = p.y;
+    const dark = document.documentElement.dataset.theme !== 'light';
+
+    ctx.save();
+    ctx.translate(x, y);
+
+    // lot / garden ground
+    ctx.fillStyle = dark ? 'rgba(18,40,34,0.38)' : 'rgba(80,120,70,0.16)';
+    ctx.beginPath();
+    ctx.roundRect(-104, -14, 208, 82, 16);
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = isSelected ? '#ffe28a' : (isActive ? s.accent : 'rgba(255,255,255,0.14)');
+    if (isSelected || isActive) {
+      ctx.setLineDash(isSelected ? [] : [7, 6]);
+      ctx.lineWidth = isSelected ? 3 : 1.8;
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.2)';
+    ctx.beginPath();
+    ctx.ellipse(4, 12, 76, 13, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // empty lot
+    if (st === 0) {
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      ctx.font = '30px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🏗️', 0, -12);
+      ctx.font = 'bold 11px Cairo, sans-serif';
+      ctx.fillStyle = dark ? '#cde0da' : '#2b4a3f';
+      ctx.direction = 'rtl';
+      ctx.fillText('أرض البناء جاهزة', 0, 18);
+    }
+
+    // foundation
+    if (st >= 1) {
+      ctx.fillStyle = '#9aa7ad';
+      ctx.beginPath(); ctx.roundRect(-72, -12, 144, 18, 4); ctx.fill();
+      ctx.fillStyle = '#7f8e95';
+      ctx.beginPath(); ctx.roundRect(-80, 0, 160, 11, 4); ctx.fill();
+    }
+    // floor
+    if (st >= 2) {
+      ctx.fillStyle = '#c9b28e';
+      ctx.beginPath(); ctx.roundRect(-64, -24, 128, 13, 3); ctx.fill();
+    }
+    // walls
+    const wallGrad = () => {
+      const g = ctx.createLinearGradient(0, -86, 0, -22);
+      g.addColorStop(0, s.wall); g.addColorStop(1, s.wall2);
+      return g;
+    };
+    if (st >= 3) {
+      ctx.fillStyle = wallGrad();
+      ctx.fillRect(-64, -86, 64, 64);
+      ctx.strokeStyle = s.wall2; ctx.lineWidth = 1.2;
+      ctx.strokeRect(-64, -86, 64, 64);
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.beginPath(); ctx.moveTo(-64, -64); ctx.lineTo(0, -64); ctx.moveTo(-64, -43); ctx.lineTo(0, -43); ctx.stroke();
+    }
+    if (st >= 4) {
+      ctx.fillStyle = wallGrad();
+      ctx.fillRect(0, -86, 64, 64);
+      ctx.strokeStyle = s.wall2; ctx.lineWidth = 1.2;
+      ctx.strokeRect(0, -86, 64, 64);
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.beginPath(); ctx.moveTo(0, -64); ctx.lineTo(64, -64); ctx.moveTo(0, -43); ctx.lineTo(64, -43); ctx.stroke();
+    }
+    // roof frame
+    if (st >= 5 && st < 6) {
+      ctx.strokeStyle = s.roof2; ctx.lineWidth = 4; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(-76, -86); ctx.lineTo(0, -146); ctx.lineTo(76, -86); ctx.stroke();
+    }
+    // roof
+    if (st >= 6) {
+      const rg = ctx.createLinearGradient(0, -146, 0, -86);
+      rg.addColorStop(0, s.roof); rg.addColorStop(1, s.roof2);
+      ctx.fillStyle = rg;
+      ctx.beginPath(); ctx.moveTo(-78, -84); ctx.lineTo(0, -146); ctx.lineTo(78, -84); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = s.roof2; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+      ctx.beginPath(); ctx.moveTo(0, -146); ctx.lineTo(0, -84); ctx.stroke();
+    }
+    // door and windows
+    if (st >= 7) {
+      ctx.fillStyle = s.door;
+      ctx.beginPath(); ctx.roundRect(-13, -52, 26, 40, [13, 13, 2, 2]); ctx.fill();
+      ctx.fillStyle = '#f2d38a';
+      ctx.beginPath(); ctx.arc(7, -30, 2, 0, Math.PI * 2); ctx.fill();
+      const win = (wx) => {
+        ctx.fillStyle = s.window;
+        ctx.beginPath(); ctx.roundRect(wx, -68, 24, 20, 3); ctx.fill();
+        ctx.strokeStyle = s.roof2; ctx.lineWidth = 1; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(wx + 12, -68); ctx.lineTo(wx + 12, -48);
+        ctx.moveTo(wx, -58); ctx.lineTo(wx + 24, -58); ctx.stroke();
+        if (dark) {
+          ctx.fillStyle = 'rgba(255,230,150,0.28)';
+          ctx.beginPath(); ctx.arc(wx + 12, -58, 18, 0, Math.PI * 2); ctx.fill();
+        }
+      };
+      win(-48); win(24);
+    }
+    // complete decorations
+    if (st >= 8) {
+      ctx.fillStyle = '#b07a5a';
+      ctx.beginPath(); ctx.roundRect(28, -130, 13, 26, 2); ctx.fill();
+      const puff = (cityView.time * 12) % 28;
+      ctx.fillStyle = 'rgba(235,245,240,0.5)';
+      ctx.beginPath(); ctx.arc(36 + puff * 0.25, -138 - puff, 5 + puff * 0.12, 0, Math.PI * 2); ctx.fill();
+      const bush = (bx, by, r, col) => {
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2); ctx.fill();
+      };
+      bush(-82, 26, 14, '#5fb98a'); bush(-68, 30, 10, '#6ac79a');
+      bush(84, 22, 16, '#6ac79a'); bush(70, 30, 10, '#5fb98a');
+      ctx.fillStyle = '#ffe28a';
+      [-90, -74, 78, 92].forEach((fx, k) => {
+        ctx.beginPath(); ctx.arc(fx, 34 - (k % 2) * 8, 2.4, 0, Math.PI * 2); ctx.fill();
+      });
+      // little fence
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 2;
+      for (let f = -96; f <= 96; f += 24) {
+        ctx.beginPath(); ctx.moveTo(f, 44); ctx.lineTo(f, 58); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.moveTo(-96, 48); ctx.lineTo(96, 48); ctx.stroke();
+    }
+    // construction marker
+    if (st < 8 && st > 0) {
+      const bob = Math.sin(cityView.time * 2.4) * 3;
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.beginPath(); ctx.roundRect(-34, -168 + bob, 68, 22, 11); ctx.fill();
+      ctx.fillStyle = s.accent;
+      ctx.font = 'bold 11px Cairo, sans-serif';
+      ctx.textAlign = 'center'; ctx.direction = 'rtl';
+      ctx.fillText(`🧱 ${st}/8`, 0, -152 + bob);
+    }
+    // house number plaque
+    ctx.fillStyle = dark ? 'rgba(12,24,28,0.78)' : 'rgba(255,255,255,0.85)';
+    ctx.beginPath(); ctx.roundRect(-20, 48, 40, 18, 9); ctx.fill();
+    ctx.strokeStyle = s.accent; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = dark ? '#eaf5f2' : '#243d37';
+    ctx.font = 'bold 10px Cairo, sans-serif';
+    ctx.textAlign = 'center'; ctx.direction = 'ltr';
+    ctx.fillText(`#${index + 1}`, 0, 61);
+
+    ctx.restore();
+  }
+
+  function cityDrawTree(ctx, x, y, seed) {
+    const r = 16 + cityHash(seed, 2) * 10;
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ctx.beginPath(); ctx.ellipse(x + 4, y + 4, r * 0.9, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#7b5a42';
+    ctx.fillRect(x - 3, y - 22, 6, 26);
+    const dark = document.documentElement.dataset.theme !== 'light';
+    ctx.fillStyle = dark ? '#2f7a5e' : '#4ea875';
+    ctx.beginPath(); ctx.arc(x, y - 30, r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = dark ? '#3d9874' : '#65c18d';
+    ctx.beginPath(); ctx.arc(x - r * 0.35, y - 36, r * 0.7, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + r * 0.35, y - 33, r * 0.65, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function cityDrawAvatar(ctx) {
+    const a = cityView.avatar;
+    const moving = a.tx !== null || Object.values(cityView.keys).some(Boolean);
+    const bounce = moving ? Math.abs(Math.sin(a.step * 0.18)) * 3 : 0;
+    ctx.save();
+    ctx.translate(a.x, a.y - bounce);
+    ctx.fillStyle = 'rgba(0,0,0,0.24)';
+    ctx.beginPath(); ctx.ellipse(0, 4 + bounce, 14, 5, 0, 0, Math.PI * 2); ctx.fill();
+    // legs
+    const swing = moving ? Math.sin(a.step * 0.18) * 5 : 0;
+    ctx.strokeStyle = '#2d4050'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-4, -10); ctx.lineTo(-5 + swing, 1); ctx.moveTo(4, -10); ctx.lineTo(5 - swing, 1); ctx.stroke();
+    // backpack
+    ctx.fillStyle = '#d98b4e';
+    ctx.beginPath(); ctx.roundRect(-13 * a.dir, -32, 8, 18, 3); ctx.fill();
+    // body
+    ctx.fillStyle = '#5ec7a2';
+    ctx.beginPath(); ctx.roundRect(-9, -33, 18, 24, 7); ctx.fill();
+    // head
+    ctx.fillStyle = '#f4cfab';
+    ctx.beginPath(); ctx.arc(0, -41, 9, 0, Math.PI * 2); ctx.fill();
+    // hair / cap
+    ctx.fillStyle = '#233b3a';
+    ctx.beginPath(); ctx.arc(0, -43, 9, Math.PI, Math.PI * 2); ctx.fill();
+    ctx.fillRect(-9, -45, 18, 3);
+    // eyes
+    ctx.fillStyle = '#233b3a';
+    ctx.beginPath(); ctx.arc(3 * a.dir, -40, 1.3, 0, Math.PI * 2); ctx.fill();
+    // name tag
+    ctx.fillStyle = 'rgba(10,22,26,0.72)';
+    ctx.beginPath(); ctx.roundRect(-18, -66, 36, 15, 8); ctx.fill();
+    ctx.fillStyle = '#ffe28a';
+    ctx.font = 'bold 9px Cairo, sans-serif';
+    ctx.textAlign = 'center'; ctx.direction = 'rtl';
+    ctx.fillText('أنت', 0, -55);
+    ctx.restore();
+  }
+
+  function cityDrawMinimap(c, b, housesCount, activeIndex) {
+    const cv = el.cityMinimap;
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const w = cv.width, h = cv.height;
+    const dark = document.documentElement.dataset.theme !== 'light';
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = dark ? '#17302e' : '#d9ecdc';
+    ctx.fillRect(0, 0, w, h);
+    const mapX = (wx) => ((wx - b.minX) / (b.maxX - b.minX)) * (w - 12) + 6;
+    const mapY = (wy) => ((wy - b.minY) / (b.maxY - b.minY)) * (h - 12) + 6;
+    // roads
+    ctx.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(90,110,90,0.28)';
+    ctx.lineWidth = 2;
+    const rows = Math.max(1, Math.ceil((housesCount + 1) / CITY_HOUSES_PER_ROW));
+    for (let r = 0; r < rows; r++) {
+      const y = mapY(housePos(r * CITY_HOUSES_PER_ROW).y + 90);
+      ctx.beginPath(); ctx.moveTo(6, y); ctx.lineTo(w - 6, y); ctx.stroke();
+    }
+    // houses
+    for (let i = 0; i <= housesCount; i++) {
+      const p = housePos(i);
+      ctx.fillStyle = i === activeIndex ? '#ffe28a' : (i < activeIndex ? houseStyle(i).wall : 'rgba(180,195,190,0.4)');
+      ctx.beginPath(); ctx.arc(mapX(p.x), mapY(p.y), i === activeIndex ? 4 : 2.6, 0, Math.PI * 2); ctx.fill();
+    }
+    // avatar
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#1f6f5c'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(mapX(cityView.avatar.x), mapY(cityView.avatar.y), 3.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // viewport
+    const halfW = (cityView.viewW / 2) / cityView.zoom;
+    const halfH = (cityView.viewH / 2) / cityView.zoom;
+    ctx.strokeStyle = '#ffe28a'; ctx.lineWidth = 1.2;
+    ctx.strokeRect(mapX(cityView.x - halfW), mapY(cityView.y - halfH),
+      Math.max(6, mapX(cityView.x + halfW) - mapX(cityView.x - halfW)),
+      Math.max(6, mapY(cityView.y + halfH) - mapY(cityView.y - halfH)));
+  }
+
+  function drawCityFrame(now) {
+    requestAnimationFrame(drawCityFrame);
+    const cv = el.cityWorld;
+    if (!cv || !cityView.inited || document.hidden) return;
+    cityResize();
+    const dt = cityView.lastFrame ? Math.min(0.05, (now - cityView.lastFrame) / 1000) : 0.016;
+    cityView.lastFrame = now;
+    cityView.time += dt;
+
+    const c = cityState();
+    const b = cityBounds(Math.max(1, c.housesCompleted + 1));
+    const ctx = cv.getContext('2d');
+    const w = cityView.viewW, h = cityView.viewH;
+    const dark = document.documentElement.dataset.theme !== 'light';
+    const dpr = cityView.dpr || 1;
+
+    // avatar movement (keyboard + click target)
+    const a = cityView.avatar;
+    let mx = 0, my = 0;
+    if (cityView.keys.up) my -= 1;
+    if (cityView.keys.down) my += 1;
+    if (cityView.keys.left) mx -= 1;
+    if (cityView.keys.right) mx += 1;
+    const speed = 190;
+    let moved = false;
+    if (mx || my) {
+      a.tx = null; a.ty = null;
+      const len = Math.hypot(mx, my) || 1;
+      a.x += (mx / len) * speed * dt;
+      a.y += (my / len) * speed * dt;
+      a.x = clamp(a.x, b.minX + 80, b.maxX - 80);
+      a.y = clamp(a.y, 40, b.maxY - 60);
+      if (mx) a.dir = mx > 0 ? 1 : -1;
+      a.step += dt * 16;
+      moved = true;
+    } else if (a.tx !== null && a.ty !== null) {
+      const dx = a.tx - a.x, dy = a.ty - a.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 3) {
+        const step = Math.min(dist, speed * dt);
+        a.x += (dx / dist) * step;
+        a.y += (dy / dist) * step;
+        if (Math.abs(dx) > 2) a.dir = dx > 0 ? 1 : -1;
+        a.step += dt * 16;
+        moved = true;
+      } else { a.tx = null; a.ty = null; }
+    }
+    if (cityView.follow && !cityView.drag) {
+      const focusX = moved ? a.x : (cityView.selected !== null ? housePos(cityView.selected).x : a.x);
+      const focusY = moved ? a.y : (cityView.selected !== null ? housePos(cityView.selected).y + 40 : a.y);
+      cityView.x += (focusX - cityView.x) * Math.min(1, dt * 4.5);
+      cityView.y += (focusY - cityView.y) * Math.min(1, dt * 4.5);
+    }
+    cityClampCamera();
+
+    // fx update
+    for (let i = cityView.fx.length - 1; i >= 0; i--) {
+      const f = cityView.fx[i];
+      f.life -= dt;
+      if (f.life <= 0) { cityView.fx.splice(i, 1); continue; }
+      if (f.vx !== undefined) { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 60 * dt; }
+      else f.y += f.vy * dt;
+    }
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // sky
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    if (dark) { sky.addColorStop(0, '#0f222c'); sky.addColorStop(0.62, '#1b3a3d'); sky.addColorStop(1, '#244944'); }
+    else { sky.addColorStop(0, '#a8dcf0'); sky.addColorStop(0.62, '#d8f0ec'); sky.addColorStop(1, '#eef7e9'); }
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    // sun / moon + stars
+    if (dark) {
+      for (let i = 0; i < 46; i++) {
+        const sx = ((cityHash(i, 11) * 2000 - cityView.x * 0.08) % 2000 + 2000) % 2000;
+        const sy = cityHash(i, 23) * h * 0.55;
+        ctx.fillStyle = `rgba(255,248,210,${0.25 + cityHash(i, 5) * 0.55})`;
+        ctx.beginPath(); ctx.arc(sx % (w + 40), sy, 1 + cityHash(i, 9) * 1.4, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(255,236,175,0.9)';
+      ctx.beginPath(); ctx.arc(w - 92, 76, 22, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = dark ? '#173036' : '#a8dcf0';
+      ctx.beginPath(); ctx.arc(w - 82, 68, 20, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.fillStyle = 'rgba(255,236,160,0.9)';
+      ctx.beginPath(); ctx.arc(w - 90, 70, 26, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,248,210,0.25)';
+      ctx.beginPath(); ctx.arc(w - 90, 70, 40, 0, Math.PI * 2); ctx.fill();
+    }
+    // clouds (parallax)
+    ctx.fillStyle = dark ? 'rgba(210,235,235,0.08)' : 'rgba(255,255,255,0.62)';
+    for (let i = 0; i < 6; i++) {
+      const cx = ((cityHash(i, 41) * (w + 400) - cityView.x * 0.12 + cityView.time * (4 + i)) % (w + 400) + (w + 400)) % (w + 400) - 200;
+      const cy = 40 + cityHash(i, 43) * h * 0.28;
+      const r = 18 + cityHash(i, 47) * 16;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.arc(cx + r * 0.8, cy - r * 0.25, r * 0.8, 0, Math.PI * 2);
+      ctx.arc(cx + r * 1.5, cy, r * 0.7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // world transform
+    ctx.save();
+    ctx.translate(w / 2, h * 0.56);
+    ctx.scale(cityView.zoom, cityView.zoom);
+    ctx.translate(-cityView.x, -cityView.y);
+
+    const worldLeft = cityView.x - (w / 2) / cityView.zoom - 120;
+    const worldRight = cityView.x + (w / 2) / cityView.zoom + 120;
+    const worldTop = cityView.y - (h * 0.56) / cityView.zoom - 180;
+    const worldBottom = cityView.y + (h * 0.44) / cityView.zoom + 140;
+
+    // distant hills
+    ctx.fillStyle = dark ? 'rgba(32,78,72,0.6)' : 'rgba(116,176,140,0.45)';
+    ctx.beginPath();
+    ctx.moveTo(worldLeft, -60);
+    for (let hx = worldLeft; hx <= worldRight; hx += 140) {
+      ctx.lineTo(hx + 70, -105 - cityHash(Math.round(hx / 140), 3) * 45);
+      ctx.lineTo(hx + 140, -60);
+    }
+    ctx.lineTo(worldRight, 120); ctx.lineTo(worldLeft, 120); ctx.closePath(); ctx.fill();
+
+    // ground
+    const grass = ctx.createLinearGradient(0, -60, 0, b.maxY + 700);
+    if (dark) { grass.addColorStop(0, '#24483d'); grass.addColorStop(1, '#19352e'); }
+    else { grass.addColorStop(0, '#a9daa2'); grass.addColorStop(1, '#86c58f'); }
+    ctx.fillStyle = grass;
+    ctx.fillRect(worldLeft, -55, worldRight - worldLeft, b.maxY + 1400);
+
+    // streets per row
+    const rows = Math.max(1, Math.ceil((c.housesCompleted + 2) / CITY_HOUSES_PER_ROW));
+    for (let r = 0; r < rows; r++) {
+      const roadY = housePos(r * CITY_HOUSES_PER_ROW).y + 96;
+      if (roadY < worldTop - 80 || roadY > worldBottom + 80) continue;
+      ctx.fillStyle = dark ? '#3b4745' : '#d8cbb3';
+      ctx.fillRect(worldLeft, roadY, worldRight - worldLeft, 50);
+      ctx.fillStyle = dark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.45)';
+      for (let sx = Math.floor(worldLeft / 60) * 60; sx < worldRight; sx += 60) {
+        ctx.fillRect(sx, roadY + 22, 28, 3);
+      }
+    }
+    // vertical avenue
+    ctx.fillStyle = dark ? '#3b4745' : '#d8cbb3';
+    ctx.fillRect(90, -55, 46, b.maxY + 900);
+
+    // grass details / flowers (visible cells only)
+    const cell = 78;
+    for (let gx = Math.floor(worldLeft / cell); gx <= Math.floor(worldRight / cell); gx++) {
+      for (let gy = Math.floor(Math.max(-40, worldTop) / cell); gy <= Math.floor(worldBottom / cell); gy++) {
+        const rv = cityHash(gx, gy);
+        if (rv < 0.42) continue;
+        const px = gx * cell + cityHash(gx, gy + 7) * cell;
+        const py = gy * cell + cityHash(gx + 5, gy) * cell;
+        // skip road areas
+        const nearRowRoad = ((py - (housePos(0).y + 96)) % 310 + 310) % 310;
+        if (nearRowRoad < 66 || (px > 84 && px < 144)) continue;
+        if (rv > 0.9) {
+          ctx.fillStyle = rv > 0.95 ? '#ffe28a' : '#ffb7c8';
+          ctx.beginPath(); ctx.arc(px, py, 2.6, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.strokeStyle = dark ? 'rgba(130,205,160,0.3)' : 'rgba(52,130,85,0.35)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - 3, py - 7);
+          ctx.moveTo(px, py); ctx.lineTo(px + 3, py - 6); ctx.stroke();
+        }
+      }
+    }
+
+    // decorations + houses (sorted by y for depth)
+    const drawList = [];
+    const maxHouse = Math.min(c.housesCompleted + 1, 600);
+    for (let i = 0; i <= maxHouse; i++) {
+      const p = housePos(i);
+      if (p.x < worldLeft - 220 || p.x > worldRight + 220 || p.y < worldTop - 240 || p.y > worldBottom + 220) continue;
+      drawList.push({ kind: 'house', y: p.y, i });
+      drawList.push({ kind: 'tree', y: p.y + 50, x: p.x - 126, seed: i * 3 + 1 });
+      drawList.push({ kind: 'tree', y: p.y + 55, x: p.x + 128, seed: i * 3 + 2 });
+      drawList.push({ kind: 'lamp', y: p.y + 62, x: p.x + 100 });
+      drawList.push({ kind: 'lamp', y: p.y + 62, x: p.x - 100 });
+    }
+    drawList.sort((a, b2) => a.y - b2.y);
+    for (const item of drawList) {
+      if (item.kind === 'tree') cityDrawTree(ctx, item.x, item.y, item.seed);
+      else if (item.kind === 'lamp') {
+        ctx.strokeStyle = dark ? '#6d7d7a' : '#5c6b66'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(item.x, item.y); ctx.lineTo(item.x, item.y - 64); ctx.stroke();
+        ctx.fillStyle = dark ? '#ffe28a' : '#fff4cc';
+        ctx.beginPath(); ctx.arc(item.x, item.y - 66, 5, 0, Math.PI * 2); ctx.fill();
+        if (dark) {
+          const glow = ctx.createRadialGradient(item.x, item.y - 66, 2, item.x, item.y - 66, 34);
+          glow.addColorStop(0, 'rgba(255,226,138,0.32)'); glow.addColorStop(1, 'rgba(255,226,138,0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath(); ctx.arc(item.x, item.y - 66, 34, 0, Math.PI * 2); ctx.fill();
+        }
+      } else {
+        const i = item.i;
+        const step = i < c.housesCompleted ? CITY_STEPS_PER_HOUSE :
+          (i === c.housesCompleted ? c.currentStep : 0);
+        cityDrawHouse(ctx, i, step, i === c.housesCompleted, cityView.selected === i);
+      }
+    }
+    drawList.push({ kind: 'avatar', y: a.y });
+    drawList.sort((a, b2) => a.y - b2.y);
+    for (const item of drawList) if (item.kind === 'avatar') cityDrawAvatar(ctx);
+
+    // fx
+    for (const f of cityView.fx) {
+      const alpha = clamp(f.life / f.max, 0, 1);
+      ctx.globalAlpha = alpha;
+      if (f.text) {
+        ctx.fillStyle = 'rgba(10,24,28,0.7)';
+        ctx.font = 'bold 13px Cairo, sans-serif';
+        ctx.textAlign = 'center'; ctx.direction = 'rtl';
+        const tw = ctx.measureText(f.text).width + 20;
+        ctx.beginPath(); ctx.roundRect(f.x - tw / 2, f.y - 20, tw, 26, 13); ctx.fill();
+        ctx.fillStyle = f.color;
+        ctx.fillText(f.text, f.x, f.y - 2);
+      } else {
+        ctx.fillStyle = f.color;
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.restore();
+    cityDrawMinimap(c, b, Math.min(c.housesCompleted + 1, 600), c.housesCompleted);
+  }
+
+  function citySelectHouse(index) {
+    const c = cityState();
+    if (index < 0 || index > c.housesCompleted) return;
+    cityView.selected = index;
+    const s = houseStyle(index);
+    const done = index < c.housesCompleted;
+    const step = done ? CITY_STEPS_PER_HOUSE : c.currentStep;
+    el.citySelectedTitle.textContent = `البيت ${index + 1} — ${s.name}`;
+    el.citySelectedSub.textContent = done
+      ? 'منزل مكتمل ✅ • جزء من مدينتك'
+      : `قيد البناء • ${step} / ${CITY_STEPS_PER_HOUSE} قطع • ${HOUSE_STAGE_NAMES[step]}`;
+    el.citySelectedCard.hidden = false;
+    const p = housePos(index);
+    cityWalkTo(p.x, p.y + 90);
+  }
+
+  function cityHitHouse(wx, wy) {
+    const c = cityState();
+    for (let i = Math.min(c.housesCompleted, 600); i >= 0; i--) {
+      const p = housePos(i);
+      if (Math.abs(wx - p.x) < 92 && wy > p.y - 155 && wy < p.y + 62) return i;
+    }
+    return null;
+  }
+
+  function bindCityWorld() {
+    const cv = el.cityWorld;
+    if (!cv) return;
+    cityResize();
+    cityCenterOnActive();
+
+    cv.addEventListener('pointerdown', (e) => {
+      cv.focus({ preventScroll: true });
+      try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+      cityView.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (cityView.pointers.size === 2) {
+        const pts = [...cityView.pointers.values()];
+        cityView.pinch = { dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y), zoom: cityView.zoom };
+        cityView.drag = null;
+      } else {
+        cityView.drag = { x: e.clientX, y: e.clientY, moved: false };
+      }
+    });
+    cv.addEventListener('pointermove', (e) => {
+      if (!cityView.pointers.has(e.pointerId)) return;
+      const prev = cityView.pointers.get(e.pointerId);
+      cityView.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (cityView.pointers.size === 2 && cityView.pinch) {
+        const pts = [...cityView.pointers.values()];
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (cityView.pinch.dist > 0) {
+          cityView.zoom = clamp(cityView.pinch.zoom * (dist / cityView.pinch.dist), 0.45, 2.1);
+        }
+        return;
+      }
+      if (!cityView.drag) return;
+      const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+      if (Math.hypot(e.clientX - cityView.drag.x, e.clientY - cityView.drag.y) > 5) {
+        cityView.drag.moved = true;
+        cityView.follow = false;
+        cityView.avatar.tx = null; cityView.avatar.ty = null;
+        cv.classList.add('dragging');
+        cityView.x -= dx / cityView.zoom;
+        cityView.y -= dy / cityView.zoom;
+        cityClampCamera();
+      }
+    });
+    const endPointer = (e) => {
+      cityView.pointers.delete(e.pointerId);
+      cv.classList.remove('dragging');
+      if (cityView.pointers.size < 2) cityView.pinch = null;
+      const drag = cityView.drag;
+      cityView.drag = null;
+      if (!drag || drag.moved) return;
+      const rect = cv.getBoundingClientRect();
+      const wpt = cityScreenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+      const hit = cityHitHouse(wpt.x, wpt.y);
+      if (hit !== null) citySelectHouse(hit);
+      else {
+        cityView.selected = null;
+        el.citySelectedCard.hidden = true;
+        cityWalkTo(wpt.x, wpt.y);
+        cityView.fx.push({ x: wpt.x, y: wpt.y, vx: 0, vy: -10, r: 4, life: 0.5, max: 0.5, color: '#ffe28a' });
+      }
+    };
+    cv.addEventListener('pointerup', endPointer);
+    cv.addEventListener('pointercancel', () => { cityView.pointers.clear(); cityView.drag = null; cityView.pinch = null; cv.classList.remove('dragging'); });
+    cv.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      cityView.zoom = clamp(cityView.zoom * (e.deltaY < 0 ? 1.1 : 0.9), 0.45, 2.1);
+      cityClampCamera();
+    }, { passive: false });
+
+    cv.addEventListener('keydown', (e) => {
+      if (tourActive) return;
+      const k = e.key.toLowerCase();
+      const dir = k === 'arrowup' || k === 'w' ? 'up' : k === 'arrowdown' || k === 's' ? 'down' :
+        k === 'arrowleft' || k === 'a' ? 'left' : k === 'arrowright' || k === 'd' ? 'right' : null;
+      if (dir) { e.preventDefault(); cityView.keys[dir] = true; cityView.follow = true; }
+    });
+    cv.addEventListener('keyup', (e) => {
+      const k = e.key.toLowerCase();
+      const dir = k === 'arrowup' || k === 'w' ? 'up' : k === 'arrowdown' || k === 's' ? 'down' :
+        k === 'arrowleft' || k === 'a' ? 'left' : k === 'arrowright' || k === 'd' ? 'right' : null;
+      if (dir) cityView.keys[dir] = false;
+    });
+    cv.addEventListener('blur', () => { cityView.keys = {}; });
+
+    document.querySelectorAll('.city-dir').forEach(btn => {
+      const dir = btn.dataset.dir;
+      const on = (e) => { e.preventDefault(); cityView.keys[dir] = true; cityView.follow = true; };
+      const off = () => { cityView.keys[dir] = false; };
+      btn.addEventListener('pointerdown', on);
+      btn.addEventListener('pointerup', off);
+      btn.addEventListener('pointerleave', off);
+      btn.addEventListener('pointercancel', off);
+    });
+    el.cityCenterBtn.addEventListener('click', cityCenterOnActive);
+    el.cityZoomInBtn.addEventListener('click', () => { cityView.zoom = clamp(cityView.zoom * 1.18, 0.45, 2.1); cityClampCamera(); });
+    el.cityZoomOutBtn.addEventListener('click', () => { cityView.zoom = clamp(cityView.zoom / 1.18, 0.45, 2.1); cityClampCamera(); });
+    el.cityCardCloseBtn.addEventListener('click', () => { cityView.selected = null; el.citySelectedCard.hidden = true; });
+    el.cityMinimap.addEventListener('click', (e) => {
+      const r = el.cityMinimap.getBoundingClientRect();
+      const px = ((e.clientX - r.left) / r.width) * el.cityMinimap.width;
+      const py = ((e.clientY - r.top) / r.height) * el.cityMinimap.height;
+      const b = cityBounds(Math.max(1, cityState().housesCompleted + 1));
+      cityView.x = b.minX + ((px - 6) / (el.cityMinimap.width - 12)) * (b.maxX - b.minX);
+      cityView.y = b.minY + ((py - 6) / (el.cityMinimap.height - 12)) * (b.maxY - b.minY);
+      cityView.follow = false;
+      cityClampCamera();
+    });
+    cityView.inited = true;
+    requestAnimationFrame(drawCityFrame);
+  }
+
+  function renderCity() {
+    const c = cityState();
+    const currentStyleIndex = c.housesCompleted % HOUSE_STYLES.length;
+    const style = houseStyle(currentStyleIndex);
+    const houseNum = c.housesCompleted + 1;
+
+    el.cityHouseTag.textContent = c.currentStep >= CITY_STEPS_PER_HOUSE ? 'اكتمل البيت' : 'قيد البناء';
+    el.cityHouseName.textContent = `البيت ${houseNum} — ${style.name}`;
+    el.cityHouseStage.textContent = HOUSE_STAGE_NAMES[c.currentStep] || HOUSE_STAGE_NAMES[0];
+    const pct = ((c.currentStep + c.fraction) / CITY_STEPS_PER_HOUSE) * 100;
+    el.cityProgressFill.style.width = clamp(pct, 0, 100) + '%';
+    el.cityStepText.textContent = `${c.currentStep} / ${CITY_STEPS_PER_HOUSE} قطع`;
+    if (c.currentStep >= CITY_STEPS_PER_HOUSE) {
+      el.cityNextText.textContent = 'المنزل اكتمل! الجلسة القادمة تبدأ منزل جديد';
+    } else {
+      el.cityNextText.textContent = `البنة التالية بعد ${c.minsToNextBrick} د تركيز`;
+    }
+
+    const cityName = c.housesCompleted < 1 ? 'بداية الحي' :
+      c.housesCompleted < 3 ? 'حي صغير' :
+      c.housesCompleted < 6 ? 'حي جميل' :
+      c.housesCompleted < 10 ? 'مدينة ناشئة' :
+      c.housesCompleted < 20 ? 'مدينة مزدهرة' : 'مدينة أسطورية';
+    el.cityHint.textContent = `${cityName} — المستوى ${houseNum}`;
+    el.cityTotal.innerHTML = `<b>${c.total}</b> دقيقة تركيز إجمالية • <b>${c.housesCompleted}</b> منزل مكتمل • <b>${c.totalSteps}</b> قطعة بناء`;
+
+    // احتفال خفيف عند إضافة قطعة بناء أو إكمال منزل
+    if (cityView.lastSteps !== null && cityView.inited) {
+      if (c.totalSteps > cityView.lastSteps) {
+        const p = housePos(c.housesCompleted);
+        if (c.housesCompleted > cityView.lastHouses) {
+          cityAddFx(p.x, p.y - 70, '🎉 اكتمل المنزل!', '#ffe28a');
+        } else {
+          cityAddFx(p.x, p.y - 50, '🧱 قطعة بناء جديدة', style.accent);
+        }
+      }
+    }
+    cityView.lastSteps = c.totalSteps;
+    cityView.lastHouses = c.housesCompleted;
   }
 
   function renderJournal() {
@@ -2765,6 +3829,8 @@
     if (phase.type === 'focus') {
       state.completedFocusSessions += 1;
       state.totalFocusMinutes += phase.minutes;
+      state.lifetimeFocusMinutes = (state.lifetimeFocusMinutes || 0) + phase.minutes;
+      state.cityBricks = (state.cityBricks || 0) + phase.minutes * (CITY_BRICKS_PER_CYCLE / cycleFocusMinutes(state.mode));
     }
     const isLast = state.phaseIndex === plan.length - 1;
     if (state.mode === 'deep') {
@@ -3231,6 +4297,12 @@
       text: 'اختر لوحة الألوان التي تحبها (زمردي، غروب، بنفسجي، محيطي)، وصدّر أو استورد نسخة احتياطية تحفظ مهامك ومحاضراتك وإجاباتك وإحصاءاتك.' },
     { target: 'modeNote', section: 'الإعدادات', title: 'ملخص النمط الحالي',
       text: 'تذكير سريع بقواعد النمط الذي تعمل عليه وعدد الدقائق والمهام الخاصة به.' },
+    { target: 'cityWorldWrap', section: 'مدينة الإنجاز', title: 'مدينة إنجازي — عالمك المفتوح',
+      text: 'مدينة حقيقية تتجول فيها: اسحب لتحريك المشهد، وانقر على الأرض لتمشي أو على أي بيت لزيارته. كل دورة دراسة كاملة تبني نصف بيت، وبعد دورتين يكتمل منزل جديد بطابع مختلف فتكبر مدينتك.' },
+    { target: 'cityHud', section: 'مدينة الإنجاز', title: 'البيت قيد البناء',
+      text: 'هنا تتابع بيتك الحالي وهو يُبنى مرحلة بمرحلة (أساس، جدران، سقف، باب ونوافذ...). شريط التقدم يخبرك كم قطعة بنيت وكم دقيقة تبقى للبنة التالية.' },
+    { target: 'cityMinimap', section: 'مدينة الإنجاز', title: 'خريطة المدينة والتجوال',
+      text: 'خريطة مصغّرة لأحيائك: انقر عليها للانتقال السريع، أو استخدم الأسهم / WASD وأزرار التحرك للمشي بين المنازل. كلما درست أكثر اتسعت مدينتك.' },
     { target: 'journalPanel', section: 'دفتر المراجعات', title: 'دفتر مراجعاتي وإجاباتي',
       text: 'كل إجابة تحفظها من نافذة الأسئلة تُحفظ هنا مع السؤال والتاريخ وتقييم Gemini، ويمكنك البحث فيها أو حذف ما لا تحتاجه.' },
     { target: 'journalSearch', section: 'دفتر المراجعات', title: 'البحث في الدفتر',
@@ -3943,6 +5015,7 @@
     updateClock();
     setInterval(updateClock, 15000);
     applyAppearance();
+    bindCityWorld();
     document.querySelectorAll('.mini-chip[data-sound]').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.sound === (state.soundscape || 'off'));
     });
