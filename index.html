@@ -2987,7 +2987,8 @@
     const cv = el.cityWorld;
     if (!cv) return;
     const r = cv.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // فائقة الدقة (Supersampling) لحواف وتفاصيل أكثر نعومة وواقعية
+    const dpr = clamp(Math.max(window.devicePixelRatio || 1, 1.5), 1.5, 2);
     const w = Math.max(1, Math.round(r.width * dpr));
     const h = Math.max(1, Math.round(r.height * dpr));
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
@@ -3126,12 +3127,22 @@
       for (let row = 0; row < 4; row++) {
         for (let x = -8; x < 72; x += 16) {
           const ox = x + (row % 2) * 8, y = row * 16;
-          g.strokeStyle = 'rgba(0,0,0,0.2)'; g.lineWidth = 1;
+          // ظل تحت كل صف من القرميد + لمعة أعلى الطبقة
+          g.fillStyle = 'rgba(0,0,0,0.12)';
+          g.beginPath(); g.moveTo(ox, y + 16); g.lineTo(ox + 16, y + 16);
+          g.lineTo(ox + 16, y + 12); g.quadraticCurveTo(ox + 8, y + 19, ox, y + 12); g.closePath(); g.fill();
+          g.strokeStyle = 'rgba(0,0,0,0.24)'; g.lineWidth = 1;
           g.beginPath(); g.arc(ox + 8, y + 8, 7.5, 0, Math.PI); g.stroke();
-          g.strokeStyle = 'rgba(255,255,255,0.14)'; g.lineWidth = 0.8;
+          g.strokeStyle = 'rgba(255,255,255,0.18)'; g.lineWidth = 0.9;
           g.beginPath(); g.arc(ox + 8, y + 7, 6.5, 0.25, Math.PI - 0.25); g.stroke();
           g.beginPath(); g.moveTo(ox, y + 16); g.lineTo(ox, y + 8); g.stroke();
         }
+      }
+    } else if (name === 'grain') {
+      // حبيبة فيلمية خفيفة تمنع التدرّجات المسطّحة وتضيف ملمساً فوتوغرافياً
+      for (let i = 0; i < 900; i++) {
+        g.fillStyle = i % 2 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.055)';
+        g.fillRect(rnd(i * 2) * 64, rnd(i * 2 + 1) * 64, 1, 1);
       }
     } else if (name === 'asphalt') {
       for (let i = 0; i < 700; i++) {
@@ -3193,7 +3204,7 @@
     ctx.restore();
   }
 
-  function cityDrawWindow(ctx, x, y, w, h, s, L, shutters, litOverride, flowerBox) {
+  function cityDrawWindow(ctx, x, y, w, h, s, L, shutters, litOverride, flowerBox, awning) {
     const dark = L.dark;
     const lit = litOverride !== undefined ? litOverride : cityHash(x * 0.13 + y * 0.07, 19) < L.windowLit;
     // حجرة نافذة بعمق: ظل الجانب الأيسر والعلوي
@@ -3212,9 +3223,21 @@
     }
     ctx.fillStyle = glass;
     ctx.fillRect(x, y, w, h);
-    // ستارة/ظل داخلي.partial
-    ctx.fillStyle = lit ? 'rgba(120,75,40,0.16)' : 'rgba(255,255,255,0.12)';
+    // ستائر داخلية بثنيات وظل.partial
+    ctx.fillStyle = lit ? 'rgba(120,75,40,0.2)' : 'rgba(255,255,255,0.13)';
     ctx.fillRect(x, y, w * 0.22, h);
+    ctx.fillRect(x + w * 0.78, y, w * 0.22, h);
+    ctx.strokeStyle = lit ? 'rgba(90,55,28,0.16)' : 'rgba(30,45,50,0.14)';
+    ctx.lineWidth = 0.8;
+    for (let c = 1; c <= 2; c++) {
+      ctx.beginPath();
+      ctx.moveTo(x + c * w * 0.075, y); ctx.lineTo(x + c * w * 0.075 + 1.2, y + h);
+      ctx.moveTo(x + w - c * w * 0.075, y); ctx.lineTo(x + w - c * w * 0.075 - 1.2, y + h);
+      ctx.stroke();
+    }
+    // أثر مطر خفيف تحت العتبة
+    ctx.fillStyle = 'rgba(35,45,42,0.08)';
+    ctx.fillRect(x + 3, y + h + 5, 3, 9); ctx.fillRect(x + w - 6, y + h + 5, 2.5, 6);
     // انعكاس مائل
     cityPoly(ctx, [[x + 1, y + h - 1], [x + w * 0.5, y + 1], [x + w * 0.68, y + 1], [x + w * 0.18, y + h - 1]],
       lit ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.34)');
@@ -3250,6 +3273,27 @@
       }
       ctx.fillStyle = '#ffcf7a';
       ctx.fillRect(x + 4, y + h + 1, 2, 2); ctx.fillRect(x + w - 6, y + h + 1, 2, 2);
+    }
+    if (awning) {
+      // مظلة قماشية مقلّمة بحواف متموّجة وظل على الزجاج
+      const ay = y - 4, ah = 9;
+      ctx.fillStyle = 'rgba(0,0,0,0.16)';
+      cityPoly(ctx, [[x - 3, ay], [x + w + 3, ay], [x + w + 5, ay + ah + 3], [x - 5, ay + ah + 3]]);
+      const aw = w + 8, ax = x - 4;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(ax, ay); ctx.lineTo(ax + aw, ay); ctx.lineTo(ax + aw + 2, ay + ah);
+      for (let sx = ax + aw + 2; sx > ax - 2; sx -= 6) ctx.arc(sx - 3, ay + ah, 3, 0, Math.PI);
+      ctx.closePath(); ctx.clip();
+      for (let sx = ax - 2; sx < ax + aw + 4; sx += 8) {
+        ctx.fillStyle = (Math.floor((sx - ax) / 8) % 2 === 0)
+          ? cityShade(s.roof, 0.18, L.tint) : cityShade(s.trim, -0.04, L.tint);
+        ctx.fillRect(sx, ay, 8, ah + 4);
+      }
+      ctx.restore();
+      ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(ax, ay, aw, 1.4);
+      ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 0.6;
+      ctx.beginPath(); ctx.moveTo(ax, ay + 1.5); ctx.lineTo(ax + aw, ay + 1.5); ctx.stroke();
     }
     if (lit && dark) {
       // انسكاب خفيف لضوء النافذة على الجدار أسفلها
@@ -3544,6 +3588,14 @@
         }
         ctx.strokeStyle = cityShade(s.roof, 0.28, tint); ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(apex, apexY); ctx.lineTo(apex + dv.x, apexY + dv.y); ctx.stroke();
+        // قطع قرميد مقوّسة على خط القمة بظل خفيف
+        for (let k = 0; k <= 4; k++) {
+          const t = k / 4, rx = apex + dv.x * t, ry = apexY + dv.y * t;
+          ctx.fillStyle = cityShade(s.roof, 0.2, tint);
+          ctx.beginPath(); ctx.arc(rx, ry, 2.1, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(0,0,0,0.16)';
+          ctx.beginPath(); ctx.arc(rx + 0.8, ry + 0.8, 1.1, 0, Math.PI * 2); ctx.fill();
+        }
         // واجهة مثلثة (Gable) بلون الجدار وفتحة تهوية علوية
         if (s.roofType === 'gable' || s.roofType === 'dormer') {
           const gable = [[fx0 + 4, curTop + 2], [apex, apexY + 5], [fx1 - 4, curTop + 2]];
@@ -3602,8 +3654,26 @@
     if (st >= 7) {
       const shutters = s.feature === 'arch' || s.feature === 'bay';
       const flower = s.feature === 'balcony' || (index % 4 === 0);
-      cityDrawWindow(ctx, fx0 + 13, f1Top + 22, 20, 22, s, L, shutters, undefined, flower);
-      cityDrawWindow(ctx, fx0 + 53, f1Top + 22, 20, 22, s, L, shutters, undefined, false);
+      // أثر عوامل الجو: خطوط مطر خفيفة تحت الطنف وعلى الجدار الجانبي
+      ctx.strokeStyle = dark ? 'rgba(8,18,20,0.12)' : 'rgba(70,62,48,0.075)';
+      ctx.lineWidth = 1.1;
+      for (let wx = fx0 + 8; wx < fx1 - 4; wx += 17) {
+        const len = 12 + cityHash(index * 3 + wx, 29) * 26;
+        ctx.beginPath(); ctx.moveTo(wx, curTop + 9); ctx.lineTo(wx + 0.8, curTop + 9 + len); ctx.stroke();
+      }
+      // عشقة متسلّقة على زاوية بعض البيوت
+      if (index % 4 === 1) {
+        for (let k = 0; k < 7; k++) {
+          const iy = fb - 6 - k * 9;
+          ctx.fillStyle = cityShade(k % 2 ? '#4f9364' : '#3e7d56', dark ? -0.18 : 0.04, tint);
+          ctx.beginPath();
+          ctx.arc(fx0 + 2 + Math.sin(k * 1.7) * 3, iy, 4.6 - k * 0.25, 0, Math.PI * 2);
+          ctx.arc(fx0 + 7 + Math.cos(k * 2.1) * 2.5, iy - 4, 3.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      cityDrawWindow(ctx, fx0 + 13, f1Top + 22, 20, 22, s, L, shutters, undefined, flower, false);
+      cityDrawWindow(ctx, fx0 + 53, f1Top + 22, 20, 22, s, L, shutters, undefined, false, index % 3 === 0);
       // نافذة جانبية بمنظور مطابق لاتجاه العمق
       const swPts = [[fx1 + 9, f1Top + 26], [fx1 + 26, f1Top + 17], [fx1 + 26, f1Top + 39], [fx1 + 9, f1Top + 48]];
       cityPoly(ctx, swPts, dark ? '#ffe3a0' : '#8cb8cc', s.trim, 1.5);
@@ -3616,6 +3686,20 @@
         cityDrawWindow(ctx, fx0 + 53, f2Top + 18, 20, 20, s, L, shutters, undefined, flower);
         const sw2 = [[fx1 + 9, f2Top + 22], [fx1 + 26, f2Top + 13], [fx1 + 26, f2Top + 33], [fx1 + 9, f2Top + 42]];
         cityPoly(ctx, sw2, dark ? '#ffdf96' : '#8cb8cc', s.trim, 1.4);
+      }
+      // طبق استقبال على الجدار الجانبي لبعض البيوت بظل وحامل
+      if (index % 3 === 2) {
+        const sx = fx1 + 25, sy = f1Top + 58;
+        ctx.strokeStyle = cityShade('#5b6664', -0.12, tint); ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(sx - 3, sy + 5); ctx.lineTo(sx, sy - 2); ctx.stroke();
+        ctx.fillStyle = dark ? 'rgba(0,0,0,0.24)' : 'rgba(30,40,38,0.16)';
+        ctx.beginPath(); ctx.ellipse(sx + 3, sy - 1, 7, 4.5, -0.4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = cityShade('#e6e8e0', dark ? -0.3 : 0.02, tint);
+        ctx.beginPath(); ctx.ellipse(sx, sy - 3, 7, 4.4, -0.45, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(90,100,98,0.45)'; ctx.lineWidth = 0.8; ctx.stroke();
+        ctx.strokeStyle = '#6a7472'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(sx, sy - 3); ctx.lineTo(sx + 5, sy - 8); ctx.stroke();
+        ctx.fillStyle = '#4e5856'; ctx.beginPath(); ctx.arc(sx + 5, sy - 8, 1.5, 0, Math.PI * 2); ctx.fill();
       }
       // باب بعمق وإطار وألواح ومقبض
       ctx.fillStyle = 'rgba(0,0,0,0.36)';
@@ -3639,6 +3723,34 @@
       ctx.strokeRect(dx + 4, dy + 22, dw - 8, 12);
       ctx.fillStyle = '#f0d28b';
       ctx.beginPath(); ctx.arc(dx + dw - 4, dy + dh / 2 + 2, 1.7, 0, Math.PI * 2); ctx.fill();
+      // فانوس جداري بجانب الباب بظل وتوهج ليلي
+      const lx = dx + dw + 7, ly = dy + 11;
+      ctx.fillStyle = 'rgba(0,0,0,0.26)'; ctx.fillRect(lx + 1.5, ly - 1, 3, 11);
+      ctx.fillStyle = cityShade('#3b4745', dark ? -0.15 : 0, tint);
+      ctx.fillRect(lx - 2, ly - 3, 5, 8);
+      ctx.fillStyle = dark ? '#ffdf8c' : '#e8dfb6';
+      ctx.fillRect(lx - 1, ly - 1, 3, 4);
+      ctx.fillStyle = dark ? '#2c3836' : '#3b4745';
+      cityPoly(ctx, [[lx - 3.5, ly - 3], [lx + 3.5, ly - 3], [lx, ly - 6]]);
+      if (dark) {
+        const pGlow = ctx.createRadialGradient(lx, ly + 1, 1, lx, ly + 1, 24);
+        pGlow.addColorStop(0, 'rgba(255,222,130,0.52)'); pGlow.addColorStop(1, 'rgba(255,222,130,0)');
+        ctx.fillStyle = pGlow; ctx.beginPath(); ctx.arc(lx, ly + 1, 24, 0, Math.PI * 2); ctx.fill();
+      }
+      // أصيص نباتات تيراكوتا على جانبي المدخل
+      const pot = (px, py) => {
+        ctx.fillStyle = 'rgba(0,0,0,0.18)';
+        ctx.beginPath(); ctx.ellipse(px + 2, py + 6, 5.5, 2, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#b56f4f';
+        cityPoly(ctx, [[px - 4, py], [px + 4, py], [px + 3, py + 6], [px - 3, py + 6]], '#b56f4f', '#8a4f36', 0.7);
+        ctx.fillStyle = '#c9825f'; ctx.fillRect(px - 4.6, py - 1, 9.2, 2);
+        for (let k = 0; k < 5; k++) {
+          const a = -Math.PI + k * (Math.PI / 4);
+          ctx.fillStyle = cityShade(k % 2 ? '#4d9d6b' : '#3d885c', dark ? -0.2 : 0.06, tint);
+          ctx.beginPath(); ctx.ellipse(px + Math.cos(a) * 3.4, py - 3 + Math.sin(a) * 2.4, 3.4, 2, a * 0.3, 0, Math.PI * 2); ctx.fill();
+        }
+      };
+      pot(dx - 8, fb - 2); pot(dx + dw + 9, fb - 3);
       // درجات حجرية وظلها
       ctx.fillStyle = cityShade('#c8c0ae', -0.04, tint);
       ctx.fillRect(dx - 4, fb, dw + 8, 3.5);
@@ -3692,6 +3804,17 @@
       ctx.beginPath(); ctx.moveTo(fx0 - 20, fenceY); ctx.lineTo(dx - 8, fenceY);
       ctx.moveTo(dx + dw + 8, fenceY); ctx.lineTo(fx1 + dv.x + 12, fenceY - (fx1 + dv.x + 12 - fx1) * dv.y / dv.x);
       ctx.stroke();
+      // أعمدة حجرية عند البوابة وسياج خشبي منخفض للمدخل
+      [dx - 9, dx + dw + 9].forEach((px) => {
+        ctx.fillStyle = cityShade('#cfc7b4', -0.12, tint);
+        cityPoly(ctx, [[px - 3.2, fenceY - 2], [px + 3.2, fenceY - 2], [px + 3.2, fenceY - 20], [px - 3.2, fenceY - 20]],
+          cityShade('#cfc7b4', -0.06, tint), 'rgba(0,0,0,0.18)', 0.7);
+        ctx.fillStyle = cityShade('#e0d8c6', -0.02, tint);
+        ctx.fillRect(px - 4.2, fenceY - 22, 8.4, 2.4);
+      });
+      ctx.strokeStyle = cityShade('#7a5940', dark ? -0.18 : 0, tint); ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(dx - 6, fenceY - 4); ctx.lineTo(dx + dw + 6, fenceY - 4);
+      ctx.moveTo(dx - 6, fenceY - 14); ctx.lineTo(dx + dw + 6, fenceY - 14); ctx.stroke();
       // شجيرات بطبقات وظلال
       const bush = (bx, by, r, col) => {
         ctx.fillStyle = dark ? 'rgba(0,0,0,0.3)' : 'rgba(20,45,30,0.2)';
@@ -3982,6 +4105,221 @@
     ctx.restore();
   }
 
+  // ---- أفق مدينة بعيدة بعمق جوي ----
+  function cityDrawSkyline(ctx, worldLeft, worldRight, L) {
+    const dark = L.dark, tint = L.tint;
+    const par = cityView.x * 0.08;
+    const step = 62;
+    const start = Math.floor((worldLeft - par) / step) * step;
+    for (let bx = start; bx <= worldRight - par + step; bx += step) {
+      const idx = Math.round(bx / step);
+      const hgt = 28 + cityHash(idx, 31) * 76;
+      const bw = 28 + cityHash(idx, 37) * 24;
+      const x = bx + par;
+      const y = -52;
+      ctx.fillStyle = dark ? 'rgba(14,38,48,0.55)' : 'rgba(110,148,154,0.3)';
+      ctx.fillRect(x, y - hgt, bw, hgt + 8);
+      // سقف مسطّح أو برج صغير
+      if (idx % 5 === 0) {
+        ctx.beginPath(); ctx.moveTo(x + bw * 0.3, y - hgt);
+        ctx.lineTo(x + bw * 0.5, y - hgt - 14);
+        ctx.lineTo(x + bw * 0.7, y - hgt); ctx.closePath(); ctx.fill();
+      } else if (idx % 7 === 0) {
+        ctx.fillRect(x + bw * 0.45, y - hgt - 18, 2.5, 18);
+      }
+      if (dark) {
+        ctx.fillStyle = 'rgba(255,222,140,0.22)';
+        for (let wy = y - hgt + 8; wy < y - 6; wy += 11) {
+          for (let wx = x + 5; wx < x + bw - 4; wx += 9) {
+            if (cityHash(wx + idx, wy) > 0.68) ctx.fillRect(wx, wy, 2.4, 3.2);
+          }
+        }
+      }
+    }
+  }
+
+  // ---- حديقة صغيرة بنافورة مركزية (معلم حيّ في المدينة) ----
+  function cityDrawPark(ctx, x, y, L) {
+    const dark = L.dark, tint = L.tint, t = cityView.time;
+    ctx.save();
+    ctx.translate(x, y);
+    // ظل ناعم تحت الساحة
+    ctx.fillStyle = dark ? 'rgba(0,0,0,0.28)' : 'rgba(20,45,30,0.16)';
+    ctx.beginPath(); ctx.ellipse(6, 5, 76, 42, 0, 0, Math.PI * 2); ctx.fill();
+    // ساحة حجرية بيضاوية بمنظور أرضي
+    ctx.fillStyle = cityShade('#d8cfba', dark ? -0.42 : -0.04, tint);
+    ctx.beginPath(); ctx.ellipse(0, 0, 72, 39, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.save();
+    ctx.globalAlpha = dark ? 0.32 : 0.5;
+    ctx.fillStyle = cityPattern(ctx, 'stone', dark);
+    ctx.beginPath(); ctx.ellipse(0, 0, 72, 39, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = dark ? '#47534e' : '#b8ad96'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(0, 0, 72, 39, 0, 0, Math.PI * 2); ctx.stroke();
+    // حلقة تحجير داخلية
+    ctx.strokeStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(110,100,84,0.28)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.ellipse(0, 0, 56, 30, 0, 0, Math.PI * 2); ctx.stroke();
+    // تحوط شجيري متقطع حول الساحة
+    for (let k = 0; k < 22; k++) {
+      const a = (k / 22) * Math.PI * 2;
+      if (Math.abs(a - Math.PI / 2) < 0.38) continue; // فتحة المدخل
+      const hx = Math.cos(a) * 75, hy = Math.sin(a) * 41;
+      const rad = 6.5 + cityHash(k, 13) * 3;
+      ctx.fillStyle = dark ? 'rgba(0,0,0,0.2)' : 'rgba(18,45,30,0.16)';
+      ctx.beginPath(); ctx.ellipse(hx + 3, hy + 2.5, rad, rad * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+      const bg = ctx.createRadialGradient(hx - 2, hy - 2.5, 0.5, hx, hy, rad);
+      bg.addColorStop(0, cityShade(k % 2 ? '#5bb07b' : '#4a9c6b', dark ? -0.1 : 0.16, tint));
+      bg.addColorStop(1, cityShade('#2f6d4c', dark ? -0.28 : -0.1, tint));
+      ctx.fillStyle = bg;
+      ctx.beginPath(); ctx.arc(hx, hy - 2, rad, 0, Math.PI * 2); ctx.fill();
+      if (k % 4 === 0) {
+        ctx.fillStyle = dark ? '#ffdf92' : (k % 8 ? '#ffb7c8' : '#ffe28a');
+        ctx.beginPath(); ctx.arc(hx, hy - 4, 1.8, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    // حوض النافورة: جدار حجري بعمق + ماء بتموّج وتموجات دائرية
+    ctx.fillStyle = dark ? 'rgba(0,0,0,0.26)' : 'rgba(30,45,40,0.18)';
+    ctx.beginPath(); ctx.ellipse(2, 4, 29, 16, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = cityShade('#c9c0ac', dark ? -0.42 : 0, tint);
+    ctx.beginPath(); ctx.ellipse(0, 3, 28, 15, 0, 0, Math.PI * 2); ctx.fill();
+    const water = ctx.createRadialGradient(-6, 0, 2, 0, 2, 26);
+    if (dark) { water.addColorStop(0, '#4a8fa2'); water.addColorStop(1, '#224f5e'); }
+    else { water.addColorStop(0, '#a6e1ee'); water.addColorStop(1, '#4b9db8'); }
+    ctx.fillStyle = water;
+    ctx.beginPath(); ctx.ellipse(0, 0, 24, 12.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = dark ? 'rgba(160,225,240,0.34)' : 'rgba(255,255,255,0.6)';
+    ctx.lineWidth = 0.9;
+    for (let k = 0; k < 3; k++) {
+      const rp = (t * 0.7 + k * 0.33) % 1;
+      ctx.globalAlpha = 1 - rp;
+      ctx.beginPath(); ctx.ellipse(0, 0, 5 + rp * 18, 2.6 + rp * 9.4, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    // عمود وحوض علوي ونوافير ماء متحركة
+    ctx.fillStyle = cityShade('#d6ccb8', dark ? -0.36 : 0.04, tint);
+    ctx.fillRect(-2.6, -18, 5.2, 20);
+    ctx.beginPath(); ctx.ellipse(0, -18, 10, 5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = water;
+    ctx.beginPath(); ctx.ellipse(0, -19, 8, 3.8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = dark ? 'rgba(190,235,250,0.65)' : 'rgba(235,252,255,0.88)';
+    ctx.lineWidth = 1.4;
+    for (let k = -2; k <= 2; k++) {
+      if (k === 0) continue;
+      const jet = 8 + Math.sin(t * 5 + k) * 1.4;
+      ctx.beginPath();
+      ctx.moveTo(0, -20);
+      ctx.quadraticCurveTo(k * 4.5, -20 - jet, k * 9.5, -2);
+      ctx.stroke();
+    }
+    ctx.beginPath(); ctx.moveTo(0, -20); ctx.lineTo(0, -20 - 11 - Math.sin(t * 6) * 1.2); ctx.stroke();
+    if (dark) {
+      const fg = ctx.createRadialGradient(0, -6, 2, 0, 0, 44);
+      fg.addColorStop(0, 'rgba(150,225,245,0.24)'); fg.addColorStop(1, 'rgba(150,225,245,0)');
+      ctx.fillStyle = fg; ctx.beginPath(); ctx.ellipse(0, 0, 44, 24, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    // مقعدان خشبيان داخل الحديقة
+    cityDrawBench(ctx, -48, -10, L);
+    cityDrawBench(ctx, 46, 12, L);
+    ctx.restore();
+  }
+
+  // ---- عابرون يعطون الحياة للشارع ----
+  function cityDrawPedestrian(ctx, centerX, y, seed, L) {
+    const span = 150 + (seed % 4) * 25;
+    const sp = 15 + (seed % 5) * 3;
+    const cyc = ((cityView.time * sp + seed * 61) % (span * 2));
+    const ox = cyc < span ? cyc : span * 2 - cyc;
+    const dir = cyc < span ? 1 : -1;
+    const x = centerX - span / 2 + ox;
+    const step = cityView.time * 9 + seed;
+    const bob = Math.abs(Math.sin(step)) * 1.4;
+    const swing = Math.sin(step) * 3.2;
+    const jacket = ['#c98c5a', '#6b8fb0', '#b66a70', '#5b9e84'][seed % 4];
+    ctx.save();
+    ctx.translate(x, y - bob);
+    ctx.fillStyle = L.dark ? 'rgba(0,0,0,0.3)' : `rgba(20,40,30,${L.shadowAlpha})`;
+    ctx.beginPath(); ctx.ellipse(L.shadowDx * 0.06, 2 + bob, 8, 2.8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#334450'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-2, -9); ctx.lineTo(-2 - swing, 0);
+    ctx.moveTo(2, -9); ctx.lineTo(2 + swing, 0); ctx.stroke();
+    ctx.fillStyle = cityShade(jacket, L.dark ? -0.16 : 0, L.tint);
+    ctx.beginPath(); ctx.roundRect(-5, -25, 10, 17, 4); ctx.fill();
+    // حقيبة ظهر صغيرة
+    ctx.fillStyle = cityShade('#8a6444', L.dark ? -0.15 : 0, L.tint);
+    ctx.beginPath(); ctx.roundRect(-8 * dir, -23, 4.5, 11, 2); ctx.fill();
+    ctx.strokeStyle = cityShade(jacket, -0.14, L.tint); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-5, -22); ctx.lineTo(-6 + swing * 0.5, -12);
+    ctx.moveTo(5, -22); ctx.lineTo(6 - swing * 0.5, -12); ctx.stroke();
+    ctx.fillStyle = '#ecc7a3';
+    ctx.beginPath(); ctx.arc(0, -31, 5.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = seed % 2 ? '#2b3438' : '#5a3f2c';
+    ctx.beginPath(); ctx.arc(0, -32.5, 5.4, Math.PI, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  // ---- دراجة هوائية متوقفة ----
+  function cityDrawBicycle(ctx, x, y, dir, L) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(dir, 1);
+    ctx.fillStyle = L.dark ? 'rgba(0,0,0,0.24)' : 'rgba(20,40,30,0.16)';
+    ctx.beginPath(); ctx.ellipse(1, 2, 17, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = cityShade('#4c6468', L.dark ? -0.2 : 0, L.tint); ctx.lineWidth = 1.3;
+    [-10, 10].forEach(wx => {
+      ctx.beginPath(); ctx.arc(wx, -5, 5.2, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(wx - 4, -5); ctx.lineTo(wx + 4, -5);
+      ctx.moveTo(wx, -9); ctx.lineTo(wx, -1); ctx.stroke();
+    });
+    ctx.strokeStyle = cityShade('#a15f4d', L.dark ? -0.12 : 0.1, L.tint); ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(-10, -5); ctx.lineTo(-2, -5); ctx.lineTo(4, -13);
+    ctx.lineTo(10, -5); ctx.moveTo(-2, -5); ctx.lineTo(4, -13); ctx.stroke();
+    ctx.strokeStyle = '#3c4b4d'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(10, -5); ctx.lineTo(9, -14); ctx.lineTo(13, -15);
+    ctx.moveTo(-4, -13); ctx.lineTo(-5, -15); ctx.stroke();
+    ctx.restore();
+  }
+
+  // ---- طبقة تصحيح لوني + حبيبة فيلمية + تعتيم أطراف (مخزّنة مؤقتاً للأداء) ----
+  const cityOverlayCache = {};
+  function cityDrawOverlay(ctx, w, h, L) {
+    const dark = L.dark;
+    const key = `${Math.round(w)}x${Math.round(h)}_${dark ? 'd' : 'l'}_${L.golden ? 'g' : 'n'}`;
+    let oc = cityOverlayCache[key];
+    if (!oc) {
+      oc = document.createElement('canvas');
+      oc.width = Math.max(1, Math.round(w));
+      oc.height = Math.max(1, Math.round(h));
+      const g = oc.getContext('2d');
+      // تدرّج لوني غير مباشر (ظلال باردة / إضاءة دافئة)
+      const wash = g.createLinearGradient(0, 0, oc.width, oc.height);
+      if (dark) {
+        wash.addColorStop(0, 'rgba(18,52,80,0.055)');
+        wash.addColorStop(0.6, 'rgba(0,0,0,0)');
+        wash.addColorStop(1, 'rgba(90,52,20,0.05)');
+      } else {
+        wash.addColorStop(0, 'rgba(255,248,220,0.04)');
+        wash.addColorStop(0.6, 'rgba(0,0,0,0)');
+        wash.addColorStop(1, L.golden ? 'rgba(255,190,110,0.07)' : 'rgba(80,140,150,0.035)');
+      }
+      g.fillStyle = wash; g.fillRect(0, 0, oc.width, oc.height);
+      // حبيبة فيلمية خفيفة
+      g.save();
+      g.globalAlpha = dark ? 0.34 : 0.26;
+      g.fillStyle = cityPattern(g, 'grain', dark);
+      g.fillRect(0, 0, oc.width, oc.height);
+      g.restore();
+      // تعتيم أطراف سينمائي
+      const grade = g.createRadialGradient(oc.width * 0.5, oc.height * 0.48, Math.min(oc.width, oc.height) * 0.28,
+        oc.width * 0.5, oc.height * 0.5, Math.max(oc.width, oc.height) * 0.75);
+      grade.addColorStop(0, 'rgba(0,0,0,0)');
+      grade.addColorStop(1, dark ? 'rgba(2,10,16,0.32)' : (L.golden ? 'rgba(90,55,30,0.14)' : 'rgba(30,60,60,0.1)'));
+      g.fillStyle = grade; g.fillRect(0, 0, oc.width, oc.height);
+      cityOverlayCache[key] = oc;
+    }
+    ctx.drawImage(oc, 0, 0, w, h);
+  }
+
   function cityDrawMinimap(c, b, housesCount, activeIndex) {
     const cv = el.cityMinimap;
     if (!cv) return;
@@ -4158,6 +4496,14 @@
       ctx.arc(cx + r * 1.45, cy, r * 0.68, 0, Math.PI * 2);
       ctx.arc(cx - r * 0.6, cy + r * 0.12, r * 0.6, 0, Math.PI * 2);
       ctx.fill();
+      // قاعدة رمادية مظلّلة وحافة علوية مضيئة من الشمس
+      if (!dark) {
+        ctx.fillStyle = L.golden ? 'rgba(180,130,105,0.18)' : 'rgba(150,178,192,0.18)';
+        ctx.beginPath(); ctx.ellipse(cx + r * 0.35, cy + r * 0.55, r * 1.45, r * 0.34, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = L.golden ? 'rgba(255,232,188,0.44)' : 'rgba(255,255,255,0.5)';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.arc(cx + r * 0.35, cy - r * 0.42, r * 0.72, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+      }
     }
     // طيور
     ctx.strokeStyle = dark ? 'rgba(200,225,230,0.26)' : 'rgba(55,82,88,0.4)';
@@ -4181,7 +4527,8 @@
     const worldTop = cityView.y - (h * 0.56) / cityView.zoom - 180;
     const worldBottom = cityView.y + (h * 0.44) / cityView.zoom + 140;
 
-    // ثلاث طبقات من التلال بعمق جوي
+    // أفق مدينة بعيدة ثم ثلاث طبقات من التلال بعمق جوي
+    cityDrawSkyline(ctx, worldLeft, worldRight, L);
     const hill = (step, baseY, amp, color) => {
       ctx.fillStyle = color;
       ctx.beginPath(); ctx.moveTo(worldLeft, baseY + 110);
@@ -4250,6 +4597,23 @@
       ctx.fillStyle = cityPattern(ctx, 'asphalt', dark);
       ctx.fillRect(worldLeft, roadY, worldRight - worldLeft, 50);
       ctx.restore();
+      // برك ماء خفيفة وانعكاسات مصابيح على الأسفلت ليلاً
+      for (let px = Math.floor(worldLeft / 260) * 260 + 90; px < worldRight; px += 260) {
+        const py = roadY + 16 + cityHash(px, r + 5) * 20;
+        if (dark) {
+          const refl = ctx.createLinearGradient(px, py - 10, px, py + 10);
+          refl.addColorStop(0, 'rgba(255,220,140,0)');
+          refl.addColorStop(0.5, 'rgba(255,220,140,0.14)');
+          refl.addColorStop(1, 'rgba(255,220,140,0)');
+          ctx.fillStyle = refl;
+          ctx.beginPath(); ctx.ellipse(px, py, 22, 5, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(140,195,210,0.07)';
+          ctx.beginPath(); ctx.ellipse(px + 12, py + 3, 9, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = 'rgba(255,255,255,0.045)';
+          ctx.beginPath(); ctx.ellipse(px, py, 16, 4, 0, 0, Math.PI * 2); ctx.fill();
+        }
+      }
       // أثر إطارات وخطوط جانبية ووسطية متقطعة
       ctx.fillStyle = dark ? 'rgba(0,0,0,0.1)' : 'rgba(80,75,65,0.07)';
       ctx.fillRect(worldLeft, roadY + 12, worldRight - worldLeft, 2);
@@ -4354,11 +4718,20 @@
       drawList.push({ kind: 'lamp', y: p.y + 62, x: p.x + 100 });
       drawList.push({ kind: 'lamp', y: p.y + 62, x: p.x - 100 });
       if (i % 2 === 0) drawList.push({ kind: 'bench', y: p.y + 66, x: p.x - 104 });
+      if (i % 3 === 1) drawList.push({ kind: 'bike', y: p.y + 52, x: p.x - 112, dir: 1 });
+      drawList.push({ kind: 'ped', y: p.y + 60, x: p.x + 10, seed: i * 3 + 2 });
     }
+    // الحديقة والنافورة في المساحة أمام الصف الأول
+    drawList.push({ kind: 'park', y: 470, x: -5 });
+    drawList.push({ kind: 'bike', y: 492, x: -62, dir: -1 });
+    drawList.push({ kind: 'ped', y: 498, x: 10, seed: 97 });
     drawList.sort((a, b2) => a.y - b2.y);
     for (const item of drawList) {
       if (item.kind === 'tree') cityDrawTree(ctx, item.x, item.y, item.seed);
       else if (item.kind === 'bench') cityDrawBench(ctx, item.x, item.y, L);
+      else if (item.kind === 'park') cityDrawPark(ctx, item.x, item.y, L);
+      else if (item.kind === 'bike') cityDrawBicycle(ctx, item.x, item.y, item.dir, L);
+      else if (item.kind === 'ped') cityDrawPedestrian(ctx, item.x, item.y, item.seed, L);
       else if (item.kind === 'lamp') {
         if (dark) {
           const pool = ctx.createRadialGradient(item.x, item.y + 2, 2, item.x, item.y + 2, 52);
@@ -4425,11 +4798,20 @@
 
     ctx.restore();
 
-    // ---- تصحيح لوني وتعتيم أطراف سينمائي خفيف ----
-    const grade = ctx.createRadialGradient(w * 0.5, h * 0.48, Math.min(w, h) * 0.28, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
-    grade.addColorStop(0, 'rgba(0,0,0,0)');
-    grade.addColorStop(1, dark ? 'rgba(2,10,16,0.32)' : (L.golden ? 'rgba(90,55,30,0.14)' : 'rgba(30,60,60,0.1)'));
-    ctx.fillStyle = grade; ctx.fillRect(0, 0, w, h);
+    // ---- ضباب جوي يمنح الصفوف البعيدة عمقاً حقيقياً ----
+    const horizonY = (-52 - cityView.y) * cityView.zoom + h * 0.56;
+    if (horizonY < h) {
+      const mist = ctx.createLinearGradient(0, Math.max(0, horizonY - 40), 0, horizonY + 360 * cityView.zoom);
+      const topCol = dark ? 'rgba(36,84,92,0.24)' : (L.golden ? 'rgba(247,214,168,0.26)' : 'rgba(214,238,240,0.22)');
+      mist.addColorStop(0, topCol);
+      mist.addColorStop(0.45, dark ? 'rgba(32,74,80,0.09)' : 'rgba(210,235,235,0.08)');
+      mist.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = mist;
+      ctx.fillRect(0, Math.max(0, horizonY - 40), w, Math.min(h, horizonY + 360 * cityView.zoom));
+    }
+
+    // ---- طبقة التصحيح اللوني والحبيبة الفيلمية وتعتيم الأطراف ----
+    cityDrawOverlay(ctx, w, h, L);
 
     cityDrawMinimap(c, b, Math.min(c.housesCompleted + 1, 600), c.housesCompleted);
   }
