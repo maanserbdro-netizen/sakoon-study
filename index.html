@@ -2441,27 +2441,27 @@
         </div>
         <div>
           <div class="quiz-kicker">قاعدة سحابية دائمة</div>
-          <h3 class="modal-title" id="cloudModalTitle">إعداد Firebase لعالم سكون</h3>
+          <h3 class="modal-title" id="cloudModalTitle">إعداد Supabase لعالم سكون</h3>
         </div>
         <button class="modal-close" id="cloudCloseBtn" type="button" aria-label="إغلاق">×</button>
       </div>
       <div class="cloud-help">
-        ليعمل العالم المشترك بين كل الأجهزة بشكل دائم:<br/>
+        ليعمل العالم المشترك بين كل الأجهزة بشكل دائم عبر مشروع Supabase الخاص بك:<br/>
         <ol>
-          <li>أنشئ مشروعاً في <b>Firebase Console</b> ثم فعّل <b>Authentication → Email/Password</b> و<b>Realtime Database</b>.</li>
-          <li>انسخ <b>Web API Key</b> من «إعدادات المشروع» ورابط <b>Realtime Database URL</b> (ينتهي بـ <code>firebasedatabase.app</code>).</li>
-          <li>الصق قواعد الأمان أدناه في تبويب <b>Rules</b> ثم اضغط «نشر»، حتى يقرأ الجميع ساحة اللقاء بينما يملك كل شخص بياناته وحده.</li>
-          <li>احفظ الإعدادات هنا؛ تُحفظ على جهازك فقط ولا تُرسل ضمن رابط الموقع أبداً.</li>
+          <li>في <b>Supabase Dashboard</b> تأكد من تفعيل <b>Authentication → Email</b> (ويُفضّل تعطيل <b>Confirm email</b> لتسجيل الدخول فوراً).</li>
+          <li>افتح <b>SQL Editor</b> ونفّذ كود الجداول وسياسات الأمان أدناه مرة واحدة.</li>
+          <li>انسخ <b>Project URL</b> و<b>anon public key</b> من <b>Project Settings → API</b> ثم احفظهما هنا.</li>
+          <li>مفتاح <code>anon</code> عام بالتصميم، وحماية بيانات كل حساب تفرضها سياسات <b>RLS</b> أدناه.</li>
         </ol>
       </div>
       <div class="auth-form">
-        <div class="auth-field"><label for="cloudApiKey">Web API Key</label><input class="input" id="cloudApiKey" type="text" dir="ltr" placeholder="AIzaSy..." autocomplete="off" /></div>
-        <div class="auth-field"><label for="cloudDbUrl">Realtime Database URL</label><input class="input" id="cloudDbUrl" type="text" dir="ltr" placeholder="https://your-project-default-rtdb.firebasedatabase.app" autocomplete="off" /></div>
-        <div class="auth-field"><label for="cloudRules">قواعد الأمان المقترحة (انسخها إلى Firebase Rules)</label><textarea class="cloud-rules" id="cloudRules" readonly spellcheck="false"></textarea></div>
+        <div class="auth-field"><label for="cloudUrl">Supabase Project URL</label><input class="input" id="cloudUrl" type="text" dir="ltr" placeholder="https://your-project.supabase.co" autocomplete="off" /></div>
+        <div class="auth-field"><label for="cloudAnonKey">anon public key</label><input class="input" id="cloudAnonKey" type="text" dir="ltr" placeholder="eyJhbGciOi..." autocomplete="off" /></div>
+        <div class="auth-field"><label for="cloudSql">كود SQL للجداول وسياسات الأمان (نفّذه في Supabase SQL Editor)</label><textarea class="cloud-rules" id="cloudSql" readonly spellcheck="false"></textarea></div>
         <div class="auth-error" id="cloudError" hidden></div>
       </div>
       <div class="modal-actions">
-        <button class="btn btn-small" id="cloudCopyRulesBtn" type="button">نسخ القواعد</button>
+        <button class="btn btn-small" id="cloudCopySqlBtn" type="button">نسخ كود SQL</button>
         <button class="btn btn-small" id="cloudClearBtn" type="button">العودة للحسابات المحلية</button>
         <button class="btn btn-primary" id="cloudSaveBtn" type="button">حفظ واختبار الاتصال</button>
       </div>
@@ -2640,35 +2640,82 @@
   }
 
   const el = {};
-  const ids = ['clockTime','clockDate','statusDot','statusText','modeDeepBtn','modeLightBtn','phaseLabel','phaseLabelText','sessionTitle','timeDisplay','timeSub','stepCounter','ringProgress','startPauseBtn','resetBtn','skipBtn','stepsBar','progressPercent','mainTaskWrap','mainTaskLabel','mainTask','secondaryTaskWrap','secondaryTask','cycleGoalWrap','cycleGoal','lightSecondary1Wrap','lightSecondary1','lightSecondary2Wrap','lightSecondary2','pickPdfBtn','pdfOkBtn','testQuizBtn','pdfInput','pdfFileName','pdfSelect','pdfList','pdfStatus','pageFrom','pageTo','pdfHint','taskHint','statSessions','statMinutes','statCycles','todayLabel','quoteText','quoteAuthor','timeline','planHint','modeNote','soundToggle','notifyToggle','autoToggle','tourBtn','tourShield','tourSpot','tourPop','tourKicker','tourCloseBtn','tourTitle','tourText','tourProgressFill','tourSkipBtn','tourPrevBtn','tourNextBtn','tourSwitchBtn','quizModal','quizKicker','quizTitle','quizSub','quizQuestions','quizFeedback','quizEvaluateBtn','quizCloseBtn','quizSaveBtn','streakCount','bestDayValue','dayChart','chartCaption','themeDarkBtn','themeLightBtn','appearanceBox','exportBtn','importBtn','importInput','journalPanel','journalCount','journalSearch','journalClearBtn','journalList','cityPanel','cityHint','cityWorldWrap','cityWorld','cityHud','cityHouseTag','cityHouseName','cityHouseStage','cityProgressFill','cityStepText','cityNextText','citySelectedCard','citySelectedTitle','citySelectedSub','cityCardCloseBtn','cityCenterBtn','cityZoomInBtn','cityZoomOutBtn','cityMinimap','cityTotal','accountBtn','accountAvatar','accountBtnLabel','accountModal','accountKicker','accountModalTitle','accountCloseBtn','accountGuestView','accountIntro','authLoginTab','authSignupTab','loginForm','signupForm','loginEmail','loginPassword','loginError','loginSubmitBtn','signupName','signupEmail','signupPassword','signupError','signupSubmitBtn','accountLoggedInView','accountInfoBox','accountColorRow','accountSyncBtn','accountPlazaBtn','accountLogoutBtn','cloudSetupBtn','cloudModeNote','cloudModal','cloudCloseBtn','cloudApiKey','cloudDbUrl','cloudRules','cloudError','cloudCopyRulesBtn','cloudClearBtn','cloudSaveBtn','cityWorldBadge','cityOnlineCount','cityPlazaBtn','toast'];
+  const ids = ['clockTime','clockDate','statusDot','statusText','modeDeepBtn','modeLightBtn','phaseLabel','phaseLabelText','sessionTitle','timeDisplay','timeSub','stepCounter','ringProgress','startPauseBtn','resetBtn','skipBtn','stepsBar','progressPercent','mainTaskWrap','mainTaskLabel','mainTask','secondaryTaskWrap','secondaryTask','cycleGoalWrap','cycleGoal','lightSecondary1Wrap','lightSecondary1','lightSecondary2Wrap','lightSecondary2','pickPdfBtn','pdfOkBtn','testQuizBtn','pdfInput','pdfFileName','pdfSelect','pdfList','pdfStatus','pageFrom','pageTo','pdfHint','taskHint','statSessions','statMinutes','statCycles','todayLabel','quoteText','quoteAuthor','timeline','planHint','modeNote','soundToggle','notifyToggle','autoToggle','tourBtn','tourShield','tourSpot','tourPop','tourKicker','tourCloseBtn','tourTitle','tourText','tourProgressFill','tourSkipBtn','tourPrevBtn','tourNextBtn','tourSwitchBtn','quizModal','quizKicker','quizTitle','quizSub','quizQuestions','quizFeedback','quizEvaluateBtn','quizCloseBtn','quizSaveBtn','streakCount','bestDayValue','dayChart','chartCaption','themeDarkBtn','themeLightBtn','appearanceBox','exportBtn','importBtn','importInput','journalPanel','journalCount','journalSearch','journalClearBtn','journalList','cityPanel','cityHint','cityWorldWrap','cityWorld','cityHud','cityHouseTag','cityHouseName','cityHouseStage','cityProgressFill','cityStepText','cityNextText','citySelectedCard','citySelectedTitle','citySelectedSub','cityCardCloseBtn','cityCenterBtn','cityZoomInBtn','cityZoomOutBtn','cityMinimap','cityTotal','accountBtn','accountAvatar','accountBtnLabel','accountModal','accountKicker','accountModalTitle','accountCloseBtn','accountGuestView','accountIntro','authLoginTab','authSignupTab','loginForm','signupForm','loginEmail','loginPassword','loginError','loginSubmitBtn','signupName','signupEmail','signupPassword','signupError','signupSubmitBtn','accountLoggedInView','accountInfoBox','accountColorRow','accountSyncBtn','accountPlazaBtn','accountLogoutBtn','cloudSetupBtn','cloudModeNote','cloudModal','cloudCloseBtn','cloudUrl','cloudAnonKey','cloudSql','cloudError','cloudCopySqlBtn','cloudClearBtn','cloudSaveBtn','cityWorldBadge','cityOnlineCount','cityPlazaBtn','toast'];
   ids.forEach(id => { el[id] = document.getElementById(id); });
 
-  // ---------- الحسابات الشخصية والعالم السحابي المشترك ----------
+  // ---------- الحسابات الشخصية والعالم السحابي المشترك (Supabase) ----------
   const ACCOUNT_SESSION_KEY = 'sakoon-account-session-v1';
   const LOCAL_ACCOUNTS_KEY = 'sakoon-local-accounts-v1';
   const CLOUD_CONFIG_KEY = 'sakoon-cloud-config-v1';
   const GUEST_STATE_KEY = 'sakoon-guest-state-v1';
   const AVATAR_COLORS = ['#63c7a2','#e6a97b','#b39ce8','#7cb8e8','#e88da3','#d9cb7e','#84cfb8','#d79b8a'];
-  const FIREBASE_RULES = `{
-  "rules": {
-    "sakoon": {
-      "world": {
-        ".read": true,
-        "$uid": { ".write": "auth != null && auth.uid === $uid" }
-      },
-      "presence": {
-        ".read": true,
-        "$uid": { ".write": "auth != null && auth.uid === $uid" }
-      },
-      "users": {
-        "$uid": {
-          ".read": "auth != null && auth.uid === $uid",
-          ".write": "auth != null && auth.uid === $uid"
-        }
-      }
-    }
-  }
-}`;
+  // يُثبَّت هنا Project URL و anon public key لمشروعك ليعمل اللقاء تلقائياً لكل زائر دون إعداد
+  const SUPABASE_URL_DEFAULT = '';
+  const SUPABASE_ANON_DEFAULT = '';
+  const SUPABASE_SQL = `-- سكون: جداول الحسابات والعالم المشترك وسياسات الأمان (نفّذها مرة واحدة في SQL Editor)
+create table if not exists public.sakoon_users (
+  uid uuid primary key references auth.users(id) on delete cascade,
+  email text,
+  name text not null default 'طالب',
+  color text not null default '#63c7a2',
+  state jsonb not null default '{}'::jsonb,
+  saved_at double precision not null default (extract(epoch from now()) * 1000)::double precision
+);
+create table if not exists public.sakoon_world (
+  uid uuid primary key references auth.users(id) on delete cascade,
+  name text not null default 'طالب',
+  color text not null default '#63c7a2',
+  bricks double precision not null default 0,
+  houses integer not null default 0,
+  minutes integer not null default 0,
+  ts double precision not null default (extract(epoch from now()) * 1000)::double precision
+);
+create table if not exists public.sakoon_presence (
+  uid uuid primary key references auth.users(id) on delete cascade,
+  name text not null default 'طالب',
+  color text not null default '#63c7a2',
+  x integer not null default 0,
+  y integer not null default 0,
+  ts double precision not null default (extract(epoch from now()) * 1000)::double precision
+);
+
+alter table public.sakoon_users enable row level security;
+alter table public.sakoon_world enable row level security;
+alter table public.sakoon_presence enable row level security;
+
+drop policy if exists "sakoon_users_owner" on public.sakoon_users;
+create policy "sakoon_users_owner" on public.sakoon_users
+  for all to authenticated using (auth.uid() = uid) with check (auth.uid() = uid);
+
+drop policy if exists "sakoon_world_read" on public.sakoon_world;
+create policy "sakoon_world_read" on public.sakoon_world for select to anon, authenticated using (true);
+drop policy if exists "sakoon_world_owner" on public.sakoon_world;
+create policy "sakoon_world_owner" on public.sakoon_world
+  for insert to authenticated with check (auth.uid() = uid);
+drop policy if exists "sakoon_world_owner_update" on public.sakoon_world;
+create policy "sakoon_world_owner_update" on public.sakoon_world
+  for update to authenticated using (auth.uid() = uid) with check (auth.uid() = uid);
+
+drop policy if exists "sakoon_presence_read" on public.sakoon_presence;
+create policy "sakoon_presence_read" on public.sakoon_presence for select to anon, authenticated using (true);
+drop policy if exists "sakoon_presence_owner" on public.sakoon_presence;
+create policy "sakoon_presence_owner" on public.sakoon_presence
+  for insert to authenticated with check (auth.uid() = uid);
+drop policy if exists "sakoon_presence_owner_update" on public.sakoon_presence;
+create policy "sakoon_presence_owner_update" on public.sakoon_presence
+  for update to authenticated using (auth.uid() = uid) with check (auth.uid() = uid);
+
+-- تفعيل التحديث اللحظي (اختياري؛ التطبيق يحدّث عبر استطلاع خفيف أيضاً)
+do $$
+begin
+  alter publication supabase_realtime add table public.sakoon_world;
+exception when duplicate_object then null;
+end $$;
+do $$
+begin
+  alter publication supabase_realtime add table public.sakoon_presence;
+exception when duplicate_object then null;
+end $$;`;
 
   function readJson(key, fallback) {
     try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
@@ -2693,7 +2740,9 @@
   }
   function getCloudConfig() {
     const c = readJson(CLOUD_CONFIG_KEY, null);
-    if (c && c.apiKey && c.dbUrl) return { apiKey: String(c.apiKey).trim(), dbUrl: String(c.dbUrl).trim().replace(/\/+$/, '') };
+    const url = (c && c.url) || SUPABASE_URL_DEFAULT;
+    const anonKey = (c && c.anonKey) || SUPABASE_ANON_DEFAULT;
+    if (url && anonKey) return { url: String(url).trim().replace(/\/+$/, ''), anonKey: String(anonKey).trim() };
     return null;
   }
   function setCloudConfig(cfg) { writeJson(CLOUD_CONFIG_KEY, cfg); }
@@ -2746,44 +2795,55 @@
     state = { ...loadStateFromRaw(raw), ...localPdf };
   }
 
-  async function fbAuth(endpoint, payload) {
+  // ---------- Supabase Auth + PostgREST ----------
+  async function sbFetch(path, { method = 'GET', body, token, headers = {} } = {}) {
     const cfg = getCloudConfig();
-    if (!cfg) throw new Error('لم يُضبط إعداد السحابة بعد.');
-    const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${endpoint}?key=${encodeURIComponent(cfg.apiKey)}`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
-    });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error((d.error && d.error.message) || ('خطأ في الاتصال (' + r.status + ')'));
-    return d;
-  }
-  async function ensureFreshIdToken() {
-    if (!accountSession || accountSession.mode !== 'cloud') return;
-    if (accountSession.tokenExp && Date.now() < accountSession.tokenExp - 300000) return;
-    const cfg = getCloudConfig();
-    if (!cfg || !accountSession.refreshToken) throw new Error('انتهت صلاحية الدخول، أعد تسجيل الدخول.');
-    const body = new URLSearchParams({ grant_type: 'refresh_token', refresh_token: accountSession.refreshToken });
-    const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(cfg.apiKey)}`, {
-      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body
-    });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok || !d.id_token) throw new Error((d.error && d.error.message) || 'تعذّر تحديث جلسة الحساب.');
-    accountSession.idToken = d.id_token;
-    accountSession.refreshToken = d.refresh_token || accountSession.refreshToken;
-    accountSession.tokenExp = Date.now() + 3500000;
-    saveAccountSession();
-  }
-  async function rtdb(path, method = 'GET', body) {
-    const cfg = getCloudConfig();
-    if (!cfg) throw new Error('لم يُضبط إعداد السحابة بعد.');
-    const auth = (accountSession && accountSession.idToken) ? '&auth=' + encodeURIComponent(accountSession.idToken) : '';
-    const r = await fetch(`${cfg.dbUrl}/sakoon/${path}.json?t=${Date.now()}${auth}`, {
-      method,
-      headers: body !== undefined ? { 'Content-Type': 'application/json' } : {},
+    if (!cfg) throw new Error('لم يُضبط مشروع Supabase بعد.');
+    const h = { apikey: cfg.anonKey, 'Content-Type': 'application/json' };
+    if (token) h.Authorization = 'Bearer ' + token;
+    Object.assign(h, headers);
+    const r = await fetch(cfg.url + path, {
+      method, headers: h,
       body: body !== undefined ? JSON.stringify(body) : undefined
     });
     const text = await r.text();
-    if (!r.ok) throw new Error('فشل الاتصال بالسحابة (' + r.status + ')');
-    try { return text ? JSON.parse(text) : null; } catch (e) { return null; }
+    let d = null;
+    try { d = text ? JSON.parse(text) : null; } catch (e) { d = text; }
+    if (!r.ok) {
+      let msg = (d && (d.msg || d.message || d.error_description || d.error)) || ('خطأ في الاتصال (' + r.status + ')');
+      if (typeof msg !== 'string') msg = JSON.stringify(msg);
+      if (r.status === 404 && msg.toLowerCase().includes('relation')) {
+        msg = 'جداول سكون غير منشأة بعد؛ نفّذ كود SQL في «إعداد السحابة» أولاً.';
+      }
+      const err = new Error(msg);
+      err.status = r.status;
+      throw err;
+    }
+    return d;
+  }
+  function sbAuth(endpoint, payload, token) {
+    return sbFetch('/auth/v1/' + endpoint, { method: 'POST', body: payload, token });
+  }
+  function sbUpsert(table, row, token) {
+    return sbFetch(`/rest/v1/${table}?on_conflict=uid`, {
+      method: 'POST', token,
+      headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+      body: [row]
+    });
+  }
+  function sbSelect(table, query, token) {
+    return sbFetch(`/rest/v1/${table}?${query}`, { method: 'GET', token });
+  }
+  async function ensureFreshIdToken() {
+    if (!accountSession || accountSession.mode !== 'cloud') return;
+    if (accountSession.tokenExp && Date.now() < accountSession.tokenExp - 60000) return;
+    if (!accountSession.refreshToken) throw new Error('انتهت جلسة الدخول، أعد تسجيل الدخول.');
+    const d = await sbAuth('token?grant_type=refresh_token', { refresh_token: accountSession.refreshToken });
+    if (!d.access_token) throw new Error('تعذّر تحديث جلسة الحساب، أعد تسجيل الدخول.');
+    accountSession.idToken = d.access_token;
+    accountSession.refreshToken = d.refresh_token || accountSession.refreshToken;
+    accountSession.tokenExp = Date.now() + 3500000;
+    saveAccountSession();
   }
 
   async function syncCloudState() {
@@ -2792,8 +2852,14 @@
     cloudSyncBusy = true;
     try {
       await ensureFreshIdToken();
-      await rtdb(`users/${accountSession.uid}`, 'PUT', cloudStatePayload());
-      await rtdb(`world/${accountSession.uid}`, 'PUT', publicWorldPayload());
+      await sbUpsert('sakoon_users', {
+        uid: accountSession.uid, email: accountSession.email,
+        name: accountSession.name, color: accountSession.color,
+        state: cloudStatePayload(), saved_at: Date.now()
+      }, accountSession.idToken);
+      await sbUpsert('sakoon_world', {
+        uid: accountSession.uid, ...publicWorldPayload()
+      }, accountSession.idToken);
       syncStatus = 'ok'; syncMessage = 'تمت المزامنة مع العالم المشترك';
       updateAccountUI();
     } catch (e) {
@@ -2813,10 +2879,10 @@
     try {
       await ensureFreshIdToken();
       const a = cityView.avatar;
-      await rtdb(`presence/${accountSession.uid}`, 'PUT', {
-        name: accountSession.name, color: accountSession.color,
+      await sbUpsert('sakoon_presence', {
+        uid: accountSession.uid, name: accountSession.name, color: accountSession.color,
         x: Math.round(a.x), y: Math.round(a.y), ts: Date.now()
-      });
+      }, accountSession.idToken);
     } catch (e) {}
   }
   function schedulePresencePush() {
@@ -2852,21 +2918,20 @@
       worldProfiles = {}; worldPresence = {}; updateWorldHud(); return;
     }
     try {
-      const cfg = getCloudConfig();
       const [w, p] = await Promise.all([
-        fetch(`${cfg.dbUrl}/sakoon/world.json?t=${Date.now()}`).then(r => r.ok ? r.json() : null),
-        fetch(`${cfg.dbUrl}/sakoon/presence.json?t=${Date.now()}`).then(r => r.ok ? r.json() : null)
+        sbSelect('sakoon_world', 'select=uid,name,color,bricks,houses,minutes,ts&limit=200').catch(() => []),
+        sbSelect('sakoon_presence', 'select=uid,name,color,x,y,ts&limit=200').catch(() => [])
       ]);
       const myUid = accountSession.uid;
-      worldProfiles = {};
-      Object.entries(w || {}).forEach(([uid, v]) => {
-        if (uid !== myUid && v && typeof v === 'object') worldProfiles[uid] = { ...v, uid };
-      });
       const now = Date.now();
+      worldProfiles = {};
+      (Array.isArray(w) ? w : []).forEach(v => {
+        if (v && v.uid && v.uid !== myUid) worldProfiles[v.uid] = { ...v, uid: v.uid };
+      });
       worldPresence = {};
-      Object.entries(p || {}).forEach(([uid, v]) => {
-        if (uid !== myUid && v && typeof v === 'object' && now - (Number(v.ts) || 0) < 120000) {
-          worldPresence[uid] = { ...v, uid };
+      (Array.isArray(p) ? p : []).forEach(v => {
+        if (v && v.uid && v.uid !== myUid && now - (Number(v.ts) || 0) < 120000) {
+          worldPresence[v.uid] = { ...v, uid: v.uid };
         }
       });
       updateWorldHud();
@@ -2877,7 +2942,7 @@
       if (document.hidden) return;
       if (accountSession && accountSession.mode === 'cloud') { pushPresence(); refreshWorld(); }
       else if (accountSession && accountSession.mode === 'local') collectLocalWorld();
-    }, 12000);
+    }, 10000);
     setTimeout(() => {
       if (accountSession && accountSession.mode === 'cloud') { pushPresence(); refreshWorld(); }
     }, 2500);
@@ -2887,11 +2952,11 @@
   function showAuthError(node, msg) { node.textContent = msg; node.hidden = false; }
   function friendlyAuthError(e) {
     const m = String((e && e.message) || e || 'حدث خطأ غير متوقع.');
-    if (m.includes('EMAIL_EXISTS')) return 'هذا البريد مسجّل مسبقاً، استخدم تسجيل الدخول.';
-    if (m.includes('INVALID_EMAIL')) return 'البريد الإلكتروني غير صالح.';
-    if (m.includes('INVALID_PASSWORD') || m.includes('EMAIL_NOT_FOUND')) return 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
-    if (m.includes('WEAK_PASSWORD')) return 'كلمة المرور ضعيفة؛ استخدم 6 أحرف على الأقل.';
-    if (m.includes('API_KEY_INVALID') || m.includes('INVALID_API_KEY') || m.includes('API key not valid')) return 'مفتاح السحابة غير صالح، راجع «إعداد السحابة».';
+    if (m.includes('User already registered') || m.includes('EMAIL_EXISTS')) return 'هذا البريد مسجّل مسبقاً، استخدم تسجيل الدخول.';
+    if (m.includes('Invalid login credentials') || m.includes('INVALID_PASSWORD') || m.includes('EMAIL_NOT_FOUND')) return 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+    if (m.includes('Email not confirmed')) return 'أكّد بريدك الإلكتروني من الرسالة التي وصلتك ثم سجّل الدخول.';
+    if (m.includes('Password should be at least') || m.includes('WEAK_PASSWORD')) return 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.';
+    if (m.includes('invalid API key') || m.includes('Invalid API key') || m.includes('JWT') || m.includes('401')) return 'مفتاح Supabase أو الجلسة غير صالحة، راجع «إعداد السحابة».';
     if (m.includes('Failed to fetch') || m.includes('NetworkError')) return 'تعذّر الاتصال بالإنترنت؛ تحقق من الشبكة أو أعد المحاولة.';
     return m;
   }
@@ -2911,10 +2976,28 @@
       const color = AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)];
       let sess;
       if (cloudConfigured()) {
-        const d = await fbAuth('signUp', { email, password, displayName: name, returnSecureToken: true });
-        try { await fbAuth('update', { idToken: d.idToken, displayName: name }); } catch (e) {}
-        sess = { mode: 'cloud', uid: d.localId, email, name, color,
-          idToken: d.idToken, refreshToken: d.refreshToken, tokenExp: Date.now() + 3500000 };
+        const d = await sbAuth('signup', { email, password, data: { display_name: name } });
+        if (!d.access_token || !d.user) {
+          throw new Error('تم إنشاء الحساب. إن كان «تأكيد البريد» مفعّلاً في Supabase فأكّد بريدك ثم سجّل الدخول.');
+        }
+        sess = {
+          mode: 'cloud', uid: d.user.id, email, name, color,
+          idToken: d.access_token, refreshToken: d.refresh_token, tokenExp: Date.now() + 3500000
+        };
+        accountSession = sess;
+        saveAccountSession();
+        const existing = await sbSelect('sakoon_users', 'select=state,name,color,saved_at&uid=eq.' + encodeURIComponent(sess.uid), sess.idToken)
+          .then(arr => (Array.isArray(arr) ? arr[0] : null)).catch(() => null);
+        if (existing && existing.state && Object.keys(existing.state).length) {
+          sess.name = existing.name || name;
+          sess.color = existing.color || color;
+          applyAccountLoadedState(JSON.stringify(existing.state), true);
+        } else {
+          await sbUpsert('sakoon_users', {
+            uid: sess.uid, email, name, color, state: cloudStatePayload(), saved_at: Date.now()
+          }, sess.idToken);
+          await sbUpsert('sakoon_world', { uid: sess.uid, ...publicWorldPayload() }, sess.idToken);
+        }
       } else {
         const accounts = readJson(LOCAL_ACCOUNTS_KEY, []);
         if (accounts.some(a => a.email === email)) throw new Error('هذا البريد مسجّل مسبقاً على هذا الجهاز، استخدم تسجيل الدخول.');
@@ -2924,16 +3007,8 @@
         accounts.push({ uid, email, name, color, salt, passHash, lastSeen: Date.now(), state: cloudStatePayload() });
         writeJson(LOCAL_ACCOUNTS_KEY, accounts);
         sess = { mode: 'local', uid, email, name, color };
-      }
-      accountSession = sess;
-      saveAccountSession();
-      if (sess.mode === 'cloud') {
-        const existing = await rtdb(`users/${sess.uid}`, 'GET').catch(() => null);
-        if (existing) applyAccountLoadedState(JSON.stringify(existing), true);
-        else {
-          await rtdb(`users/${sess.uid}`, 'PUT', cloudStatePayload());
-          await rtdb(`world/${sess.uid}`, 'PUT', publicWorldPayload());
-        }
+        accountSession = sess;
+        saveAccountSession();
       }
       saveState();
       await refreshWorld();
@@ -2954,21 +3029,32 @@
     try {
       let sess;
       if (cloudConfigured()) {
-        const d = await fbAuth('signInWithPassword', { email, password, returnSecureToken: true });
-        const wp = await rtdb(`world/${d.localId}`, 'GET').catch(() => null);
+        const d = await sbAuth('token?grant_type=password', { email, password });
+        if (!d.access_token || !d.user) throw new Error('تعذّر تسجيل الدخول.');
+        const uid = d.user.id;
+        const wpRow = await sbSelect('sakoon_world', 'select=name,color&uid=eq.' + encodeURIComponent(uid))
+          .then(arr => (Array.isArray(arr) ? arr[0] : null)).catch(() => null);
         sess = {
-          mode: 'cloud', uid: d.localId, email,
-          name: (wp && wp.name) || d.displayName || email.split('@')[0],
-          color: (wp && wp.color) || AVATAR_COLORS[hashString(d.localId) % AVATAR_COLORS.length],
-          idToken: d.idToken, refreshToken: d.refreshToken, tokenExp: Date.now() + 3500000
+          mode: 'cloud', uid, email,
+          name: (wpRow && wpRow.name) || (d.user.user_metadata && d.user.user_metadata.display_name) || email.split('@')[0],
+          color: (wpRow && wpRow.color) || AVATAR_COLORS[hashString(uid) % AVATAR_COLORS.length],
+          idToken: d.access_token, refreshToken: d.refresh_token, tokenExp: Date.now() + 3500000
         };
-        accountSession = sess; saveAccountSession();
-        const saved = await rtdb(`users/${sess.uid}`, 'GET').catch(() => null);
-        const cachedRaw = localStorage.getItem(accountStateKey(sess.uid));
+        accountSession = sess;
+        saveAccountSession();
+        const saved = await sbSelect('sakoon_users', 'select=state,saved_at&uid=eq.' + encodeURIComponent(uid), sess.idToken)
+          .then(arr => (Array.isArray(arr) ? arr[0] : null)).catch(() => null);
+        const cachedRaw = localStorage.getItem(accountStateKey(uid));
         const cachedAt = Number((cachedRaw && JSON.parse(cachedRaw).savedAt) || 0);
-        if (saved && Number(saved.savedAt || 0) >= cachedAt) applyAccountLoadedState(JSON.stringify(saved), true);
-        else if (cachedRaw) applyAccountLoadedState(cachedRaw, true);
-        else await rtdb(`users/${sess.uid}`, 'PUT', cloudStatePayload());
+        if (saved && saved.state && Object.keys(saved.state).length && Number(saved.saved_at || 0) >= cachedAt) {
+          applyAccountLoadedState(JSON.stringify(saved.state), true);
+        } else if (cachedRaw) {
+          applyAccountLoadedState(cachedRaw, true);
+        } else {
+          await sbUpsert('sakoon_users', {
+            uid, email, name: sess.name, color: sess.color, state: cloudStatePayload(), saved_at: Date.now()
+          }, sess.idToken);
+        }
       } else {
         const accounts = readJson(LOCAL_ACCOUNTS_KEY, []);
         const acc = accounts.find(a => a.email === email);
@@ -2976,7 +3062,8 @@
         const passHash = await sha256Hex(acc.salt + ':' + password);
         if (passHash !== acc.passHash) throw new Error('كلمة المرور غير صحيحة.');
         sess = { mode: 'local', uid: acc.uid, email, name: acc.name, color: acc.color };
-        accountSession = sess; saveAccountSession();
+        accountSession = sess;
+        saveAccountSession();
         const cached = localStorage.getItem(accountStateKey(acc.uid)) || JSON.stringify(acc.state || {});
         applyAccountLoadedState(cached, true);
       }
@@ -3044,7 +3131,7 @@
         b.addEventListener('click', () => {
           accountSession.color = col;
           saveAccountSession();
-          if (accountSession.mode === 'cloud') { publicWorldPayload(); scheduleCloudSync(); pushPresence(); }
+          if (accountSession.mode === 'cloud') { scheduleCloudSync(); pushPresence(); }
           else {
             const accounts = readJson(LOCAL_ACCOUNTS_KEY, []);
             const acc = accounts.find(a => a.uid === accountSession.uid);
@@ -3067,45 +3154,39 @@
         ? 'أنشئ حسابك ببريدك الإلكتروني وكلمة المرور لتُحفظ مدينتك دائماً في السحابة، وتلتقي بيوتك ببيوت بقية الطلاب في «ساحة اللقاء» داخل عالم أوسع.'
         : 'أنشئ حسابك ببريدك الإلكتروني وكلمة المرور لتُحفظ مدينتك وإنجازاتك، وتظهر بيوتك في «ساحة اللقاء». فعّل إعداد السحابة أدناه لمزامنة عالمك مع كل الأجهزة.';
     }
-    el.cloudModeNote.textContent = cloud ? '☁ السحابة مفعّلة: عالم مشترك دائم' : '💾 الحسابات محلية على هذا الجهاز';
+    el.cloudModeNote.textContent = cloud ? '☁ Supabase مفعّل: عالم مشترك دائم' : '💾 الحسابات محلية على هذا الجهاز';
   }
 
   async function saveCloudConfigFromModal() {
-    const apiKey = (el.cloudApiKey.value || '').trim();
-    const dbUrl = (el.cloudDbUrl.value || '').trim().replace(/\/+$/, '');
+    const url = (el.cloudUrl.value || '').trim().replace(/\/+$/, '');
+    const anonKey = (el.cloudAnonKey.value || '').trim();
     el.cloudError.hidden = true;
-    if (!apiKey || !dbUrl) return showAuthError(el.cloudError, 'أدخل Web API Key ورابط Realtime Database.');
-    if (!/^https:\/\/.+\.(firebasedatabase\.app|firebaseio\.com)/.test(dbUrl)) {
-      return showAuthError(el.cloudError, 'رابط قاعدة البيانات يجب أن يبدأ بـ https:// وينتهي بـ firebasedatabase.app');
+    if (!url || !anonKey) return showAuthError(el.cloudError, 'أدخل Project URL و anon public key.');
+    if (!/^https:\/\/[a-z0-9.-]+\.supabase\.co$/i.test(url)) {
+      return showAuthError(el.cloudError, 'رابط المشروع يجب أن يكون بصيغة https://your-project.supabase.co');
     }
     el.cloudSaveBtn.disabled = true;
     try {
-      // فحص مفتاح API: Firebase يردّ بـ INVALID_EMAIL إذا كان المفتاح صالحاً
-      const probe = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${encodeURIComponent(apiKey)}`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: 'sakoon-probe@example.invalid', password: 'probe123', returnSecureToken: true })
-      }).then(r => r.json().catch(() => ({})));
-      const msg = String((probe.error && probe.error.message) || '');
-      if (msg.includes('API_KEY_INVALID') || msg.includes('INVALID_API_KEY') || msg.includes('API key not valid')) {
-        throw new Error('مفتاح Web API Key غير صالح.');
+      const r = await fetch(url + '/rest/v1/sakoon_world?select=uid&limit=1', {
+        headers: { apikey: anonKey, 'Content-Type': 'application/json' }
+      });
+      const d = await r.json().catch(() => ({}));
+      if (r.status === 401 || r.status === 403) throw new Error('مفتاح anon public غير صالح.');
+      if (r.status === 404 || (d && String(d.message || '').toLowerCase().includes('relation'))) {
+        throw new Error('جداول سكون غير منشأة بعد؛ نفّذ كود SQL أدناه في Supabase SQL Editor أولاً.');
       }
-      let reachable = false;
-      try {
-        const dr = await fetch(`${dbUrl}/sakoon/world.json`);
-        reachable = dr.ok || dr.status === 401 || dr.status === 403;
-      } catch (e) { reachable = false; }
-      if (!reachable) throw new Error('تعذّر الوصول إلى رابط Realtime Database، تأكد من إنشائه ومن الرابط.');
-      setCloudConfig({ apiKey, dbUrl });
+      if (!r.ok) throw new Error('تعذّر الاتصال بمشروع Supabase (' + r.status + ').');
+      setCloudConfig({ url, anonKey });
       updateAccountUI();
       closeAccountModals();
-      showToast('تم تفعيل السحابة! أنشئ حساباً أو سجّل دخولك لتبدأ المزامنة ☁');
+      showToast('تم تفعيل Supabase! أنشئ حساباً أو سجّل دخولك لتبدأ المزامنة ☁');
     } catch (e) { showAuthError(el.cloudError, friendlyAuthError(e)); }
     finally { el.cloudSaveBtn.disabled = false; }
   }
 
   function bindAccounts() {
     if (!el.accountBtn) return;
-    el.cloudRules.value = FIREBASE_RULES;
+    el.cloudSql.value = SUPABASE_SQL;
     el.accountBtn.addEventListener('click', () => {
       updateAccountUI();
       setAuthTab('login');
@@ -3134,8 +3215,8 @@
     el.accountPlazaBtn.addEventListener('click', () => { closeAccountModals(); cityCenterOnPlaza(); });
     el.cloudSetupBtn.addEventListener('click', () => {
       const cfg = getCloudConfig();
-      el.cloudApiKey.value = cfg ? cfg.apiKey : '';
-      el.cloudDbUrl.value = cfg ? cfg.dbUrl : '';
+      el.cloudUrl.value = cfg ? cfg.url : SUPABASE_URL_DEFAULT;
+      el.cloudAnonKey.value = cfg ? cfg.anonKey : SUPABASE_ANON_DEFAULT;
       el.cloudError.hidden = true;
       openModal(el.cloudModal);
     });
@@ -3146,12 +3227,11 @@
       closeAccountModals();
       showToast('تمت العودة إلى الحسابات المحلية على هذا الجهاز.');
     });
-    el.cloudCopyRulesBtn.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(FIREBASE_RULES); showToast('تم نسخ قواعد الأمان.'); }
-      catch (e) { el.cloudRules.select(); showToast('حدد النص وانسخه يدوياً.'); }
+    el.cloudCopySqlBtn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(SUPABASE_SQL); showToast('تم نسخ كود SQL.'); }
+      catch (e) { el.cloudSql.select(); showToast('حدد النص وانسخه يدوياً.'); }
     });
   }
-
 
   function currentPlan() { return MODES[state.mode].build(); }
   function currentPhase() { return currentPlan()[state.phaseIndex]; }
@@ -6625,7 +6705,7 @@
     { target: 'brandBox', section: 'الترويسة', title: 'أهلاً بك في سكون',
       text: 'رفيقك للدراسة بتركيز وهدوء. ستأخذك هذه الجولة خطوة بخطوة داخل كل خانة وتشرح لك وظيفتها، ويمكنك التخطي أو العودة في أي وقت.' },
     { target: 'accountBtn', section: 'الترويسة', title: 'حسابك الخاص في سكون',
-      text: 'أنشئ حساباً ببريدك الإلكتروني وكلمة المرور أو سجّل دخولك، لتُحفظ مدينتك وإنجازاتك وتظهر بيوتك في «ساحة اللقاء» مع بقية الطلاب. من داخل النافذة يمكنك إعداد السحابة (Firebase) لعالم مشترك دائم بين كل الأجهزة.' },
+      text: 'أنشئ حساباً ببريدك الإلكتروني وكلمة المرور أو سجّل دخولك، لتُحفظ مدينتك وإنجازاتك وتظهر بيوتك في «ساحة اللقاء» مع بقية الطلاب. من داخل النافذة يمكنك إعداد السحابة (Supabase) لعالم مشترك دائم بين كل الأجهزة.' },
     { target: 'tourBtn', section: 'الترويسة', title: 'جولة في الموقع',
       text: 'اضغط هذا الزر في أي وقت لإعادة الجولة التعريفية، أو للتعرّف من جديد على أي خانة قد تحتاج توضيحها.' },
     { target: 'statusPill', section: 'الترويسة', title: 'حالة المؤقت',
