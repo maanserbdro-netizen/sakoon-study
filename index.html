@@ -2937,10 +2937,10 @@
   function cityState() {
     const total = Math.max(0, Math.floor(state.lifetimeFocusMinutes || 0));
     const bricks = Math.max(0, Number(state.cityBricks) || 0);
-    const totalSteps = Math.floor(bricks);
+    const totalSteps = Math.floor(bricks + 1e-6);
     const housesCompleted = Math.floor(totalSteps / CITY_STEPS_PER_HOUSE);
     const currentStep = totalSteps % CITY_STEPS_PER_HOUSE;
-    const fraction = bricks - totalSteps;
+    const fraction = clamp(bricks + 1e-6 - totalSteps, 0, 1);
     const rate = CITY_BRICKS_PER_CYCLE / cycleFocusMinutes(state.mode); // قطع لكل دقيقة تركيز
     const minsToNextBrick = Math.max(1, Math.ceil((1 - fraction) / rate));
     return { total, bricks, totalSteps, housesCompleted, currentStep, fraction, minsToNextBrick };
@@ -3818,7 +3818,10 @@
   function skipPhase() {
     const wasRunning = state.running;
     const phase = currentPhase();
+    const plan = currentPlan();
     pauseTimer();
+    // يُحتسب التخطي كإتمام للمرحلة حتى يعمل البناء والإحصاءات عند تجربة التمرير السريع.
+    recordPhaseCompletion(phase, plan);
     // Skipping is how many users test the flow: still show the review questions.
     enqueueQuizzes(quizzesForPhase(state.mode, phase));
     advancePhase(wasRunning);
@@ -4232,7 +4235,7 @@
     { target: 'resetBtn', section: 'المؤقت', title: 'إعادة ضبط المرحلة',
       text: 'يعيد هذه المرحلة إلى مدتها الأصلية فقط؛ لا يمسح مهامك ولا محاضراتك ولا إحصاءاتك.' },
     { target: 'skipBtn', section: 'المؤقت', title: 'تخطي المرحلة',
-      text: 'ينتقل مباشرة إلى المرحلة التالية، ولا تُفقد أسئلة المراجعة المرتبطة بالمرحلة التي تخطّيتها.' },
+      text: 'ينتقل مباشرة إلى المرحلة التالية ويُحتسب إنجازها (بناء المدينة والإحصاءات)، ولا تُفقد أسئلة المراجعة المرتبطة بها.' },
     { target: 'stepsBar', section: 'المؤقت', title: 'تقدّم الدورة',
       text: 'شريط مراحل الدورة مع نسبة الإنجاز، ويُبرز المرحلة الحالية لترى خطة جلستك بنظرة واحدة.' },
     { target: 'taskHint', section: 'المهام والأهداف', title: 'تلميح المهام',
