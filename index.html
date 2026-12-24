@@ -1627,6 +1627,44 @@
     }
     .city-total b { color: var(--accent); }
     .city-keys { font-size: 11px; color: var(--ink-dim); }
+    .city-world-badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      z-index: 4;
+    }
+    .city-online-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      background: color-mix(in srgb, var(--card-top) 86%, transparent);
+      border: 1px solid var(--line-soft);
+      backdrop-filter: blur(8px);
+      padding: 6px 11px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+    .city-online-pill b { color: var(--accent); }
+    .city-plaza-btn {
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--ink);
+      background: color-mix(in srgb, var(--card-top) 90%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--line-soft));
+      backdrop-filter: blur(8px);
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.16);
+      transition: transform 150ms ease, border-color 150ms ease;
+    }
+    .city-plaza-btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .city-walk-hint { top: 52px; }
     @media (max-width: 900px) {
       .city-world-wrap { height: 420px; }
       .city-walk-hint { display: none; }
@@ -1638,6 +1676,92 @@
       .city-minimap-wrap { display: none; }
       .city-selected-card { bottom: 64px; right: 10px; }
     }
+
+    /* accounts + cloud setup */
+    .account-trigger {
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px 6px 7px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--accent) 36%, var(--line));
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.14);
+      transition: transform 150ms ease, border-color 150ms ease;
+      max-width: 190px;
+    }
+    .account-trigger:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .account-avatar {
+      width: 26px; height: 26px; border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 13px; font-weight: 800; color: #10201b;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      flex-shrink: 0;
+      box-shadow: 0 0 14px var(--long-soft);
+    }
+    .account-trigger-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .modal-close {
+      margin-right: auto;
+      width: 32px; height: 32px; border-radius: 10px;
+      border: 1px solid var(--line-soft); background: var(--surface);
+      color: var(--ink-muted); font-size: 18px; cursor: pointer;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .modal-close:hover { color: var(--ink); border-color: var(--accent); }
+    .auth-tabs {
+      display: flex; gap: 8px; margin-bottom: 14px;
+      padding: 4px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line-soft);
+    }
+    .auth-tab {
+      flex: 1; font-family: inherit; font-size: 13px; font-weight: 800;
+      padding: 9px 10px; border-radius: 9px; border: 0; background: transparent;
+      color: var(--ink-muted); cursor: pointer; transition: all 160ms ease;
+    }
+    .auth-tab.active { background: var(--focus-soft); color: var(--accent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 32%, transparent); }
+    .auth-form { display: flex; flex-direction: column; gap: 11px; }
+    .auth-form[hidden] { display: none; }
+    .auth-field { display: flex; flex-direction: column; gap: 5px; }
+    .auth-field label { font-size: 12px; font-weight: 700; color: var(--ink-muted); }
+    .auth-field .input { font-size: 14px; padding: 11px 13px; }
+    .auth-error {
+      font-size: 12px; line-height: 1.7; color: #ffb0a0;
+      background: rgba(180,58,44,0.14); border: 1px solid rgba(220,95,75,0.32);
+      padding: 8px 11px; border-radius: 10px;
+    }
+    .auth-error[hidden] { display: none; }
+    .account-status-box {
+      padding: 12px 14px; border-radius: 13px; background: var(--surface);
+      border: 1px solid var(--line-soft); font-size: 12.5px; color: var(--ink-muted); line-height: 1.85;
+    }
+    .account-status-box b { color: var(--ink); }
+    .account-status-box .sync-ok { color: var(--accent); font-weight: 800; }
+    .account-status-box .sync-err { color: #ffb0a0; font-weight: 800; }
+    .account-color-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .account-color {
+      width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent;
+      cursor: pointer; transition: transform 140ms ease, border-color 140ms ease;
+    }
+    .account-color:hover { transform: scale(1.12); }
+    .account-color.active { border-color: var(--ink); box-shadow: 0 0 0 3px var(--focus-soft); }
+    .account-row-actions { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 12px; }
+    .cloud-rules {
+      width: 100%; min-height: 128px; margin-top: 6px; direction: ltr; text-align: left;
+      font-family: Consolas, Monaco, monospace; font-size: 11px; line-height: 1.5;
+      background: var(--input-bg); color: var(--ink); border: 1px solid var(--line-soft);
+      border-radius: 10px; padding: 10px; resize: vertical;
+    }
+    .cloud-help {
+      font-size: 12px; line-height: 1.9; color: var(--ink-muted);
+      background: var(--surface); border: 1px solid var(--line-soft);
+      border-radius: 12px; padding: 11px 14px; margin: 10px 0;
+    }
+    .cloud-help ol { margin: 4px 0 0; padding-right: 20px; }
+    .cloud-help code { color: var(--accent); font-family: Consolas, monospace; direction: ltr; display: inline-block; }
 
     /* appearance switcher + palette swatches */
     .appearance-box {
@@ -1915,6 +2039,10 @@
         </div>
       </div>
       <div class="header-meta">
+        <button class="account-trigger" id="accountBtn" type="button" title="حسابك الخاص وعالم اللقاء">
+          <span class="account-avatar" id="accountAvatar">👤</span>
+          <span class="account-trigger-label" id="accountBtnLabel">حسابي</span>
+        </button>
         <button class="tour-trigger" id="tourBtn" type="button" title="جولة تفاعلية تشرح لك كل خانة في الموقع">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.2 5-5 2.2 2.2-5 5-2.2z"/></svg>
           <span>جولة في الموقع</span>
@@ -2159,6 +2287,10 @@
               <span id="cityNextText">البنة التالية بعد 25 د تركيز</span>
             </div>
           </div>
+          <div class="city-world-badge" id="cityWorldBadge">
+            <span class="city-online-pill" id="cityOnlinePill">👥 <b id="cityOnlineCount">1</b> في العالم</span>
+            <button class="city-plaza-btn" id="cityPlazaBtn" type="button">🏛 ساحة اللقاء</button>
+          </div>
           <div class="city-walk-hint">اسحب للتجوال • انقر على الأرض للمشي أو على بيت لزيارته</div>
           <div class="city-selected-card" id="citySelectedCard" hidden>
             <button class="city-card-close" id="cityCardCloseBtn" type="button" aria-label="إغلاق">✕</button>
@@ -2243,6 +2375,95 @@
         <button class="btn btn-eval" id="quizEvaluateBtn" type="button">تقييم إجابتي</button>
         <button class="btn" id="quizCloseBtn" type="button">إغلاق</button>
         <button class="btn btn-primary" id="quizSaveBtn" type="button">حفظ الإجابة</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="accountModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
+      <div class="quiz-top">
+        <div class="quiz-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5"/></svg>
+        </div>
+        <div>
+          <div class="quiz-kicker" id="accountKicker">حسابك الخاص في سكون</div>
+          <h3 class="modal-title" id="accountModalTitle">أهلاً بك</h3>
+        </div>
+        <button class="modal-close" id="accountCloseBtn" type="button" aria-label="إغلاق">×</button>
+      </div>
+
+      <div id="accountGuestView">
+        <p class="modal-sub" id="accountIntro">أنشئ حسابك ببريدك الإلكتروني وكلمة المرور لتُحفظ مدينتك وإنجازاتك، وتلتقي بيوتك ببيوت بقية الطلاب في «ساحة اللقاء» داخل عالم أوسع.</p>
+        <div class="auth-tabs" role="tablist">
+          <button class="auth-tab active" id="authLoginTab" data-auth="login" type="button">تسجيل الدخول</button>
+          <button class="auth-tab" id="authSignupTab" data-auth="signup" type="button">إنشاء حساب جديد</button>
+        </div>
+        <div class="auth-form" id="loginForm">
+          <div class="auth-field"><label for="loginEmail">البريد الإلكتروني</label><input class="input" id="loginEmail" type="email" autocomplete="email" placeholder="name@example.com" dir="ltr" /></div>
+          <div class="auth-field"><label for="loginPassword">كلمة المرور</label><input class="input" id="loginPassword" type="password" autocomplete="current-password" placeholder="••••••••" dir="ltr" /></div>
+          <div class="auth-error" id="loginError" hidden></div>
+          <div class="modal-actions"><button class="btn btn-primary" id="loginSubmitBtn" type="button">دخول إلى حسابي</button></div>
+        </div>
+        <div class="auth-form" id="signupForm" hidden>
+          <div class="auth-field"><label for="signupName">الاسم الذي يظهر للآخرين في ساحة اللقاء</label><input class="input" id="signupName" type="text" maxlength="28" placeholder="مثال: أحمد" /></div>
+          <div class="auth-field"><label for="signupEmail">البريد الإلكتروني</label><input class="input" id="signupEmail" type="email" autocomplete="email" placeholder="name@example.com" dir="ltr" /></div>
+          <div class="auth-field"><label for="signupPassword">كلمة المرور (6 أحرف على الأقل)</label><input class="input" id="signupPassword" type="password" autocomplete="new-password" placeholder="••••••••" dir="ltr" /></div>
+          <div class="auth-error" id="signupError" hidden></div>
+          <div class="modal-actions"><button class="btn btn-primary" id="signupSubmitBtn" type="button">إنشاء الحساب</button></div>
+        </div>
+      </div>
+
+      <div id="accountLoggedInView" hidden>
+        <div class="account-status-box" id="accountInfoBox"></div>
+        <div class="account-status-box">
+          <b>لون بيتك وأفاتارك في ساحة اللقاء</b>
+          <div class="account-color-row" id="accountColorRow"></div>
+        </div>
+        <div class="account-row-actions">
+          <button class="btn btn-small" id="accountSyncBtn" type="button">مزامنة الآن</button>
+          <button class="btn btn-small" id="accountPlazaBtn" type="button">الذهاب لساحة اللقاء</button>
+          <button class="btn btn-small" id="accountLogoutBtn" type="button">تسجيل الخروج</button>
+        </div>
+      </div>
+
+      <div class="account-row-actions" style="border-top:1px solid var(--line-soft); padding-top:12px; margin-top:14px;">
+        <button class="btn btn-small" id="cloudSetupBtn" type="button">☁ إعداد السحابة للعالم المشترك</button>
+        <span class="modal-sub" id="cloudModeNote" style="margin:0; flex:1; padding:6px 10px;"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="cloudModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="cloudModalTitle">
+      <div class="quiz-top">
+        <div class="quiz-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a5 5 0 0 1-.5-10 6.5 6.5 0 0 1 12.4 2A4 4 0 0 1 20 19h-2.5z"/></svg>
+        </div>
+        <div>
+          <div class="quiz-kicker">قاعدة سحابية دائمة</div>
+          <h3 class="modal-title" id="cloudModalTitle">إعداد Firebase لعالم سكون</h3>
+        </div>
+        <button class="modal-close" id="cloudCloseBtn" type="button" aria-label="إغلاق">×</button>
+      </div>
+      <div class="cloud-help">
+        ليعمل العالم المشترك بين كل الأجهزة بشكل دائم:<br/>
+        <ol>
+          <li>أنشئ مشروعاً في <b>Firebase Console</b> ثم فعّل <b>Authentication → Email/Password</b> و<b>Realtime Database</b>.</li>
+          <li>انسخ <b>Web API Key</b> من «إعدادات المشروع» ورابط <b>Realtime Database URL</b> (ينتهي بـ <code>firebasedatabase.app</code>).</li>
+          <li>الصق قواعد الأمان أدناه في تبويب <b>Rules</b> ثم اضغط «نشر»، حتى يقرأ الجميع ساحة اللقاء بينما يملك كل شخص بياناته وحده.</li>
+          <li>احفظ الإعدادات هنا؛ تُحفظ على جهازك فقط ولا تُرسل ضمن رابط الموقع أبداً.</li>
+        </ol>
+      </div>
+      <div class="auth-form">
+        <div class="auth-field"><label for="cloudApiKey">Web API Key</label><input class="input" id="cloudApiKey" type="text" dir="ltr" placeholder="AIzaSy..." autocomplete="off" /></div>
+        <div class="auth-field"><label for="cloudDbUrl">Realtime Database URL</label><input class="input" id="cloudDbUrl" type="text" dir="ltr" placeholder="https://your-project-default-rtdb.firebasedatabase.app" autocomplete="off" /></div>
+        <div class="auth-field"><label for="cloudRules">قواعد الأمان المقترحة (انسخها إلى Firebase Rules)</label><textarea class="cloud-rules" id="cloudRules" readonly spellcheck="false"></textarea></div>
+        <div class="auth-error" id="cloudError" hidden></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-small" id="cloudCopyRulesBtn" type="button">نسخ القواعد</button>
+        <button class="btn btn-small" id="cloudClearBtn" type="button">العودة للحسابات المحلية</button>
+        <button class="btn btn-primary" id="cloudSaveBtn" type="button">حفظ واختبار الاتصال</button>
       </div>
     </div>
   </div>
@@ -2348,9 +2569,8 @@
     };
   }
 
-  function loadState() {
+  function loadStateFromRaw(raw) {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return defaultState();
       const parsed = JSON.parse(raw);
       const base = defaultState();
@@ -2391,16 +2611,547 @@
     } catch (e) { return defaultState(); }
   }
 
+  function loadState() { return loadStateFromRaw(localStorage.getItem(STORAGE_KEY)); }
+
   let state = loadState();
   let timerId = null;
 
   function saveState() {
+    state.savedAt = Date.now();
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    if (accountSession) {
+      try { localStorage.setItem(accountStateKey(accountSession.uid), JSON.stringify(state)); } catch (e) {}
+      if (accountSession.mode === 'local') {
+        const accounts = readJson(LOCAL_ACCOUNTS_KEY, []);
+        const acc = accounts.find(a => a.uid === accountSession.uid);
+        if (acc) {
+          acc.state = cloudStatePayload();
+          acc.name = accountSession.name;
+          acc.color = accountSession.color;
+          acc.lastSeen = Date.now();
+          writeJson(LOCAL_ACCOUNTS_KEY, accounts);
+          collectLocalWorld();
+        }
+      } else scheduleCloudSync();
+      schedulePresencePush();
+    } else {
+      try { localStorage.setItem(GUEST_STATE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
   }
 
   const el = {};
-  const ids = ['clockTime','clockDate','statusDot','statusText','modeDeepBtn','modeLightBtn','phaseLabel','phaseLabelText','sessionTitle','timeDisplay','timeSub','stepCounter','ringProgress','startPauseBtn','resetBtn','skipBtn','stepsBar','progressPercent','mainTaskWrap','mainTaskLabel','mainTask','secondaryTaskWrap','secondaryTask','cycleGoalWrap','cycleGoal','lightSecondary1Wrap','lightSecondary1','lightSecondary2Wrap','lightSecondary2','pickPdfBtn','pdfOkBtn','testQuizBtn','pdfInput','pdfFileName','pdfSelect','pdfList','pdfStatus','pageFrom','pageTo','pdfHint','taskHint','statSessions','statMinutes','statCycles','todayLabel','quoteText','quoteAuthor','timeline','planHint','modeNote','soundToggle','notifyToggle','autoToggle','tourBtn','tourShield','tourSpot','tourPop','tourKicker','tourCloseBtn','tourTitle','tourText','tourProgressFill','tourSkipBtn','tourPrevBtn','tourNextBtn','tourSwitchBtn','quizModal','quizKicker','quizTitle','quizSub','quizQuestions','quizFeedback','quizEvaluateBtn','quizCloseBtn','quizSaveBtn','streakCount','bestDayValue','dayChart','chartCaption','themeDarkBtn','themeLightBtn','appearanceBox','exportBtn','importBtn','importInput','journalPanel','journalCount','journalSearch','journalClearBtn','journalList','cityPanel','cityHint','cityWorldWrap','cityWorld','cityHud','cityHouseTag','cityHouseName','cityHouseStage','cityProgressFill','cityStepText','cityNextText','citySelectedCard','citySelectedTitle','citySelectedSub','cityCardCloseBtn','cityCenterBtn','cityZoomInBtn','cityZoomOutBtn','cityMinimap','cityTotal','toast'];
+  const ids = ['clockTime','clockDate','statusDot','statusText','modeDeepBtn','modeLightBtn','phaseLabel','phaseLabelText','sessionTitle','timeDisplay','timeSub','stepCounter','ringProgress','startPauseBtn','resetBtn','skipBtn','stepsBar','progressPercent','mainTaskWrap','mainTaskLabel','mainTask','secondaryTaskWrap','secondaryTask','cycleGoalWrap','cycleGoal','lightSecondary1Wrap','lightSecondary1','lightSecondary2Wrap','lightSecondary2','pickPdfBtn','pdfOkBtn','testQuizBtn','pdfInput','pdfFileName','pdfSelect','pdfList','pdfStatus','pageFrom','pageTo','pdfHint','taskHint','statSessions','statMinutes','statCycles','todayLabel','quoteText','quoteAuthor','timeline','planHint','modeNote','soundToggle','notifyToggle','autoToggle','tourBtn','tourShield','tourSpot','tourPop','tourKicker','tourCloseBtn','tourTitle','tourText','tourProgressFill','tourSkipBtn','tourPrevBtn','tourNextBtn','tourSwitchBtn','quizModal','quizKicker','quizTitle','quizSub','quizQuestions','quizFeedback','quizEvaluateBtn','quizCloseBtn','quizSaveBtn','streakCount','bestDayValue','dayChart','chartCaption','themeDarkBtn','themeLightBtn','appearanceBox','exportBtn','importBtn','importInput','journalPanel','journalCount','journalSearch','journalClearBtn','journalList','cityPanel','cityHint','cityWorldWrap','cityWorld','cityHud','cityHouseTag','cityHouseName','cityHouseStage','cityProgressFill','cityStepText','cityNextText','citySelectedCard','citySelectedTitle','citySelectedSub','cityCardCloseBtn','cityCenterBtn','cityZoomInBtn','cityZoomOutBtn','cityMinimap','cityTotal','accountBtn','accountAvatar','accountBtnLabel','accountModal','accountKicker','accountModalTitle','accountCloseBtn','accountGuestView','accountIntro','authLoginTab','authSignupTab','loginForm','signupForm','loginEmail','loginPassword','loginError','loginSubmitBtn','signupName','signupEmail','signupPassword','signupError','signupSubmitBtn','accountLoggedInView','accountInfoBox','accountColorRow','accountSyncBtn','accountPlazaBtn','accountLogoutBtn','cloudSetupBtn','cloudModeNote','cloudModal','cloudCloseBtn','cloudApiKey','cloudDbUrl','cloudRules','cloudError','cloudCopyRulesBtn','cloudClearBtn','cloudSaveBtn','cityWorldBadge','cityOnlineCount','cityPlazaBtn','toast'];
   ids.forEach(id => { el[id] = document.getElementById(id); });
+
+  // ---------- الحسابات الشخصية والعالم السحابي المشترك ----------
+  const ACCOUNT_SESSION_KEY = 'sakoon-account-session-v1';
+  const LOCAL_ACCOUNTS_KEY = 'sakoon-local-accounts-v1';
+  const CLOUD_CONFIG_KEY = 'sakoon-cloud-config-v1';
+  const GUEST_STATE_KEY = 'sakoon-guest-state-v1';
+  const AVATAR_COLORS = ['#63c7a2','#e6a97b','#b39ce8','#7cb8e8','#e88da3','#d9cb7e','#84cfb8','#d79b8a'];
+  const FIREBASE_RULES = `{
+  "rules": {
+    "sakoon": {
+      "world": {
+        ".read": true,
+        "$uid": { ".write": "auth != null && auth.uid === $uid" }
+      },
+      "presence": {
+        ".read": true,
+        "$uid": { ".write": "auth != null && auth.uid === $uid" }
+      },
+      "users": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid"
+        }
+      }
+    }
+  }
+}`;
+
+  function readJson(key, fallback) {
+    try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+    catch (e) { return fallback; }
+  }
+  function writeJson(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; }
+  }
+  function hashString(s) {
+    let h = 2166136261;
+    for (let i = 0; i < String(s).length; i++) { h ^= String(s).charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  async function sha256Hex(str) {
+    try {
+      if (window.crypto && crypto.subtle && window.TextEncoder) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+    } catch (e) {}
+    return 'h' + hashString(str).toString(16) + hashString(str + ':sakoon').toString(16);
+  }
+  function getCloudConfig() {
+    const c = readJson(CLOUD_CONFIG_KEY, null);
+    if (c && c.apiKey && c.dbUrl) return { apiKey: String(c.apiKey).trim(), dbUrl: String(c.dbUrl).trim().replace(/\/+$/, '') };
+    return null;
+  }
+  function setCloudConfig(cfg) { writeJson(CLOUD_CONFIG_KEY, cfg); }
+  function cloudConfigured() { return !!getCloudConfig(); }
+  function accountStateKey(uid) { return 'sakoon-account-state-' + String(uid).replace(/[^a-zA-Z0-9_-]/g, '_'); }
+  function saveAccountSession() {
+    if (accountSession) writeJson(ACCOUNT_SESSION_KEY, accountSession);
+    else { try { localStorage.removeItem(ACCOUNT_SESSION_KEY); } catch (e) {} }
+  }
+  let accountSession = readJson(ACCOUNT_SESSION_KEY, null);
+  let worldProfiles = {};
+  let worldPresence = {};
+  let cloudSyncTimer = null, cloudSyncBusy = false, cloudSyncQueued = false;
+  let presenceTimer = null;
+  let syncStatus = 'idle', syncMessage = '';
+
+  function cloudStatePayload() {
+    const p = { ...state };
+    delete p.pdfFiles; delete p.activePdfId; delete p.lastAnswers; delete p._simCursor;
+    p.pdfName = '';
+    p.reviewLog = (state.reviewLog || []).slice(-40);
+    return p;
+  }
+  function publicWorldPayload() {
+    const cs = cityState();
+    return {
+      name: (accountSession && accountSession.name) || 'طالب',
+      color: (accountSession && accountSession.color) || AVATAR_COLORS[0],
+      bricks: +cs.bricks.toFixed(3),
+      houses: cs.housesCompleted,
+      minutes: cs.total,
+      ts: Date.now()
+    };
+  }
+  function cityStateOf(s) {
+    // يقبل إما حالة التطبيق الكاملة (cityBricks / lifetimeFocusMinutes) أو ملخص العالم العام (bricks / minutes)
+    const total = Math.max(0, Math.floor(Number(s && s.lifetimeFocusMinutes) || Number(s && s.minutes) || 0));
+    const rawBricks = Number(s && s.cityBricks) || Number(s && s.bricks);
+    const bricks = Math.max(0, rawBricks > 0 ? rawBricks : total / 25);
+    const steps = Math.floor(bricks + 1e-6);
+    const housesCompleted = Math.floor(steps / CITY_STEPS_PER_HOUSE);
+    return {
+      total, bricks, steps, housesCompleted,
+      currentStep: steps % CITY_STEPS_PER_HOUSE,
+      fraction: clamp(bricks + 1e-6 - steps, 0, 1)
+    };
+  }
+  function applyAccountLoadedState(raw, preserveLocalPdf) {
+    const localPdf = preserveLocalPdf ? { pdfFiles: state.pdfFiles || [], activePdfId: state.activePdfId || '' } : {};
+    state = { ...loadStateFromRaw(raw), ...localPdf };
+  }
+
+  async function fbAuth(endpoint, payload) {
+    const cfg = getCloudConfig();
+    if (!cfg) throw new Error('لم يُضبط إعداد السحابة بعد.');
+    const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${endpoint}?key=${encodeURIComponent(cfg.apiKey)}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error((d.error && d.error.message) || ('خطأ في الاتصال (' + r.status + ')'));
+    return d;
+  }
+  async function ensureFreshIdToken() {
+    if (!accountSession || accountSession.mode !== 'cloud') return;
+    if (accountSession.tokenExp && Date.now() < accountSession.tokenExp - 300000) return;
+    const cfg = getCloudConfig();
+    if (!cfg || !accountSession.refreshToken) throw new Error('انتهت صلاحية الدخول، أعد تسجيل الدخول.');
+    const body = new URLSearchParams({ grant_type: 'refresh_token', refresh_token: accountSession.refreshToken });
+    const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(cfg.apiKey)}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.id_token) throw new Error((d.error && d.error.message) || 'تعذّر تحديث جلسة الحساب.');
+    accountSession.idToken = d.id_token;
+    accountSession.refreshToken = d.refresh_token || accountSession.refreshToken;
+    accountSession.tokenExp = Date.now() + 3500000;
+    saveAccountSession();
+  }
+  async function rtdb(path, method = 'GET', body) {
+    const cfg = getCloudConfig();
+    if (!cfg) throw new Error('لم يُضبط إعداد السحابة بعد.');
+    const auth = (accountSession && accountSession.idToken) ? '&auth=' + encodeURIComponent(accountSession.idToken) : '';
+    const r = await fetch(`${cfg.dbUrl}/sakoon/${path}.json?t=${Date.now()}${auth}`, {
+      method,
+      headers: body !== undefined ? { 'Content-Type': 'application/json' } : {},
+      body: body !== undefined ? JSON.stringify(body) : undefined
+    });
+    const text = await r.text();
+    if (!r.ok) throw new Error('فشل الاتصال بالسحابة (' + r.status + ')');
+    try { return text ? JSON.parse(text) : null; } catch (e) { return null; }
+  }
+
+  async function syncCloudState() {
+    if (!accountSession || accountSession.mode !== 'cloud' || !cloudConfigured()) return;
+    if (cloudSyncBusy) { cloudSyncQueued = true; return; }
+    cloudSyncBusy = true;
+    try {
+      await ensureFreshIdToken();
+      await rtdb(`users/${accountSession.uid}`, 'PUT', cloudStatePayload());
+      await rtdb(`world/${accountSession.uid}`, 'PUT', publicWorldPayload());
+      syncStatus = 'ok'; syncMessage = 'تمت المزامنة مع العالم المشترك';
+      updateAccountUI();
+    } catch (e) {
+      syncStatus = 'error'; syncMessage = e.message || 'تعذّرت المزامنة';
+      updateAccountUI();
+    } finally {
+      cloudSyncBusy = false;
+      if (cloudSyncQueued) { cloudSyncQueued = false; setTimeout(syncCloudState, 350); }
+    }
+  }
+  function scheduleCloudSync() {
+    clearTimeout(cloudSyncTimer);
+    cloudSyncTimer = setTimeout(syncCloudState, 1100);
+  }
+  async function pushPresence() {
+    if (!accountSession || accountSession.mode !== 'cloud' || !cloudConfigured() || document.hidden) return;
+    try {
+      await ensureFreshIdToken();
+      const a = cityView.avatar;
+      await rtdb(`presence/${accountSession.uid}`, 'PUT', {
+        name: accountSession.name, color: accountSession.color,
+        x: Math.round(a.x), y: Math.round(a.y), ts: Date.now()
+      });
+    } catch (e) {}
+  }
+  function schedulePresencePush() {
+    clearTimeout(presenceTimer);
+    presenceTimer = setTimeout(pushPresence, 2500);
+  }
+  function updateWorldHud() {
+    const myUid = accountSession && accountSession.uid;
+    const online = 1 + Object.keys(worldPresence).filter(uid => uid !== myUid).length;
+    if (el.cityOnlineCount) el.cityOnlineCount.textContent = String(online);
+    if (el.cityOnlinePill) {
+      el.cityOnlinePill.title = Object.keys(worldProfiles).length
+        ? `${Object.keys(worldProfiles).length} حساباً يبني في هذا العالم`
+        : 'أنشئ حساباً لتلتقي ببيوت الآخرين في ساحة اللقاء';
+    }
+  }
+  function collectLocalWorld() {
+    worldProfiles = {}; worldPresence = {};
+    const accounts = readJson(LOCAL_ACCOUNTS_KEY, []);
+    for (const a of accounts) {
+      if (!accountSession || a.uid === accountSession.uid) continue;
+      const cs = cityStateOf(a.state);
+      worldProfiles[a.uid] = { name: a.name, color: a.color, bricks: cs.bricks, houses: cs.housesCompleted, minutes: cs.total, uid: a.uid };
+      if (a.lastSeen && Date.now() - a.lastSeen < 120000) {
+        worldPresence[a.uid] = { name: a.name, color: a.color, uid: a.uid, ts: a.lastSeen };
+      }
+    }
+    updateWorldHud();
+  }
+  async function refreshWorld() {
+    if (accountSession && accountSession.mode === 'local') { collectLocalWorld(); return; }
+    if (!accountSession || accountSession.mode !== 'cloud' || !cloudConfigured()) {
+      worldProfiles = {}; worldPresence = {}; updateWorldHud(); return;
+    }
+    try {
+      const cfg = getCloudConfig();
+      const [w, p] = await Promise.all([
+        fetch(`${cfg.dbUrl}/sakoon/world.json?t=${Date.now()}`).then(r => r.ok ? r.json() : null),
+        fetch(`${cfg.dbUrl}/sakoon/presence.json?t=${Date.now()}`).then(r => r.ok ? r.json() : null)
+      ]);
+      const myUid = accountSession.uid;
+      worldProfiles = {};
+      Object.entries(w || {}).forEach(([uid, v]) => {
+        if (uid !== myUid && v && typeof v === 'object') worldProfiles[uid] = { ...v, uid };
+      });
+      const now = Date.now();
+      worldPresence = {};
+      Object.entries(p || {}).forEach(([uid, v]) => {
+        if (uid !== myUid && v && typeof v === 'object' && now - (Number(v.ts) || 0) < 120000) {
+          worldPresence[uid] = { ...v, uid };
+        }
+      });
+      updateWorldHud();
+    } catch (e) {}
+  }
+  function startWorldHeartbeat() {
+    setInterval(() => {
+      if (document.hidden) return;
+      if (accountSession && accountSession.mode === 'cloud') { pushPresence(); refreshWorld(); }
+      else if (accountSession && accountSession.mode === 'local') collectLocalWorld();
+    }, 12000);
+    setTimeout(() => {
+      if (accountSession && accountSession.mode === 'cloud') { pushPresence(); refreshWorld(); }
+    }, 2500);
+  }
+
+  function validateEmail(s) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s || '').trim()); }
+  function showAuthError(node, msg) { node.textContent = msg; node.hidden = false; }
+  function friendlyAuthError(e) {
+    const m = String((e && e.message) || e || 'حدث خطأ غير متوقع.');
+    if (m.includes('EMAIL_EXISTS')) return 'هذا البريد مسجّل مسبقاً، استخدم تسجيل الدخول.';
+    if (m.includes('INVALID_EMAIL')) return 'البريد الإلكتروني غير صالح.';
+    if (m.includes('INVALID_PASSWORD') || m.includes('EMAIL_NOT_FOUND')) return 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+    if (m.includes('WEAK_PASSWORD')) return 'كلمة المرور ضعيفة؛ استخدم 6 أحرف على الأقل.';
+    if (m.includes('API_KEY_INVALID') || m.includes('INVALID_API_KEY') || m.includes('API key not valid')) return 'مفتاح السحابة غير صالح، راجع «إعداد السحابة».';
+    if (m.includes('Failed to fetch') || m.includes('NetworkError')) return 'تعذّر الاتصال بالإنترنت؛ تحقق من الشبكة أو أعد المحاولة.';
+    return m;
+  }
+  function openModal(m) { if (!m) return; m.classList.add('show'); m.setAttribute('aria-hidden', 'false'); }
+  function closeModal(m) { if (!m) return; m.classList.remove('show'); m.setAttribute('aria-hidden', 'true'); }
+  function closeAccountModals() { closeModal(el.accountModal); closeModal(el.cloudModal); }
+
+  async function doSignup() {
+    const email = (el.signupEmail.value || '').trim().toLowerCase();
+    const password = el.signupPassword.value || '';
+    const name = (el.signupName.value || '').trim() || email.split('@')[0] || 'طالب';
+    el.signupError.hidden = true;
+    if (!validateEmail(email)) return showAuthError(el.signupError, 'أدخل بريداً إلكترونياً صحيحاً.');
+    if (password.length < 6) return showAuthError(el.signupError, 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.');
+    el.signupSubmitBtn.disabled = true;
+    try {
+      const color = AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)];
+      let sess;
+      if (cloudConfigured()) {
+        const d = await fbAuth('signUp', { email, password, displayName: name, returnSecureToken: true });
+        try { await fbAuth('update', { idToken: d.idToken, displayName: name }); } catch (e) {}
+        sess = { mode: 'cloud', uid: d.localId, email, name, color,
+          idToken: d.idToken, refreshToken: d.refreshToken, tokenExp: Date.now() + 3500000 };
+      } else {
+        const accounts = readJson(LOCAL_ACCOUNTS_KEY, []);
+        if (accounts.some(a => a.email === email)) throw new Error('هذا البريد مسجّل مسبقاً على هذا الجهاز، استخدم تسجيل الدخول.');
+        const salt = String(Date.now()) + Math.random().toString(16).slice(2);
+        const passHash = await sha256Hex(salt + ':' + password);
+        const uid = 'local_' + hashString(email).toString(16) + '_' + Math.floor(Math.random() * 1e6).toString(36);
+        accounts.push({ uid, email, name, color, salt, passHash, lastSeen: Date.now(), state: cloudStatePayload() });
+        writeJson(LOCAL_ACCOUNTS_KEY, accounts);
+        sess = { mode: 'local', uid, email, name, color };
+      }
+      accountSession = sess;
+      saveAccountSession();
+      if (sess.mode === 'cloud') {
+        const existing = await rtdb(`users/${sess.uid}`, 'GET').catch(() => null);
+        if (existing) applyAccountLoadedState(JSON.stringify(existing), true);
+        else {
+          await rtdb(`users/${sess.uid}`, 'PUT', cloudStatePayload());
+          await rtdb(`world/${sess.uid}`, 'PUT', publicWorldPayload());
+        }
+      }
+      saveState();
+      await refreshWorld();
+      updateAccountUI();
+      closeAccountModals();
+      showToast(sess.mode === 'cloud' ? 'تم إنشاء حسابك ومزامنته مع العالم المشترك 🎉' : 'تم إنشاء حسابك المحلي 🎉');
+    } catch (e) { showAuthError(el.signupError, friendlyAuthError(e)); }
+    finally { el.signupSubmitBtn.disabled = false; }
+  }
+
+  async function doLogin() {
+    const email = (el.loginEmail.value || '').trim().toLowerCase();
+    const password = el.loginPassword.value || '';
+    el.loginError.hidden = true;
+    if (!validateEmail(email)) return showAuthError(el.loginError, 'أدخل بريداً إلكترونياً صحيحاً.');
+    if (!password) return showAuthError(el.loginError, 'أدخل كلمة المرور.');
+    el.loginSubmitBtn.disabled = true;
+    try {
+      let sess;
+      if (cloudConfigured()) {
+        const d = await fbAuth('signInWithPassword', { email, password, returnSecureToken: true });
+        const wp = await rtdb(`world/${d.localId}`, 'GET').catch(() => null);
+        sess = {
+          mode: 'cloud', uid: d.localId, email,
+          name: (wp && wp.name) || d.displayName || email.split('@')[0],
+          color: (wp && wp.color) || AVATAR_COLORS[hashString(d.localId) % AVATAR_COLORS.length],
+          idToken: d.idToken, refreshToken: d.refreshToken, tokenExp: Date.now() + 3500000
+        };
+        accountSession = sess; saveAccountSession();
+        const saved = await rtdb(`users/${sess.uid}`, 'GET').catch(() => null);
+        const cachedRaw = localStorage.getItem(accountStateKey(sess.uid));
+        const cachedAt = Number((cachedRaw && JSON.parse(cachedRaw).savedAt) || 0);
+        if (saved && Number(saved.savedAt || 0) >= cachedAt) applyAccountLoadedState(JSON.stringify(saved), true);
+        else if (cachedRaw) applyAccountLoadedState(cachedRaw, true);
+        else await rtdb(`users/${sess.uid}`, 'PUT', cloudStatePayload());
+      } else {
+        const accounts = readJson(LOCAL_ACCOUNTS_KEY, []);
+        const acc = accounts.find(a => a.email === email);
+        if (!acc) throw new Error('لا يوجد حساب بهذا البريد على هذا الجهاز.');
+        const passHash = await sha256Hex(acc.salt + ':' + password);
+        if (passHash !== acc.passHash) throw new Error('كلمة المرور غير صحيحة.');
+        sess = { mode: 'local', uid: acc.uid, email, name: acc.name, color: acc.color };
+        accountSession = sess; saveAccountSession();
+        const cached = localStorage.getItem(accountStateKey(acc.uid)) || JSON.stringify(acc.state || {});
+        applyAccountLoadedState(cached, true);
+      }
+      saveState();
+      await refreshWorld();
+      updateAccountUI();
+      closeAccountModals();
+      showToast('أهلاً بعودتك، ' + sess.name + ' 👋');
+    } catch (e) { showAuthError(el.loginError, friendlyAuthError(e)); }
+    finally { el.loginSubmitBtn.disabled = false; }
+  }
+
+  function doLogout() {
+    saveState();
+    accountSession = null;
+    saveAccountSession();
+    state = loadStateFromRaw(localStorage.getItem(GUEST_STATE_KEY));
+    worldProfiles = {}; worldPresence = {};
+    saveState();
+    updateAccountUI();
+    updateWorldHud();
+    closeAccountModals();
+    render();
+    showToast('تم تسجيل الخروج، عدت إلى وضع الزائر.');
+  }
+
+  function setAuthTab(mode) {
+    const isLogin = mode === 'login';
+    el.loginForm.hidden = !isLogin;
+    el.signupForm.hidden = isLogin;
+    el.authLoginTab.classList.toggle('active', isLogin);
+    el.authSignupTab.classList.toggle('active', !isLogin);
+    el.loginError.hidden = true;
+    el.signupError.hidden = true;
+  }
+
+  function updateAccountUI() {
+    const cloud = cloudConfigured();
+    if (!el.accountBtn) return;
+    if (accountSession) {
+      el.accountAvatar.textContent = (accountSession.name || 'ط').trim().charAt(0).toUpperCase();
+      el.accountAvatar.style.background = accountSession.color || AVATAR_COLORS[0];
+      el.accountAvatar.style.color = '#10201b';
+      el.accountBtnLabel.textContent = accountSession.name;
+      el.accountGuestView.hidden = true;
+      el.accountLoggedInView.hidden = false;
+      el.accountKicker.textContent = cloud ? 'حساب سحابي • عالم مشترك دائم' : 'حساب محلي على هذا الجهاز';
+      el.accountModalTitle.textContent = 'أهلاً، ' + accountSession.name;
+      const cs = cityState();
+      const syncTxt = accountSession.mode === 'cloud'
+        ? (syncStatus === 'ok' ? `<span class="sync-ok">● ${syncMessage}</span>` :
+           syncStatus === 'error' ? `<span class="sync-err">● ${syncMessage}</span>` : '● جاهز للمزامنة التلقائية')
+        : '● محفوظ على هذا الجهاز فقط (أضف إعداد السحابة لتظهر بيوتك لكل الزوار)';
+      el.accountInfoBox.innerHTML =
+        `<b>${accountSession.email}</b><br/>` +
+        `${cs.housesCompleted} منزل مكتمل • ${cs.totalSteps} قطعة بناء • ${cs.total} دقيقة تركيز<br/>` +
+        `${syncTxt}`;
+      el.accountColorRow.innerHTML = '';
+      AVATAR_COLORS.forEach(col => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'account-color' + (accountSession.color === col ? ' active' : '');
+        b.style.background = col;
+        b.title = 'اختيار اللون';
+        b.addEventListener('click', () => {
+          accountSession.color = col;
+          saveAccountSession();
+          if (accountSession.mode === 'cloud') { publicWorldPayload(); scheduleCloudSync(); pushPresence(); }
+          else {
+            const accounts = readJson(LOCAL_ACCOUNTS_KEY, []);
+            const acc = accounts.find(a => a.uid === accountSession.uid);
+            if (acc) { acc.color = col; writeJson(LOCAL_ACCOUNTS_KEY, accounts); collectLocalWorld(); }
+          }
+          updateAccountUI();
+        });
+        el.accountColorRow.appendChild(b);
+      });
+    } else {
+      el.accountAvatar.textContent = '👤';
+      el.accountAvatar.style.background = '';
+      el.accountAvatar.style.color = '';
+      el.accountBtnLabel.textContent = 'حسابي';
+      el.accountGuestView.hidden = false;
+      el.accountLoggedInView.hidden = true;
+      el.accountKicker.textContent = 'حسابك الخاص في سكون';
+      el.accountModalTitle.textContent = 'أهلاً بك في سكون';
+      el.accountIntro.textContent = cloud
+        ? 'أنشئ حسابك ببريدك الإلكتروني وكلمة المرور لتُحفظ مدينتك دائماً في السحابة، وتلتقي بيوتك ببيوت بقية الطلاب في «ساحة اللقاء» داخل عالم أوسع.'
+        : 'أنشئ حسابك ببريدك الإلكتروني وكلمة المرور لتُحفظ مدينتك وإنجازاتك، وتظهر بيوتك في «ساحة اللقاء». فعّل إعداد السحابة أدناه لمزامنة عالمك مع كل الأجهزة.';
+    }
+    el.cloudModeNote.textContent = cloud ? '☁ السحابة مفعّلة: عالم مشترك دائم' : '💾 الحسابات محلية على هذا الجهاز';
+  }
+
+  async function saveCloudConfigFromModal() {
+    const apiKey = (el.cloudApiKey.value || '').trim();
+    const dbUrl = (el.cloudDbUrl.value || '').trim().replace(/\/+$/, '');
+    el.cloudError.hidden = true;
+    if (!apiKey || !dbUrl) return showAuthError(el.cloudError, 'أدخل Web API Key ورابط Realtime Database.');
+    if (!/^https:\/\/.+\.(firebasedatabase\.app|firebaseio\.com)/.test(dbUrl)) {
+      return showAuthError(el.cloudError, 'رابط قاعدة البيانات يجب أن يبدأ بـ https:// وينتهي بـ firebasedatabase.app');
+    }
+    el.cloudSaveBtn.disabled = true;
+    try {
+      // فحص مفتاح API: Firebase يردّ بـ INVALID_EMAIL إذا كان المفتاح صالحاً
+      const probe = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'sakoon-probe@example.invalid', password: 'probe123', returnSecureToken: true })
+      }).then(r => r.json().catch(() => ({})));
+      const msg = String((probe.error && probe.error.message) || '');
+      if (msg.includes('API_KEY_INVALID') || msg.includes('INVALID_API_KEY') || msg.includes('API key not valid')) {
+        throw new Error('مفتاح Web API Key غير صالح.');
+      }
+      let reachable = false;
+      try {
+        const dr = await fetch(`${dbUrl}/sakoon/world.json`);
+        reachable = dr.ok || dr.status === 401 || dr.status === 403;
+      } catch (e) { reachable = false; }
+      if (!reachable) throw new Error('تعذّر الوصول إلى رابط Realtime Database، تأكد من إنشائه ومن الرابط.');
+      setCloudConfig({ apiKey, dbUrl });
+      updateAccountUI();
+      closeAccountModals();
+      showToast('تم تفعيل السحابة! أنشئ حساباً أو سجّل دخولك لتبدأ المزامنة ☁');
+    } catch (e) { showAuthError(el.cloudError, friendlyAuthError(e)); }
+    finally { el.cloudSaveBtn.disabled = false; }
+  }
+
+  function bindAccounts() {
+    if (!el.accountBtn) return;
+    el.cloudRules.value = FIREBASE_RULES;
+    el.accountBtn.addEventListener('click', () => {
+      updateAccountUI();
+      setAuthTab('login');
+      openModal(el.accountModal);
+    });
+    el.accountCloseBtn.addEventListener('click', closeAccountModals);
+    el.cloudCloseBtn.addEventListener('click', closeAccountModals);
+    [el.accountModal, el.cloudModal].forEach(m => {
+      m.addEventListener('click', e => { if (e.target === m) closeAccountModals(); });
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeAccountModals();
+    });
+    document.querySelectorAll('.auth-tab').forEach(tab => {
+      tab.addEventListener('click', () => setAuthTab(tab.dataset.auth));
+    });
+    el.loginSubmitBtn.addEventListener('click', doLogin);
+    el.signupSubmitBtn.addEventListener('click', doSignup);
+    [el.loginEmail, el.loginPassword].forEach(inp => inp.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); }));
+    [el.signupName, el.signupEmail, el.signupPassword].forEach(inp => inp.addEventListener('keydown', e => { if (e.key === 'Enter') doSignup(); }));
+    el.accountLogoutBtn.addEventListener('click', doLogout);
+    el.accountSyncBtn.addEventListener('click', async () => {
+      if (accountSession && accountSession.mode === 'cloud') { await syncCloudState(); await refreshWorld(); showToast(syncStatus === 'ok' ? 'تمت المزامنة بنجاح ☁' : 'تعذّرت المزامنة، تحقق من الاتصال.'); }
+      else showToast('الحساب محلي؛ فعّل إعداد السحابة للمزامنة بين الأجهزة.');
+    });
+    el.accountPlazaBtn.addEventListener('click', () => { closeAccountModals(); cityCenterOnPlaza(); });
+    el.cloudSetupBtn.addEventListener('click', () => {
+      const cfg = getCloudConfig();
+      el.cloudApiKey.value = cfg ? cfg.apiKey : '';
+      el.cloudDbUrl.value = cfg ? cfg.dbUrl : '';
+      el.cloudError.hidden = true;
+      openModal(el.cloudModal);
+    });
+    el.cloudSaveBtn.addEventListener('click', saveCloudConfigFromModal);
+    el.cloudClearBtn.addEventListener('click', () => {
+      try { localStorage.removeItem(CLOUD_CONFIG_KEY); } catch (e) {}
+      updateAccountUI();
+      closeAccountModals();
+      showToast('تمت العودة إلى الحسابات المحلية على هذا الجهاز.');
+    });
+    el.cloudCopyRulesBtn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(FIREBASE_RULES); showToast('تم نسخ قواعد الأمان.'); }
+      catch (e) { el.cloudRules.select(); showToast('حدد النص وانسخه يدوياً.'); }
+    });
+  }
+
 
   function currentPlan() { return MODES[state.mode].build(); }
   function currentPhase() { return currentPlan()[state.phaseIndex]; }
@@ -2933,6 +3684,8 @@
     'اكتمل المنزل! 🎉 منزل جديد بانتظارك'
   ];
   const CITY_HOUSES_PER_ROW = 6;
+  const PLAZA = { x: -820, y: 600 }; // ساحة اللقاء المركزية التي يلتقي فيها زوار العالم
+  const WORLD_MIN_X = -1720;
 
   function cityState() {
     const total = Math.max(0, Math.floor(state.lifetimeFocusMinutes || 0));
@@ -2958,7 +3711,12 @@
 
   function cityBounds(housesCount) {
     const last = housePos(Math.max(0, housesCount));
-    return { minX: -240, maxX: last.x + 340, minY: -80, maxY: last.y + 260 };
+    return {
+      minX: WORLD_MIN_X,
+      maxX: Math.max(last.x + 340, 2100),
+      minY: -90,
+      maxY: Math.max(last.y + 260, 1460)
+    };
   }
 
   function cityHash(a, b) {
@@ -3032,6 +3790,89 @@
     cityView.selected = null;
     el.citySelectedCard.hidden = true;
     cityClampCamera();
+  }
+
+  function cityCenterOnPlaza() {
+    cityView.avatar.tx = PLAZA.x + 10;
+    cityView.avatar.ty = PLAZA.y + 95;
+    cityView.x = PLAZA.x;
+    cityView.y = PLAZA.y + 45;
+    cityView.zoom = Math.min(cityView.zoom, 0.9);
+    cityView.follow = true;
+    cityView.selected = null;
+    el.citySelectedCard.hidden = true;
+    cityClampCamera();
+  }
+
+  // ---- ضيوف العالم: توزيع ثابت لكل حساب حول ساحة اللقاء ----
+  function visitorSlot(index) {
+    const ring = Math.floor(index / 12);
+    const k = index % 12;
+    const side = Math.floor(k / 3);
+    const pos = k % 3;
+    const radius = 300 + ring * 320;
+    // ترتيب الجهات: أسفل الساحة، يمينها، يسارها، أعلاها (حتى تظهر البيوت فور الوصول)
+    if (side === 0) return { x: PLAZA.x + (pos - 1) * 210, y: PLAZA.y + radius - 70 };
+    if (side === 1) return { x: PLAZA.x + radius, y: PLAZA.y + (pos - 1) * 145 + 30 };
+    if (side === 2) return { x: PLAZA.x - radius, y: PLAZA.y + (pos - 1) * 145 + 30 };
+    return { x: PLAZA.x + (pos - 1) * 210, y: PLAZA.y - radius + 150 };
+  }
+  function visitorHousePos(slotIndex, houseIdx) {
+    const base = visitorSlot(slotIndex);
+    const row = Math.floor(houseIdx / 3), col = houseIdx % 3;
+    return { x: base.x + (col - 1) * 132 + (row % 2 ? 22 : 0), y: base.y + row * 152 };
+  }
+  function visitorStyle(uid, color, name, idx) {
+    const base = HOUSE_STYLES[hashString(uid + ':style') % HOUSE_STYLES.length];
+    const wall = /^#[0-9a-fA-F]{6}$/.test(color || '') ? color : '#8fc2ae';
+    return {
+      ...base,
+      name: name ? ('بيت ' + name) : 'بيت زائر',
+      wall,
+      wallShade: cityShade(wall, -0.16),
+      wallDark: cityShade(wall, -0.34),
+      accent: cityShade(wall, 0.22),
+      roofType: idx % 3 === 0 ? 'hip' : base.roofType
+    };
+  }
+  function cityVisitorHouses() {
+    const list = Object.values(worldProfiles || {}).sort((a, b) => String(a.uid).localeCompare(String(b.uid)));
+    const out = [];
+    list.forEach((prof, slot) => {
+      const cs = cityStateOf(prof);
+      const houses = Math.max(0, Math.min(6, cs.housesCompleted + (cs.bricks > 0 ? 1 : 0)));
+      const present = worldPresence[prof.uid];
+      const base = visitorSlot(slot);
+      for (let h = 0; h < houses; h++) {
+        const p = visitorHousePos(slot, h);
+        const step = h < cs.housesCompleted ? CITY_STEPS_PER_HOUSE : cs.currentStep;
+        const frac = h < cs.housesCompleted ? 1 : clamp(cs.bricks + 1e-6 - Math.floor(cs.bricks + 1e-6), 0, 1);
+        out.push({
+          uid: prof.uid, name: prof.name || 'زائر', color: prof.color, minutes: cs.total,
+          houses: cs.housesCompleted, bricks: cs.bricks, online: !!present,
+          slot, houseIdx: h, x: p.x, y: p.y, step,
+          fraction: frac, style: visitorStyle(prof.uid, prof.color, prof.name, h),
+          presence: present || null, base
+        });
+      }
+      // علامة الحساب فوق قطعة الأرض حتى لو لم يبنِ منزلاً بعد
+      if (houses === 0) out.push({
+        uid: prof.uid, name: prof.name || 'زائر', color: prof.color, minutes: 0,
+        houses: 0, bricks: 0, online: !!present, slot, houseIdx: -1,
+        x: base.x, y: base.y, step: 0, fraction: 0,
+        style: visitorStyle(prof.uid, prof.color, prof.name, 0),
+        presence: present || null, base, plotOnly: true
+      });
+    });
+    return out;
+  }
+  function cityVisitorPos(v, pres) {
+    const b = cityBounds(1);
+    const px = Number(pres && pres.x), py = Number(pres && pres.y);
+    if (Number.isFinite(px) && Number.isFinite(py) && px > b.minX + 60 && px < b.maxX - 60 && py > 30 && py < b.maxY - 60) {
+      return { x: px, y: py };
+    }
+    return { x: v.base.x, y: v.base.y + 78 };
   }
 
   function cityAddFx(wx, wy, text, color) {
@@ -3307,9 +4148,9 @@
     }
   }
 
-  function cityDrawHouse(ctx, index, step, fraction, isActive, isSelected) {
-    const p = housePos(index);
-    const s = houseStyle(index);
+  function cityDrawHouse(ctx, index, step, fraction, isActive, isSelected, styleOverride, posOverride) {
+    const p = posOverride || housePos(index);
+    const s = styleOverride || houseStyle(index);
     const st = clamp(step, 0, CITY_STEPS_PER_HOUSE);
     const fr = clamp(fraction || 0, 0, 1);
     const L = cityLight();
@@ -4051,8 +4892,10 @@
     ctx.restore();
   }
 
-  function cityDrawAvatar(ctx) {
+  function cityDrawAvatar(ctx, vestColor) {
     const a = cityView.avatar;
+    const myColor = /^#[0-9a-fA-F]{6}$/.test(vestColor || '') ? vestColor
+      : (/^#[0-9a-fA-F]{6}$/.test((accountSession && accountSession.color) || '') ? accountSession.color : '#62cba5');
     const L = cityLight();
     const moving = a.tx !== null || Object.values(cityView.keys).some(Boolean);
     const bounce = moving ? Math.abs(Math.sin(a.step * 0.18)) * 2.5 : 0;
@@ -4075,14 +4918,14 @@
     ctx.fillStyle = '#a86232'; ctx.fillRect(-12 * a.dir, -25, 6, 6);
     // جسم بسترة وتظليل جانبي
     const cg = ctx.createLinearGradient(-9, -34, 9, -10);
-    cg.addColorStop(0, cityShade('#62cba5', L.dark ? -0.12 : 0.14, L.tint));
-    cg.addColorStop(1, cityShade('#3e9b7f', -0.18, L.tint));
+    cg.addColorStop(0, cityShade(myColor, L.dark ? -0.12 : 0.14, L.tint));
+    cg.addColorStop(1, cityShade(myColor, -0.22, L.tint));
     ctx.fillStyle = cg;
     ctx.beginPath(); ctx.roundRect(-9, -34, 18, 24, 7); ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.moveTo(-4 * a.dir, -32); ctx.lineTo(-4 * a.dir, -12); ctx.stroke();
     // ذراعان متأرجحتان
-    ctx.strokeStyle = cityShade('#4fae90', -0.08, L.tint); ctx.lineWidth = 3.4;
+    ctx.strokeStyle = cityShade(myColor, -0.14, L.tint); ctx.lineWidth = 3.4;
     ctx.beginPath(); ctx.moveTo(-8, -29); ctx.lineTo(-10 - swing * 0.6, -16);
     ctx.moveTo(8, -29); ctx.lineTo(10 + swing * 0.6, -16); ctx.stroke();
     // الرأس والشعر والملامح
@@ -4320,6 +5163,176 @@
     ctx.drawImage(oc, 0, 0, w, h);
   }
 
+  // ---- ساحة اللقاء: معلم مركزي يجمع زوار العالم ----
+  function cityDrawPlaza(ctx, L) {
+    const dark = L.dark, tint = L.tint, t = cityView.time;
+    ctx.save();
+    ctx.translate(PLAZA.x, PLAZA.y);
+    // ظل ناعم وساحة حجرية بيضاوية واسعة
+    ctx.fillStyle = dark ? 'rgba(0,0,0,0.32)' : 'rgba(20,45,30,0.18)';
+    ctx.beginPath(); ctx.ellipse(8, 10, 268, 142, 0, 0, Math.PI * 2); ctx.fill();
+    const stone = ctx.createRadialGradient(-40, -30, 16, 0, 0, 266);
+    if (dark) { stone.addColorStop(0, '#5b6b66'); stone.addColorStop(0.65, '#43534f'); stone.addColorStop(1, '#33433f'); }
+    else { stone.addColorStop(0, '#f2ead7'); stone.addColorStop(0.65, '#dcd1ba'); stone.addColorStop(1, '#c2b59b'); }
+    ctx.fillStyle = stone;
+    ctx.beginPath(); ctx.ellipse(0, 0, 262, 136, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.save();
+    ctx.globalAlpha = dark ? 0.34 : 0.46;
+    ctx.fillStyle = cityPattern(ctx, 'stone', dark);
+    ctx.beginPath(); ctx.ellipse(0, 0, 262, 136, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    // حلقات رخامية وخطوط شعاعية كنجم البوصلة
+    ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(120,105,80,0.34)';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.ellipse(0, 0, 262, 136, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 1.3;
+    [205, 145, 82].forEach(rx => {
+      ctx.beginPath(); ctx.ellipse(0, 0, rx, rx * 0.52, 0, 0, Math.PI * 2); ctx.stroke();
+    });
+    for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * 82, Math.sin(a) * 42);
+      ctx.lineTo(Math.cos(a) * 258, Math.sin(a) * 134);
+      ctx.stroke();
+    }
+    // أربع بوابات/أقواس خلفية بأعلام ألوان الزوار
+    const flags = Object.values(worldProfiles || {}).map(p => p.color).filter(Boolean).slice(0, 8);
+    const palette = flags.length ? flags : AVATAR_COLORS.slice(0, 4);
+    for (let k = 0; k < 4; k++) {
+      const ax = -195 + k * 130, ay = -112 - (k % 2 ? 12 : 0);
+      ctx.fillStyle = dark ? 'rgba(0,0,0,0.24)' : 'rgba(35,45,35,0.16)';
+      ctx.beginPath(); ctx.ellipse(ax + 4, ay + 4, 22, 8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = cityShade('#ded5c0', dark ? -0.38 : 0.02, tint);
+      ctx.fillRect(ax - 16, ay - 42, 7, 44);
+      ctx.fillRect(ax + 9, ay - 42, 7, 44);
+      ctx.beginPath();
+      ctx.arc(ax, ay - 42, 16, Math.PI, Math.PI * 2);
+      ctx.lineTo(ax + 16, ay - 34); ctx.lineTo(ax + 9, ay - 34);
+      ctx.arc(ax, ay - 34, 9, 0, Math.PI, true);
+      ctx.lineTo(ax - 16, ay - 34); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = palette[k % palette.length];
+      const wave = Math.sin(t * 2.2 + k) * 2;
+      ctx.beginPath();
+      ctx.moveTo(ax - 14, ay - 70); ctx.lineTo(ax + 6 + wave, ay - 66);
+      ctx.lineTo(ax - 14, ay - 58); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = cityShade('#7c7160', dark ? -0.2 : 0, tint); ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(ax - 14, ay - 74); ctx.lineTo(ax - 14, ay - 42); ctx.stroke();
+    }
+    // النصب التذكاري المركزي: قاعدة مدرّجة + مسلة مضيئة + حوض ماء
+    ctx.fillStyle = dark ? 'rgba(0,0,0,0.28)' : 'rgba(30,45,38,0.2)';
+    ctx.beginPath(); ctx.ellipse(8, 10, 52, 26, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = cityShade('#cfc5ae', dark ? -0.4 : 0.02, tint);
+    ctx.beginPath(); ctx.ellipse(0, 4, 50, 25, 0, 0, Math.PI * 2); ctx.fill();
+    const water = ctx.createRadialGradient(-8, -2, 2, 0, 2, 44);
+    if (dark) { water.addColorStop(0, '#5aa5b8'); water.addColorStop(1, '#26596a'); }
+    else { water.addColorStop(0, '#b6e8f2'); water.addColorStop(1, '#5aa9c0'); }
+    ctx.fillStyle = water;
+    ctx.beginPath(); ctx.ellipse(0, 2, 42, 20, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = dark ? 'rgba(190,235,248,0.4)' : 'rgba(255,255,255,0.7)';
+    ctx.lineWidth = 1;
+    for (let k = 0; k < 3; k++) {
+      const rp = (t * 0.55 + k * 0.33) % 1;
+      ctx.globalAlpha = 1 - rp;
+      ctx.beginPath(); ctx.ellipse(0, 2, 8 + rp * 32, 4 + rp * 15, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    // القاعدة والمسلة
+    cityPoly(ctx, [[-16, -14], [16, -14], [12, -34], [-12, -34]],
+      cityShade('#e0d6c1', dark ? -0.38 : 0.04, tint), dark ? '#4a5853' : '#a99d86', 1.2);
+    cityPoly(ctx, [[-8, -34], [8, -34], [4, -92], [0, -112], [-4, -92]],
+      cityShade('#e8dfcb', dark ? -0.34 : 0.06, tint), dark ? '#56645f' : '#b2a58e', 1.2);
+    // بلورة مضيئة في القمة ترمز لالتقاء الطلاب
+    const glow = ctx.createRadialGradient(0, -112, 1, 0, -112, dark ? 44 : 28);
+    glow.addColorStop(0, dark ? 'rgba(255,230,150,0.85)' : 'rgba(255,235,165,0.7)');
+    glow.addColorStop(0.4, 'rgba(140,230,205,0.28)');
+    glow.addColorStop(1, 'rgba(140,230,205,0)');
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0, -112, dark ? 44 : 28, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = dark ? '#fff0b0' : '#ffe89a';
+    cityPoly(ctx, [[0, -126], [6, -112], [0, -100], [-6, -112]], dark ? '#fff0b0' : '#ffe89a');
+    // لوحة «ساحة اللقاء» على واجهة القاعدة
+    ctx.fillStyle = dark ? '#263b3a' : '#5b6b5f';
+    ctx.beginPath(); ctx.roundRect(-39, -38, 78, 20, 6); ctx.fill();
+    ctx.strokeStyle = dark ? 'rgba(255,230,160,0.4)' : 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = dark ? '#ffe6a2' : '#fff8df';
+    ctx.font = 'bold 12px Cairo, sans-serif';
+    ctx.textAlign = 'center'; ctx.direction = 'rtl';
+    ctx.fillText('ساحة اللقاء', 0, -23);
+    // مقاعد وأشجار حول الساحة
+    cityDrawBench(ctx, -195, 36, L);
+    cityDrawBench(ctx, 190, 36, L);
+    cityDrawTree(ctx, -238, -20, 41);
+    cityDrawTree(ctx, 238, -20, 43);
+    cityDrawTree(ctx, -160, 108, 47);
+    cityDrawTree(ctx, 160, 108, 49);
+    ctx.restore();
+  }
+
+  // ---- طريق حجري يصل حيّك بساحة اللقاء ----
+  function cityDrawAvenue(ctx, L) {
+    const dark = L.dark;
+    ctx.save();
+    ctx.strokeStyle = dark ? '#3f514c' : '#cfc4ad';
+    ctx.lineWidth = 52; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(PLAZA.x + 215, PLAZA.y + 18);
+    ctx.bezierCurveTo(PLAZA.x + 430, PLAZA.y - 70, -180, 430, 110, housePos(0).y + 120);
+    ctx.stroke();
+    ctx.strokeStyle = dark ? '#4b5d57' : '#e2d8c3';
+    ctx.lineWidth = 44;
+    ctx.stroke();
+    ctx.save();
+    ctx.globalAlpha = dark ? 0.3 : 0.42;
+    ctx.strokeStyle = cityPattern(ctx, 'stone', dark);
+    ctx.lineWidth = 42;
+    ctx.stroke();
+    ctx.restore();
+    ctx.setLineDash([12, 14]);
+    ctx.strokeStyle = dark ? 'rgba(255,240,200,0.22)' : 'rgba(130,115,90,0.38)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  // ---- أفاتار زائر متصل في ساحة اللقاء ----
+  function cityDrawVisitorAvatar(ctx, person, L) {
+    const color = /^#[0-9a-fA-F]{6}$/.test(person.color || '') ? person.color : '#7cb8e8';
+    const t = cityView.time + hashString(person.uid || person.name) * 0.01;
+    const bob = Math.abs(Math.sin(t * 2.4)) * 2;
+    const swing = Math.sin(t * 2.4) * 3;
+    ctx.save();
+    ctx.translate(person.x, person.y - bob);
+    ctx.fillStyle = L.dark ? 'rgba(0,0,0,0.32)' : `rgba(20,40,30,${L.shadowAlpha})`;
+    ctx.beginPath(); ctx.ellipse(4, 3 + bob, 11, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#2e3e4a'; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-3, -9); ctx.lineTo(-3 - swing, 0);
+    ctx.moveTo(3, -9); ctx.lineTo(3 + swing, 0); ctx.stroke();
+    const g = ctx.createLinearGradient(-7, -27, 7, -9);
+    g.addColorStop(0, cityShade(color, L.dark ? -0.1 : 0.16, L.tint));
+    g.addColorStop(1, cityShade(color, -0.2, L.tint));
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.roundRect(-7, -27, 14, 19, 5); ctx.fill();
+    ctx.strokeStyle = cityShade(color, -0.12, L.tint); ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(-6, -24); ctx.lineTo(-8 - swing * 0.6, -12);
+    ctx.moveTo(6, -24); ctx.lineTo(8 + swing * 0.6, -12); ctx.stroke();
+    ctx.fillStyle = '#f0c9a4';
+    ctx.beginPath(); ctx.arc(0, -34, 6.8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#2a3a3a';
+    ctx.beginPath(); ctx.arc(0, -36, 7, Math.PI, Math.PI * 2); ctx.fill();
+    // بطاقة اسم الزائر فوق رأسه
+    const label = String(person.name || 'زائر').slice(0, 16);
+    ctx.font = 'bold 11px Cairo, sans-serif';
+    ctx.textAlign = 'center'; ctx.direction = 'rtl';
+    const tw = ctx.measureText(label).width + 15;
+    ctx.fillStyle = L.dark ? 'rgba(10,24,28,0.86)' : 'rgba(255,252,240,0.92)';
+    ctx.beginPath(); ctx.roundRect(-tw / 2, -56, tw, 18, 9); ctx.fill();
+    ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = L.dark ? '#f0f6f2' : '#223b36';
+    ctx.fillText(label, 0, -43);
+    ctx.restore();
+  }
+
   function cityDrawMinimap(c, b, housesCount, activeIndex) {
     const cv = el.cityMinimap;
     if (!cv) return;
@@ -4344,6 +5357,20 @@
       const p = housePos(i);
       ctx.fillStyle = i === activeIndex ? '#ffe28a' : (i < activeIndex ? houseStyle(i).wall : 'rgba(180,195,190,0.4)');
       ctx.beginPath(); ctx.arc(mapX(p.x), mapY(p.y), i === activeIndex ? 4 : 2.6, 0, Math.PI * 2); ctx.fill();
+    }
+    // ساحة اللقاء وبيوت الزوار على الخريطة المصغّرة
+    ctx.fillStyle = dark ? 'rgba(255,226,138,0.24)' : 'rgba(220,180,100,0.38)';
+    ctx.beginPath(); ctx.ellipse(mapX(PLAZA.x), mapY(PLAZA.y), 12, 8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = dark ? 'rgba(255,226,138,0.6)' : 'rgba(150,110,50,0.6)'; ctx.lineWidth = 1; ctx.stroke();
+    for (const v of cityVisitorHouses()) {
+      ctx.fillStyle = v.color || '#7cb8e8';
+      ctx.beginPath(); ctx.arc(mapX(v.x), mapY(v.y), v.houseIdx === 0 ? 3 : 1.8, 0, Math.PI * 2); ctx.fill();
+      const pres = worldPresence[v.uid];
+      if (pres) {
+        const pp = cityVisitorPos(v, pres);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(mapX(pp.x), mapY(pp.y), 2.6, 0, Math.PI * 2); ctx.fill();
+      }
     }
     // avatar
     ctx.fillStyle = '#ffffff';
@@ -4406,8 +5433,16 @@
       } else { a.tx = null; a.ty = null; }
     }
     if (cityView.follow && !cityView.drag) {
-      const focusX = moved ? a.x : (cityView.selected !== null ? housePos(cityView.selected).x : a.x);
-      const focusY = moved ? a.y : (cityView.selected !== null ? housePos(cityView.selected).y + 40 : a.y);
+      let focusX = a.x, focusY = a.y;
+      if (!moved && cityView.selected !== null) {
+        if (typeof cityView.selected === 'number') {
+          const p = housePos(cityView.selected);
+          focusX = p.x; focusY = p.y + 40;
+        } else {
+          const v = cityVisitorHouses().find(x => ('v:' + x.uid + ':' + x.houseIdx) === cityView.selected);
+          if (v) { focusX = v.x; focusY = v.y + 40; }
+        }
+      }
       cityView.x += (focusX - cityView.x) * Math.min(1, dt * 4.5);
       cityView.y += (focusY - cityView.y) * Math.min(1, dt * 4.5);
     }
@@ -4571,7 +5606,11 @@
       }
     }
 
+    // ---- طريق حجري يصل حيّك بساحة اللقاء ----
+    if (PLAZA.y + 220 > worldTop && PLAZA.y - 220 < worldBottom) cityDrawAvenue(ctx, L);
+
     // ---- الشوارع: رصيف، حاجز، أسفلت بملمس، علامات، معابر ----
+    const roadLeft = Math.max(worldLeft, -80);
     const rows = Math.max(1, Math.ceil((c.housesCompleted + 2) / CITY_HOUSES_PER_ROW));
     for (let r = 0; r < rows; r++) {
       const roadY = housePos(r * CITY_HOUSES_PER_ROW).y + 96;
@@ -4579,12 +5618,12 @@
       // رصيف علوي وسفلي ببلاط وحاجز بارز
       const sideTop = dark ? '#596660' : '#e6ddc9';
       const sideFace = dark ? '#424e49' : '#c0b49c';
-      ctx.fillStyle = sideFace; ctx.fillRect(worldLeft, roadY - 10, worldRight - worldLeft, 2.5);
-      ctx.fillStyle = sideTop; ctx.fillRect(worldLeft, roadY - 8, worldRight - worldLeft, 8);
-      ctx.fillStyle = sideFace; ctx.fillRect(worldLeft, roadY + 50, worldRight - worldLeft, 3);
-      ctx.fillStyle = sideTop; ctx.fillRect(worldLeft, roadY + 53, worldRight - worldLeft, 7);
+      ctx.fillStyle = sideFace; ctx.fillRect(roadLeft, roadY - 10, worldRight - roadLeft, 2.5);
+      ctx.fillStyle = sideTop; ctx.fillRect(roadLeft, roadY - 8, worldRight - roadLeft, 8);
+      ctx.fillStyle = sideFace; ctx.fillRect(roadLeft, roadY + 50, worldRight - roadLeft, 3);
+      ctx.fillStyle = sideTop; ctx.fillRect(roadLeft, roadY + 53, worldRight - roadLeft, 7);
       ctx.strokeStyle = dark ? 'rgba(255,255,255,0.065)' : 'rgba(125,115,95,0.34)'; ctx.lineWidth = 0.9;
-      for (let sx = Math.floor(worldLeft / 34) * 34; sx < worldRight; sx += 34) {
+      for (let sx = Math.floor(roadLeft / 34) * 34; sx < worldRight; sx += 34) {
         ctx.beginPath(); ctx.moveTo(sx, roadY - 8); ctx.lineTo(sx, roadY);
         ctx.moveTo(sx, roadY + 53); ctx.lineTo(sx, roadY + 60); ctx.stroke();
       }
@@ -4592,13 +5631,13 @@
       const roadGrad = ctx.createLinearGradient(0, roadY, 0, roadY + 50);
       if (dark) { roadGrad.addColorStop(0, '#3b4745'); roadGrad.addColorStop(0.5, '#35413f'); roadGrad.addColorStop(1, '#2f3b39'); }
       else { roadGrad.addColorStop(0, '#c7bca7'); roadGrad.addColorStop(0.5, '#cfc4ae'); roadGrad.addColorStop(1, '#bdb19b'); }
-      ctx.fillStyle = roadGrad; ctx.fillRect(worldLeft, roadY, worldRight - worldLeft, 50);
+      ctx.fillStyle = roadGrad; ctx.fillRect(roadLeft, roadY, worldRight - roadLeft, 50);
       ctx.save(); ctx.globalAlpha = dark ? 0.5 : 0.42;
       ctx.fillStyle = cityPattern(ctx, 'asphalt', dark);
-      ctx.fillRect(worldLeft, roadY, worldRight - worldLeft, 50);
+      ctx.fillRect(roadLeft, roadY, worldRight - roadLeft, 50);
       ctx.restore();
       // برك ماء خفيفة وانعكاسات مصابيح على الأسفلت ليلاً
-      for (let px = Math.floor(worldLeft / 260) * 260 + 90; px < worldRight; px += 260) {
+      for (let px = Math.floor(roadLeft / 260) * 260 + 90; px < worldRight; px += 260) {
         const py = roadY + 16 + cityHash(px, r + 5) * 20;
         if (dark) {
           const refl = ctx.createLinearGradient(px, py - 10, px, py + 10);
@@ -4616,25 +5655,25 @@
       }
       // أثر إطارات وخطوط جانبية ووسطية متقطعة
       ctx.fillStyle = dark ? 'rgba(0,0,0,0.1)' : 'rgba(80,75,65,0.07)';
-      ctx.fillRect(worldLeft, roadY + 12, worldRight - worldLeft, 2);
-      ctx.fillRect(worldLeft, roadY + 36, worldRight - worldLeft, 2);
+      ctx.fillRect(roadLeft, roadY + 12, worldRight - roadLeft, 2);
+      ctx.fillRect(roadLeft, roadY + 36, worldRight - roadLeft, 2);
       ctx.fillStyle = dark ? 'rgba(240,232,190,0.32)' : 'rgba(255,252,240,0.72)';
-      for (let sx = Math.floor(worldLeft / 62) * 62; sx < worldRight; sx += 62) ctx.fillRect(sx, roadY + 24, 30, 2.4);
+      for (let sx = Math.floor(roadLeft / 62) * 62; sx < worldRight; sx += 62) ctx.fillRect(sx, roadY + 24, 30, 2.4);
       // بالوعة تصريف عند الرصيف
-      for (let gx = Math.floor(worldLeft / 330) * 330 + 160; gx < worldRight; gx += 330) {
+      for (let gx = Math.floor(roadLeft / 330) * 330 + 160; gx < worldRight; gx += 330) {
         ctx.fillStyle = '#2c3534'; ctx.fillRect(gx, roadY + 2, 16, 5);
         ctx.strokeStyle = 'rgba(180,190,185,0.4)'; ctx.lineWidth = 0.7;
         for (let k = 2; k < 16; k += 3) { ctx.beginPath(); ctx.moveTo(gx + k, roadY + 2); ctx.lineTo(gx + k, roadY + 7); ctx.stroke(); }
       }
       // غطاء بالوعة دائرية
       const mx = 190 + r * 117;
-      if (mx > worldLeft && mx < worldRight) {
+      if (mx > roadLeft && mx < worldRight) {
         ctx.fillStyle = dark ? '#4d5a57' : '#9a9588';
         ctx.beginPath(); ctx.ellipse(mx, roadY + 18, 7, 4.5, 0, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 0.8; ctx.stroke();
       }
       // معبر مشاة عند تقاطع الشارع العمودي
-      if (84 < worldRight && 144 > worldLeft) {
+      if (84 < worldRight && 144 > roadLeft) {
         ctx.fillStyle = dark ? 'rgba(245,240,210,0.42)' : 'rgba(255,255,250,0.85)';
         for (let k = 0; k < 4; k++) ctx.fillRect(97 + k * 10, roadY + 4, 6, 42);
         ctx.fillStyle = dark ? 'rgba(255,245,210,0.3)' : 'rgba(255,255,255,0.7)';
@@ -4642,8 +5681,8 @@
       }
       // سيارة متحركة هادئة على الشارع
       const carPhase = (cityView.time * 26 + r * 210) % 1400;
-      const carX = worldLeft + ((carPhase + Math.floor(worldLeft / 1400) * 1400) % 1400);
-      if (carX > worldLeft - 40 && carX < worldRight + 40) {
+      const carX = roadLeft + ((carPhase + Math.floor(roadLeft / 1400) * 1400) % 1400);
+      if (carX > roadLeft - 40 && carX < worldRight + 40) {
         const col = ['#d6d9d2', '#4d7891', '#b85f58', '#e0b35e', '#5a7f6e'][r % 5];
         cityDrawCar(ctx, carX, roadY + 38, col, 1, L);
       }
@@ -4651,7 +5690,7 @@
       for (let k = 0; k < CITY_HOUSES_PER_ROW; k++) {
         if ((r * CITY_HOUSES_PER_ROW + k) % 3 !== 0) continue;
         const px = housePos(r * CITY_HOUSES_PER_ROW + k).x + 118;
-        if (px > worldLeft - 40 && px < worldRight + 40) {
+        if (px > roadLeft - 40 && px < worldRight + 40) {
           cityDrawCar(ctx, px, roadY - 2, ['#7c8d99', '#c76f5c', '#d7cbb2'][(r + k) % 3], -1, L);
         }
       }
@@ -4725,11 +5764,66 @@
     drawList.push({ kind: 'park', y: 470, x: -5 });
     drawList.push({ kind: 'bike', y: 492, x: -62, dir: -1 });
     drawList.push({ kind: 'ped', y: 498, x: 10, seed: 97 });
+    // ساحة اللقاء وبيوت الزوار الآخرين حولها
+    if (PLAZA.y + 220 > worldTop && PLAZA.y - 260 < worldBottom) {
+      drawList.push({ kind: 'plaza', y: PLAZA.y + 120 });
+      const visitors = cityVisitorHouses();
+      for (const v of visitors) {
+        if (v.x < worldLeft - 180 || v.x > worldRight + 180 || v.y < worldTop - 140 || v.y > worldBottom + 180) continue;
+        drawList.push({ kind: 'visitor', y: v.y, v });
+        const pres = worldPresence[v.uid];
+        if (pres) {
+          const pr = cityVisitorPos(v, pres);
+          drawList.push({ kind: 'vavatar', y: pr.y, person: { ...v, x: pr.x, y: pr.y } });
+        }
+      }
+    }
     drawList.sort((a, b2) => a.y - b2.y);
     for (const item of drawList) {
       if (item.kind === 'tree') cityDrawTree(ctx, item.x, item.y, item.seed);
       else if (item.kind === 'bench') cityDrawBench(ctx, item.x, item.y, L);
       else if (item.kind === 'park') cityDrawPark(ctx, item.x, item.y, L);
+      else if (item.kind === 'plaza') cityDrawPlaza(ctx, L);
+      else if (item.kind === 'vavatar') cityDrawVisitorAvatar(ctx, item.person, L);
+      else if (item.kind === 'visitor') {
+        const v = item.v;
+        if (v.plotOnly) {
+          // لوحة اسم الحساب فوق قطعة أرضه في الساحة
+          ctx.save();
+          ctx.translate(v.x, v.y - 30);
+          const label = String(v.name).slice(0, 16);
+          ctx.font = 'bold 12px Cairo, sans-serif'; ctx.textAlign = 'center'; ctx.direction = 'rtl';
+          const lw = ctx.measureText(label).width + 24;
+          ctx.fillStyle = dark ? 'rgba(10,24,28,0.86)' : 'rgba(255,252,240,0.94)';
+          ctx.beginPath(); ctx.roundRect(-lw / 2, -14, lw, 22, 11); ctx.fill();
+          ctx.strokeStyle = v.color || '#63c7a2'; ctx.lineWidth = 1.2; ctx.stroke();
+          ctx.fillStyle = dark ? '#eef6f2' : '#223b36';
+          ctx.fillText(label, 0, 2);
+          ctx.restore();
+        } else {
+          ctx.save();
+          ctx.translate(v.x, v.y);
+          ctx.scale(0.56, 0.56);
+          ctx.translate(-v.x, -v.y);
+          cityDrawHouse(ctx, hashString(v.uid + ':' + v.houseIdx) % 997, v.step, v.fraction,
+            false, cityView.selected === ('v:' + v.uid + ':' + v.houseIdx), v.style, v);
+          ctx.restore();
+          // شارة اسم صاحب البيت فوق أول منزل
+          if (v.houseIdx === 0) {
+            ctx.save();
+            ctx.translate(v.x, v.y - 106);
+            const label = String(v.name).slice(0, 16);
+            ctx.font = 'bold 11px Cairo, sans-serif'; ctx.textAlign = 'center'; ctx.direction = 'rtl';
+            const lw = ctx.measureText(label).width + 18;
+            ctx.fillStyle = dark ? 'rgba(10,24,28,0.84)' : 'rgba(255,252,240,0.92)';
+            ctx.beginPath(); ctx.roundRect(-lw / 2, -13, lw, 19, 9); ctx.fill();
+            ctx.strokeStyle = v.color || '#63c7a2'; ctx.lineWidth = 1; ctx.stroke();
+            ctx.fillStyle = dark ? '#eef6f2' : '#223b36';
+            ctx.fillText(label, 0, 1);
+            ctx.restore();
+          }
+        }
+      }
       else if (item.kind === 'bike') cityDrawBicycle(ctx, item.x, item.y, item.dir, L);
       else if (item.kind === 'ped') cityDrawPedestrian(ctx, item.x, item.y, item.seed, L);
       else if (item.kind === 'lamp') {
@@ -4766,7 +5860,7 @@
     }
     drawList.push({ kind: 'avatar', y: a.y });
     drawList.sort((a, b2) => a.y - b2.y);
-    for (const item of drawList) if (item.kind === 'avatar') cityDrawAvatar(ctx);
+    for (const item of drawList) if (item.kind === 'avatar') cityDrawAvatar(ctx, accountSession && accountSession.color);
 
     // ---- جسيمات ضوء/حشرات مضيئة ----
     for (let i = 0; i < (dark ? 14 : 9); i++) {
@@ -4841,6 +5935,24 @@
     return null;
   }
 
+  function cityHitVisitor(wx, wy) {
+    const list = cityVisitorHouses().slice().sort((a, b) => b.y - a.y);
+    for (const v of list) {
+      if (v.plotOnly) {
+        if (Math.abs(wx - v.x) < 60 && wy > v.y - 70 && wy < v.y + 30) return v;
+      } else if (Math.abs(wx - v.x) < 56 && wy > v.y - 125 && wy < v.y + 40) return v;
+    }
+    return null;
+  }
+
+  function citySelectVisitor(v) {
+    cityView.selected = 'v:' + v.uid + ':' + v.houseIdx;
+    el.citySelectedTitle.textContent = `بيت ${v.name}` + (v.houseIdx >= 0 ? ` — ${v.houseIdx + 1}` : '');
+    el.citySelectedSub.textContent = `${v.houses} منزل مكتمل • ${v.minutes} دقيقة تركيز • ${v.online ? 'متصل الآن 🟢' : 'يبني في ساحة اللقاء'}`;
+    el.citySelectedCard.hidden = false;
+    cityWalkTo(v.x, v.y + 70);
+  }
+
   function bindCityWorld() {
     const cv = el.cityWorld;
     if (!cv) return;
@@ -4893,7 +6005,9 @@
       const rect = cv.getBoundingClientRect();
       const wpt = cityScreenToWorld(e.clientX - rect.left, e.clientY - rect.top);
       const hit = cityHitHouse(wpt.x, wpt.y);
+      const vhit = hit === null ? cityHitVisitor(wpt.x, wpt.y) : null;
       if (hit !== null) citySelectHouse(hit);
+      else if (vhit) citySelectVisitor(vhit);
       else {
         cityView.selected = null;
         el.citySelectedCard.hidden = true;
@@ -4934,6 +6048,7 @@
       btn.addEventListener('pointercancel', off);
     });
     el.cityCenterBtn.addEventListener('click', cityCenterOnActive);
+    if (el.cityPlazaBtn) el.cityPlazaBtn.addEventListener('click', cityCenterOnPlaza);
     el.cityZoomInBtn.addEventListener('click', () => { cityView.zoom = clamp(cityView.zoom * 1.18, 0.45, 2.1); cityClampCamera(); });
     el.cityZoomOutBtn.addEventListener('click', () => { cityView.zoom = clamp(cityView.zoom / 1.18, 0.45, 2.1); cityClampCamera(); });
     el.cityCardCloseBtn.addEventListener('click', () => { cityView.selected = null; el.citySelectedCard.hidden = true; });
@@ -5509,6 +6624,8 @@
   const TOUR_STEPS = [
     { target: 'brandBox', section: 'الترويسة', title: 'أهلاً بك في سكون',
       text: 'رفيقك للدراسة بتركيز وهدوء. ستأخذك هذه الجولة خطوة بخطوة داخل كل خانة وتشرح لك وظيفتها، ويمكنك التخطي أو العودة في أي وقت.' },
+    { target: 'accountBtn', section: 'الترويسة', title: 'حسابك الخاص في سكون',
+      text: 'أنشئ حساباً ببريدك الإلكتروني وكلمة المرور أو سجّل دخولك، لتُحفظ مدينتك وإنجازاتك وتظهر بيوتك في «ساحة اللقاء» مع بقية الطلاب. من داخل النافذة يمكنك إعداد السحابة (Firebase) لعالم مشترك دائم بين كل الأجهزة.' },
     { target: 'tourBtn', section: 'الترويسة', title: 'جولة في الموقع',
       text: 'اضغط هذا الزر في أي وقت لإعادة الجولة التعريفية، أو للتعرّف من جديد على أي خانة قد تحتاج توضيحها.' },
     { target: 'statusPill', section: 'الترويسة', title: 'حالة المؤقت',
@@ -5598,11 +6715,13 @@
     { target: 'modeNote', section: 'الإعدادات', title: 'ملخص النمط الحالي',
       text: 'تذكير سريع بقواعد النمط الذي تعمل عليه وعدد الدقائق والمهام الخاصة به.' },
     { target: 'cityWorldWrap', section: 'مدينة الإنجاز', title: 'مدينة إنجازي — عالمك المفتوح',
-      text: 'مدينة حقيقية تتجول فيها: اسحب لتحريك المشهد، وانقر على الأرض لتمشي أو على أي بيت لزيارته. كل دورة دراسة كاملة تبني نصف بيت، وبعد دورتين يكتمل منزل جديد بطابع مختلف فتكبر مدينتك.' },
+      text: 'مدينة حقيقية تتجول فيها: اسحب لتحريك المشهد، وانقر على الأرض لتمشي أو على أي بيت لزيارته. كل دورة دراسة كاملة تبني نصف بيت، وبعد دورتين يكتمل منزل جديد بطابع مختلف فتكبر مدينتك. وإلى يسار حيّك تمتد «ساحة اللقاء» في عالم أوسع تظهر فيه بيوت الحسابات الأخرى.' },
+    { target: 'cityWorldBadge', section: 'مدينة الإنجاز', title: 'ساحة اللقاء والزوار المتصلون',
+      text: 'يعرض عدد الزوار الحاضرين الآن، ويزر «ساحة اللقاء» ينقلك فوراً إلى قلب العالم المشترك حيث تلتقي أفاتارات الطلاب وبيوتهم التي بنوها بتركيزهم.' },
     { target: 'cityHud', section: 'مدينة الإنجاز', title: 'البيت قيد البناء',
       text: 'هنا تتابع بيتك الحالي وهو يُبنى مرحلة بمرحلة (أساس، جدران، سقف، باب ونوافذ...). شريط التقدم يخبرك كم قطعة بنيت وكم دقيقة تبقى للبنة التالية.' },
     { target: 'cityMinimap', section: 'مدينة الإنجاز', title: 'خريطة المدينة والتجوال',
-      text: 'خريطة مصغّرة لأحيائك: انقر عليها للانتقال السريع، أو استخدم الأسهم / WASD وأزرار التحرك للمشي بين المنازل. كلما درست أكثر اتسعت مدينتك.' },
+      text: 'خريطة مصغّرة للعالم كله: حيّك على اليمين، وساحة اللقاء وبيوت الزوار على اليسار. انقر عليها للانتقال السريع، أو استخدم الأسهم / WASD وأزرار التحرك للمشي. كلما درست أكثر اتسعت مدينتك.' },
     { target: 'journalPanel', section: 'دفتر المراجعات', title: 'دفتر مراجعاتي وإجاباتي',
       text: 'كل إجابة تحفظها من نافذة الأسئلة تُحفظ هنا مع السؤال والتاريخ وتقييم Gemini، ويمكنك البحث فيها أو حذف ما لا تحتاجه.' },
     { target: 'journalSearch', section: 'دفتر المراجعات', title: 'البحث في الدفتر',
@@ -6296,6 +7415,11 @@
   }
 
   function init() {
+    // استعادة حالة الحساب المحفوظة محلياً أولاً (تعمل حتى بدون إنترنت)
+    if (accountSession) {
+      const cachedRaw = localStorage.getItem(accountStateKey(accountSession.uid));
+      if (cachedRaw) state = loadStateFromRaw(cachedRaw);
+    }
     const plan = currentPlan();
     const phase = currentPhase();
     if (typeof state.remainingMs !== 'number' || state.remainingMs <= 0) {
@@ -6315,12 +7439,15 @@
     updateClock();
     setInterval(updateClock, 15000);
     applyAppearance();
+    bindAccounts();
+    updateAccountUI();
     bindCityWorld();
     document.querySelectorAll('.mini-chip[data-sound]').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.sound === (state.soundscape || 'off'));
     });
     render();
     saveState();
+    startWorldHeartbeat();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
