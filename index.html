@@ -2650,8 +2650,8 @@
   const GUEST_STATE_KEY = 'sakoon-guest-state-v1';
   const AVATAR_COLORS = ['#63c7a2','#e6a97b','#b39ce8','#7cb8e8','#e88da3','#d9cb7e','#84cfb8','#d79b8a'];
   // يُثبَّت هنا Project URL و anon public key لمشروعك ليعمل اللقاء تلقائياً لكل زائر دون إعداد
-  const SUPABASE_URL_DEFAULT = '';
-  const SUPABASE_ANON_DEFAULT = '';
+  const SUPABASE_URL_DEFAULT = 'https://mlcrsjvumzbvjhrlcxxh.supabase.co';
+  const SUPABASE_ANON_DEFAULT = 'sb_publishable_ZnjLoDA0z4lgKz5GUK9Lxw_G9K2gVmb';
   const SUPABASE_SQL = `-- سكون: جداول الحسابات والعالم المشترك وسياسات الأمان (نفّذها مرة واحدة في SQL Editor)
 create table if not exists public.sakoon_users (
   uid uuid primary key references auth.users(id) on delete cascade,
