@@ -2291,7 +2291,7 @@
             <span class="city-online-pill" id="cityOnlinePill">👥 <b id="cityOnlineCount">1</b> في العالم</span>
             <button class="city-plaza-btn" id="cityPlazaBtn" type="button">🏛 ساحة اللقاء</button>
           </div>
-          <div class="city-walk-hint">اسحب للتجوال • انقر على الأرض للمشي أو على بيت لزيارته</div>
+          <div class="city-walk-hint">اسحب للتجوال • لكل شخص سياجه الخاص باسمه • انقر على بيت أو لوحة اسم لزيارته</div>
           <div class="city-selected-card" id="citySelectedCard" hidden>
             <button class="city-card-close" id="cityCardCloseBtn" type="button" aria-label="إغلاق">✕</button>
             <div class="city-selected-title" id="citySelectedTitle"></div>
@@ -3791,11 +3791,13 @@ end $$;`;
 
   function cityBounds(housesCount) {
     const last = housePos(Math.max(0, housesCount));
+    const rings = Math.max(0, Math.ceil(Object.keys(worldProfiles || {}).length / 12) - 1);
+    const reach = 520 + rings * 420;
     return {
-      minX: WORLD_MIN_X,
-      maxX: Math.max(last.x + 340, 2100),
-      minY: -90,
-      maxY: Math.max(last.y + 260, 1460)
+      minX: Math.min(WORLD_MIN_X, PLAZA.x - reach - 260),
+      maxX: Math.max(last.x + 340, 2100, PLAZA.x + reach + 260),
+      minY: -90 - rings * 420,
+      maxY: Math.max(last.y + 260, 1460, PLAZA.y + reach + 700)
     };
   }
 
@@ -3873,34 +3875,75 @@ end $$;`;
   }
 
   function cityCenterOnPlaza() {
-    cityView.avatar.tx = PLAZA.x + 10;
+    cityView.avatar.tx = PLAZA.x;
     cityView.avatar.ty = PLAZA.y + 95;
     cityView.x = PLAZA.x;
-    cityView.y = PLAZA.y + 45;
-    cityView.zoom = Math.min(cityView.zoom, 0.9);
-    cityView.follow = true;
+    cityView.y = PLAZA.y + 300;
+    cityView.zoom = Math.min(cityView.zoom, 0.72);
+    cityView.follow = false; // ثبّت المشهد ليظهر السياج ولوحة الاسم بوضوح، ثم يتبع الأفاتار عند أول تحرّك
     cityView.selected = null;
     el.citySelectedCard.hidden = true;
     cityClampCamera();
   }
 
-  // ---- ضيوف العالم: توزيع ثابت لكل حساب حول ساحة اللقاء ----
+  // ---- لكل شخص مكانه الخاص: سياج يضم منازله واسمه مكتوب بجانبه ----
+  const VISITOR_HOUSE_COLS = 2;
+  const VISITOR_HOUSE_ROW_H = 120;
+  function plotColor(profile) {
+    return /^#[0-9a-fA-F]{6}$/.test((profile && profile.color) || '') ? profile.color : '#63c7a2';
+  }
+  function myPlot() {
+    const c = cityState();
+    const rows = Math.max(1, Math.ceil((c.housesCompleted + 1) / CITY_HOUSES_PER_ROW));
+    const last = housePos(Math.min(c.housesCompleted + 1, 600));
+    const right = Math.max(430, last.x + 196);
+    return {
+      uid: '__me__', name: (accountSession && accountSession.name) || 'مدينتك',
+      color: plotColor(accountSession), houses: c.housesCompleted, minutes: c.total,
+      online: true, isMine: true,
+      left: 158, right,
+      top: 18, bottom: housePos((rows - 1) * CITY_HOUSES_PER_ROW).y + 112,
+      gateX: 230, signX: 340, signY: housePos((rows - 1) * CITY_HOUSES_PER_ROW).y + 140
+    };
+  }
+  // توزيع ثابت لكل حساب حول ساحة اللقاء، بمساحة تكفي سياجه وبيوته دون تداخل
   function visitorSlot(index) {
     const ring = Math.floor(index / 12);
     const k = index % 12;
     const side = Math.floor(k / 3);
     const pos = k % 3;
-    const radius = 300 + ring * 320;
-    // ترتيب الجهات: أسفل الساحة، يمينها، يسارها، أعلاها (حتى تظهر البيوت فور الوصول)
-    if (side === 0) return { x: PLAZA.x + (pos - 1) * 210, y: PLAZA.y + radius - 70 };
-    if (side === 1) return { x: PLAZA.x + radius, y: PLAZA.y + (pos - 1) * 145 + 30 };
-    if (side === 2) return { x: PLAZA.x - radius, y: PLAZA.y + (pos - 1) * 145 + 30 };
-    return { x: PLAZA.x + (pos - 1) * 210, y: PLAZA.y - radius + 150 };
+    const spread = ring * 420;
+    // ترتيب الجهات حول الساحة: أسفلها، يمينها، يسارها، أعلاها — بمسافات تمنع تداخل السياجات
+    if (side === 0) return { x: PLAZA.x + (pos - 1) * 250, y: PLAZA.y + 220 + spread };
+    if (side === 1) return { x: PLAZA.x + 520 + spread, y: PLAZA.y + (pos - 1) * 240 };
+    if (side === 2) return { x: PLAZA.x - 520 - spread, y: PLAZA.y + (pos - 1) * 240 };
+    return { x: PLAZA.x + (pos - 1) * 250, y: PLAZA.y - 370 - spread };
   }
   function visitorHousePos(slotIndex, houseIdx) {
     const base = visitorSlot(slotIndex);
-    const row = Math.floor(houseIdx / 3), col = houseIdx % 3;
-    return { x: base.x + (col - 1) * 132 + (row % 2 ? 22 : 0), y: base.y + row * 152 };
+    const row = Math.floor(houseIdx / VISITOR_HOUSE_COLS), col = houseIdx % VISITOR_HOUSE_COLS;
+    return { x: base.x + (col - 0.5) * 112, y: base.y + row * VISITOR_HOUSE_ROW_H + 14 };
+  }
+  function visitorPlot(slotIndex, houses, name, color, uid, online) {
+    const base = visitorSlot(slotIndex);
+    const rows = Math.max(1, Math.ceil(Math.max(1, houses + 1) / VISITOR_HOUSE_COLS));
+    const bottom = base.y + (rows - 1) * VISITOR_HOUSE_ROW_H + 78;
+    return {
+      uid, name: name || 'زائر', color: plotColor({ color }), houses: houses || 0, online: !!online,
+      left: base.x - 122, right: base.x + 122,
+      top: base.y - 78, bottom,
+      gateX: base.x, signX: base.x + 92, signY: bottom + 22
+    };
+  }
+  function cityPlots() {
+    const out = [myPlot()];
+    const list = Object.values(worldProfiles || {}).sort((a, b) => String(a.uid).localeCompare(String(b.uid)));
+    list.forEach((prof, slot) => {
+      const cs = cityStateOf(prof);
+      const houses = Math.max(0, Math.min(6, cs.housesCompleted + (cs.bricks > 0 ? 1 : 0)));
+      out.push(visitorPlot(slot, houses, prof.name, prof.color, prof.uid, !!worldPresence[prof.uid]));
+    });
+    return out;
   }
   function visitorStyle(uid, color, name, idx) {
     const base = HOUSE_STYLES[hashString(uid + ':style') % HOUSE_STYLES.length];
@@ -5243,6 +5286,134 @@ end $$;`;
     ctx.drawImage(oc, 0, 0, w, h);
   }
 
+  // ---- سياج خاص بكل طالب: خشب واقعي بأعمدة ملوّنة ولوحة اسم بجانبه ----
+  function cityDrawFenceSegment(ctx, x1, y1, x2, y2, L, color) {
+    const dark = L.dark;
+    const dx = x2 - x1, dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len < 4) return;
+    const ux = dx / len, uy = dy / len;
+    const wood = cityShade(color, -0.48, L.tint);
+    const woodLight = cityShade(color, -0.22, L.tint);
+    // ظل ناعم على الأرض
+    ctx.strokeStyle = dark ? 'rgba(0,0,0,0.3)' : 'rgba(25,45,32,0.18)';
+    ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x1 + 4, y1 + 5); ctx.lineTo(x2 + 4, y2 + 5); ctx.stroke();
+    // قضبان أفقية بملمس خشبي وإضاءة علوية
+    for (const off of [-16, -7]) {
+      ctx.strokeStyle = cityShade(wood, dark ? -0.12 : 0);
+      ctx.lineWidth = 4.6;
+      ctx.beginPath(); ctx.moveTo(x1, y1 + off); ctx.lineTo(x2, y2 + off); ctx.stroke();
+      ctx.strokeStyle = cityShade(woodLight, dark ? -0.08 : 0.04);
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(x1, y1 + off - 1.3); ctx.lineTo(x2, y2 + off - 1.3); ctx.stroke();
+    }
+    // أعمدة السياج بغطاء بلون صاحب المكان
+    const count = Math.max(1, Math.round(len / 46));
+    for (let i = 0; i <= count; i++) {
+      const t = i / count;
+      const px = x1 + ux * len * t, py = y1 + uy * len * t;
+      ctx.fillStyle = dark ? 'rgba(0,0,0,0.3)' : 'rgba(20,40,28,0.2)';
+      ctx.beginPath(); ctx.ellipse(px + 3, py + 4, 5, 2.6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = cityShade(wood, -0.1);
+      ctx.fillRect(px - 3.6, py - 27, 7.2, 29);
+      ctx.fillStyle = cityShade(woodLight, dark ? -0.1 : 0.06);
+      ctx.fillRect(px - 3.6, py - 27, 2.4, 29);
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.roundRect(px - 4.6, py - 31, 9.2, 5, 1.8); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.32)';
+      ctx.fillRect(px - 3.2, py - 30, 3, 1.6);
+    }
+  }
+
+  function cityDrawPlotSign(ctx, p, L) {
+    const dark = L.dark;
+    const color = plotColor(p);
+    const label = String(p.name || 'طالب').trim().slice(0, 14);
+    const sub = p.isMine ? 'مدينتك الخاصة' : (p.online ? `${p.houses} منزل • متصل 🟢` : `${p.houses} منزل`);
+    ctx.save();
+    ctx.translate(p.signX, p.signY);
+    // عمود خشبي يحمل اللوحة بجانب السياج
+    ctx.fillStyle = dark ? 'rgba(0,0,0,0.3)' : 'rgba(25,45,32,0.18)';
+    ctx.beginPath(); ctx.ellipse(3, 10, 7, 3, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = cityShade('#8f7758', dark ? -0.2 : 0, L.tint);
+    ctx.fillRect(-2.5, -54, 5, 62);
+    ctx.font = 'bold 15px Cairo, sans-serif';
+    const w = Math.max(118, ctx.measureText(label).width + 30), h = 46;
+    ctx.fillStyle = dark ? 'rgba(0,0,0,0.3)' : 'rgba(25,45,32,0.15)';
+    ctx.beginPath(); ctx.roundRect(-w / 2 + 3, -60 + 4, w, h, 8); ctx.fill();
+    ctx.fillStyle = dark ? '#1d3032' : '#fffaf0';
+    ctx.beginPath(); ctx.roundRect(-w / 2, -60, w, h, 8); ctx.fill();
+    ctx.strokeStyle = color; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(-w / 2, -60, w, h, 8); ctx.stroke();
+    ctx.save();
+    ctx.beginPath(); ctx.roundRect(-w / 2, -60, w, h, 8); ctx.clip();
+    ctx.fillStyle = color; ctx.fillRect(-w / 2, -60, w, 5);
+    ctx.restore();
+    ctx.textAlign = 'center'; ctx.direction = 'rtl';
+    ctx.fillStyle = dark ? '#eef7f2' : '#1f3a34';
+    ctx.fillText(label, 0, -34);
+    ctx.font = '11px Cairo, sans-serif';
+    ctx.fillStyle = dark ? 'rgba(220,235,230,0.75)' : 'rgba(60,80,72,0.82)';
+    ctx.fillText(sub, 0, -18);
+    ctx.fillStyle = p.online ? '#5ad492' : (dark ? '#6b7f7a' : '#a5b0aa');
+    ctx.beginPath(); ctx.arc(-w / 2 + 9, -52, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function cityDrawPlotBack(ctx, p, L) {
+    const dark = L.dark;
+    const color = plotColor(p);
+    const w = p.right - p.left, h = p.bottom - p.top;
+    ctx.save();
+    ctx.fillStyle = dark ? 'rgba(0,0,0,0.24)' : 'rgba(25,55,35,0.15)';
+    ctx.beginPath(); ctx.roundRect(p.left + 7, p.top + 9, w, h, 14); ctx.fill();
+    const g = ctx.createLinearGradient(0, p.top, 0, p.bottom);
+    if (dark) { g.addColorStop(0, '#24473c'); g.addColorStop(1, '#1b3a31'); }
+    else { g.addColorStop(0, '#b6dfa8'); g.addColorStop(1, '#91c98d'); }
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.roundRect(p.left, p.top, w, h, 12); ctx.fill();
+    ctx.save();
+    ctx.globalAlpha = dark ? 0.3 : 0.42;
+    ctx.fillStyle = cityPattern(ctx, 'grass', dark);
+    ctx.beginPath(); ctx.roundRect(p.left, p.top, w, h, 12); ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.globalAlpha = dark ? 0.09 : 0.12;
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.roundRect(p.left, p.top, w, h, 12); ctx.fill();
+    ctx.restore();
+    // ممر حجري يؤدي من البوابة إلى داخل القطعة
+    ctx.save();
+    ctx.globalAlpha = dark ? 0.2 : 0.32;
+    ctx.fillStyle = dark ? '#9aa99c' : '#efe6d0';
+    ctx.beginPath(); ctx.roundRect(p.gateX - 18, p.top + 16, 36, h - 16, 4); ctx.fill();
+    ctx.restore();
+    cityDrawFenceSegment(ctx, p.left, p.top, p.right, p.top, L, color);
+    cityDrawFenceSegment(ctx, p.left, p.top, p.left, p.bottom, L, color);
+    cityDrawFenceSegment(ctx, p.right, p.top, p.right, p.bottom, L, color);
+    ctx.restore();
+  }
+
+  function cityDrawPlotFront(ctx, p, L) {
+    const color = plotColor(p);
+    const gateHalf = p.isMine ? 42 : 32;
+    ctx.save();
+    cityDrawFenceSegment(ctx, p.left, p.bottom, p.gateX - gateHalf, p.bottom, L, color);
+    cityDrawFenceSegment(ctx, p.gateX + gateHalf, p.bottom, p.right, p.bottom, L, color);
+    // عمودا بوابة أطول بغطاء بلون صاحب القطعة
+    for (const gx of [p.gateX - gateHalf, p.gateX + gateHalf]) {
+      ctx.fillStyle = cityShade(color, -0.36);
+      ctx.fillRect(gx - 5, p.bottom - 42, 10, 45);
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.roundRect(gx - 6.5, p.bottom - 47, 13, 7, 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.fillRect(gx - 4.5, p.bottom - 45.5, 4, 2);
+    }
+    cityDrawPlotSign(ctx, p, L);
+    ctx.restore();
+  }
+
   // ---- ساحة اللقاء: معلم مركزي يجمع زوار العالم ----
   function cityDrawPlaza(ctx, L) {
     const dark = L.dark, tint = L.tint, t = cityView.time;
@@ -5438,10 +5609,18 @@ end $$;`;
       ctx.fillStyle = i === activeIndex ? '#ffe28a' : (i < activeIndex ? houseStyle(i).wall : 'rgba(180,195,190,0.4)');
       ctx.beginPath(); ctx.arc(mapX(p.x), mapY(p.y), i === activeIndex ? 4 : 2.6, 0, Math.PI * 2); ctx.fill();
     }
-    // ساحة اللقاء وبيوت الزوار على الخريطة المصغّرة
+    // ساحة اللقاء وسياجات أصحاب الأمكنة على الخريطة المصغّرة
     ctx.fillStyle = dark ? 'rgba(255,226,138,0.24)' : 'rgba(220,180,100,0.38)';
     ctx.beginPath(); ctx.ellipse(mapX(PLAZA.x), mapY(PLAZA.y), 12, 8, 0, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = dark ? 'rgba(255,226,138,0.6)' : 'rgba(150,110,50,0.6)'; ctx.lineWidth = 1; ctx.stroke();
+    for (const p of cityPlots()) {
+      ctx.save();
+      ctx.globalAlpha = p.isMine ? 0.8 : 0.55;
+      ctx.strokeStyle = plotColor(p); ctx.lineWidth = p.isMine ? 1.4 : 1;
+      ctx.strokeRect(mapX(p.left), mapY(p.top),
+        Math.max(4, mapX(p.right) - mapX(p.left)), Math.max(4, mapY(p.bottom) - mapY(p.top)));
+      ctx.restore();
+    }
     for (const v of cityVisitorHouses()) {
       ctx.fillStyle = v.color || '#7cb8e8';
       ctx.beginPath(); ctx.arc(mapX(v.x), mapY(v.y), v.houseIdx === 0 ? 3 : 1.8, 0, Math.PI * 2); ctx.fill();
@@ -5827,6 +6006,9 @@ end $$;`;
 
     // ---- المنازل والأشجار والمصابيح مرتّبة حسب العمق ----
     const drawList = [];
+    const myP = myPlot();
+    drawList.push({ kind: 'plotBack', y: myP.top + 6, p: myP });
+    drawList.push({ kind: 'plotFront', y: myP.bottom + 28, p: myP });
     const maxHouse = Math.min(c.housesCompleted + 1, 600);
     for (let i = 0; i <= maxHouse; i++) {
       const p = housePos(i);
@@ -5845,16 +6027,32 @@ end $$;`;
     drawList.push({ kind: 'bike', y: 492, x: -62, dir: -1 });
     drawList.push({ kind: 'ped', y: 498, x: 10, seed: 97 });
     // ساحة اللقاء وبيوت الزوار الآخرين حولها
-    if (PLAZA.y + 220 > worldTop && PLAZA.y - 260 < worldBottom) {
+    if (PLAZA.y + 320 > worldTop && PLAZA.y - 320 < worldBottom) {
       drawList.push({ kind: 'plaza', y: PLAZA.y + 120 });
       const visitors = cityVisitorHouses();
+      const seenPlots = new Set();
       for (const v of visitors) {
-        if (v.x < worldLeft - 180 || v.x > worldRight + 180 || v.y < worldTop - 140 || v.y > worldBottom + 180) continue;
-        drawList.push({ kind: 'visitor', y: v.y, v });
+        // أرسم سياج قطعة كل زائر مرة واحدة (حتى لو لم يبنِ منازل بعد)
+        if (!seenPlots.has(v.uid)) {
+          seenPlots.add(v.uid);
+          const allH = visitors.filter(x => x.uid === v.uid && !x.plotOnly).length;
+          const vp2 = visitorPlot(v.slot, allH, v.name, v.color, v.uid, !!worldPresence[v.uid]);
+          drawList.push({ kind: 'plotBack', y: vp2.top + 6, p: vp2 });
+          drawList.push({ kind: 'plotFront', y: vp2.bottom + 28, p: vp2, visitor: true });
+          // لو الحساب بلا منازل نعرض لوحة الاسم فوق قطعة فارغة
+          if (allH === 0) {
+            drawList.push({ kind: 'emptyPlot', y: vp2.bottom - 20, v: { ...v, plot: vp2 } });
+          }
+        }
+        if (v.x < worldLeft - 220 || v.x > worldRight + 220 || v.y < worldTop - 200 || v.y > worldBottom + 220) continue;
+        if (!v.plotOnly) drawList.push({ kind: 'visitor', y: v.y, v });
         const pres = worldPresence[v.uid];
         if (pres) {
           const pr = cityVisitorPos(v, pres);
-          drawList.push({ kind: 'vavatar', y: pr.y, person: { ...v, x: pr.x, y: pr.y } });
+          // لا نكرر الأفاتار لكل منزل
+          if (v.houseIdx === 0 || (v.plotOnly && !drawList.some(d => d.kind === 'vavatar' && d.person.uid === v.uid))) {
+            drawList.push({ kind: 'vavatar', y: pr.y, person: { ...v, x: pr.x, y: pr.y } });
+          }
         }
       }
     }
@@ -5864,45 +6062,32 @@ end $$;`;
       else if (item.kind === 'bench') cityDrawBench(ctx, item.x, item.y, L);
       else if (item.kind === 'park') cityDrawPark(ctx, item.x, item.y, L);
       else if (item.kind === 'plaza') cityDrawPlaza(ctx, L);
+      else if (item.kind === 'plotBack') cityDrawPlotBack(ctx, item.p, L);
+      else if (item.kind === 'plotFront') cityDrawPlotFront(ctx, item.p, L);
       else if (item.kind === 'vavatar') cityDrawVisitorAvatar(ctx, item.person, L);
+      else if (item.kind === 'emptyPlot') {
+        // قطعة فارغة داخل السياج: تظهر اسم صاحبها بوضوح
+        const v = item.v;
+        ctx.save();
+        ctx.translate(v.plot.gateX, v.plot.top + 52);
+        ctx.fillStyle = dark ? 'rgba(10,24,28,0.72)' : 'rgba(255,252,240,0.86)';
+        ctx.font = '12px Cairo, sans-serif'; ctx.textAlign = 'center'; ctx.direction = 'rtl';
+        const msg = 'مكان ' + String(v.name || 'طالب').slice(0, 14) + ' — بانتظار أول منزل';
+        const lw = ctx.measureText(msg).width + 22;
+        ctx.beginPath(); ctx.roundRect(-lw / 2, -14, lw, 24, 12); ctx.fill();
+        ctx.fillStyle = dark ? '#d9ece5' : '#3a5a50';
+        ctx.fillText(msg, 0, 2);
+        ctx.restore();
+      }
       else if (item.kind === 'visitor') {
         const v = item.v;
-        if (v.plotOnly) {
-          // لوحة اسم الحساب فوق قطعة أرضه في الساحة
-          ctx.save();
-          ctx.translate(v.x, v.y - 30);
-          const label = String(v.name).slice(0, 16);
-          ctx.font = 'bold 12px Cairo, sans-serif'; ctx.textAlign = 'center'; ctx.direction = 'rtl';
-          const lw = ctx.measureText(label).width + 24;
-          ctx.fillStyle = dark ? 'rgba(10,24,28,0.86)' : 'rgba(255,252,240,0.94)';
-          ctx.beginPath(); ctx.roundRect(-lw / 2, -14, lw, 22, 11); ctx.fill();
-          ctx.strokeStyle = v.color || '#63c7a2'; ctx.lineWidth = 1.2; ctx.stroke();
-          ctx.fillStyle = dark ? '#eef6f2' : '#223b36';
-          ctx.fillText(label, 0, 2);
-          ctx.restore();
-        } else {
-          ctx.save();
-          ctx.translate(v.x, v.y);
-          ctx.scale(0.56, 0.56);
-          ctx.translate(-v.x, -v.y);
-          cityDrawHouse(ctx, hashString(v.uid + ':' + v.houseIdx) % 997, v.step, v.fraction,
-            false, cityView.selected === ('v:' + v.uid + ':' + v.houseIdx), v.style, v);
-          ctx.restore();
-          // شارة اسم صاحب البيت فوق أول منزل
-          if (v.houseIdx === 0) {
-            ctx.save();
-            ctx.translate(v.x, v.y - 106);
-            const label = String(v.name).slice(0, 16);
-            ctx.font = 'bold 11px Cairo, sans-serif'; ctx.textAlign = 'center'; ctx.direction = 'rtl';
-            const lw = ctx.measureText(label).width + 18;
-            ctx.fillStyle = dark ? 'rgba(10,24,28,0.84)' : 'rgba(255,252,240,0.92)';
-            ctx.beginPath(); ctx.roundRect(-lw / 2, -13, lw, 19, 9); ctx.fill();
-            ctx.strokeStyle = v.color || '#63c7a2'; ctx.lineWidth = 1; ctx.stroke();
-            ctx.fillStyle = dark ? '#eef6f2' : '#223b36';
-            ctx.fillText(label, 0, 1);
-            ctx.restore();
-          }
-        }
+        ctx.save();
+        ctx.translate(v.x, v.y);
+        ctx.scale(0.52, 0.52);
+        ctx.translate(-v.x, -v.y);
+        cityDrawHouse(ctx, hashString(v.uid + ':' + v.houseIdx) % 997, v.step, v.fraction,
+          false, cityView.selected === ('v:' + v.uid + ':' + v.houseIdx), v.style, v);
+        ctx.restore();
       }
       else if (item.kind === 'bike') cityDrawBicycle(ctx, item.x, item.y, item.dir, L);
       else if (item.kind === 'ped') cityDrawPedestrian(ctx, item.x, item.y, item.seed, L);
@@ -6017,6 +6202,13 @@ end $$;`;
 
   function cityHitVisitor(wx, wy) {
     const list = cityVisitorHouses().slice().sort((a, b) => b.y - a.y);
+    // النقر على لوحة الاسم بجانب السياج يفتح بطاقة صاحب المكان
+    for (const p of cityPlots()) {
+      if (p.isMine) continue;
+      if (Math.abs(wx - p.signX) < 78 && wy > p.signY - 72 && wy < p.signY + 8) {
+        return list.find(v => v.uid === p.uid) || null;
+      }
+    }
     for (const v of list) {
       if (v.plotOnly) {
         if (Math.abs(wx - v.x) < 60 && wy > v.y - 70 && wy < v.y + 30) return v;
@@ -6027,8 +6219,15 @@ end $$;`;
 
   function citySelectVisitor(v) {
     cityView.selected = 'v:' + v.uid + ':' + v.houseIdx;
-    el.citySelectedTitle.textContent = `بيت ${v.name}` + (v.houseIdx >= 0 ? ` — ${v.houseIdx + 1}` : '');
-    el.citySelectedSub.textContent = `${v.houses} منزل مكتمل • ${v.minutes} دقيقة تركيز • ${v.online ? 'متصل الآن 🟢' : 'يبني في ساحة اللقاء'}`;
+    if (v.plotOnly || v.houseIdx < 0) {
+      el.citySelectedTitle.textContent = `مكان ${v.name}`;
+      el.citySelectedSub.textContent = `مكان خاص به داخل ساحة اللقاء • ${v.online ? 'متصل الآن 🟢' : 'لم يبنِ منزلاً بعد'}`;
+      el.citySelectedCard.hidden = false;
+      cityWalkTo(v.x, (v.plot ? v.plot.bottom : v.y) + 40);
+      return;
+    }
+    el.citySelectedTitle.textContent = `بيت ${v.name} — ${v.houseIdx + 1}`;
+    el.citySelectedSub.textContent = `داخل سياج ${v.name} الخاص • ${v.houses} منزل مكتمل • ${v.minutes} دقيقة تركيز • ${v.online ? 'متصل الآن 🟢' : 'يبني في ساحة اللقاء'}`;
     el.citySelectedCard.hidden = false;
     cityWalkTo(v.x, v.y + 70);
   }
@@ -6795,13 +6994,13 @@ end $$;`;
     { target: 'modeNote', section: 'الإعدادات', title: 'ملخص النمط الحالي',
       text: 'تذكير سريع بقواعد النمط الذي تعمل عليه وعدد الدقائق والمهام الخاصة به.' },
     { target: 'cityWorldWrap', section: 'مدينة الإنجاز', title: 'مدينة إنجازي — عالمك المفتوح',
-      text: 'مدينة حقيقية تتجول فيها: اسحب لتحريك المشهد، وانقر على الأرض لتمشي أو على أي بيت لزيارته. كل دورة دراسة كاملة تبني نصف بيت، وبعد دورتين يكتمل منزل جديد بطابع مختلف فتكبر مدينتك. وإلى يسار حيّك تمتد «ساحة اللقاء» في عالم أوسع تظهر فيه بيوت الحسابات الأخرى.' },
+      text: 'مدينة حقيقية تتجول فيها: اسحب لتحريك المشهد، وانقر على الأرض لتمشي أو على أي بيت لزيارته. بيوتك محاطة بسياج خاص يحمل اسمك، وكل دورة دراسة كاملة تبني نصف بيت، وبعد دورتين يكتمل منزل جديد بطابع مختلف فتكبر مدينتك. وإلى يسار حيّك تمتد «ساحة اللقاء» في عالم أوسع، لكل طالب فيها مكانه المسوّر باسمه.' },
     { target: 'cityWorldBadge', section: 'مدينة الإنجاز', title: 'ساحة اللقاء والزوار المتصلون',
-      text: 'يعرض عدد الزوار الحاضرين الآن، ويزر «ساحة اللقاء» ينقلك فوراً إلى قلب العالم المشترك حيث تلتقي أفاتارات الطلاب وبيوتهم التي بنوها بتركيزهم.' },
+      text: 'يعرض عدد الزوار الحاضرين الآن، ويزر «ساحة اللقاء» ينقلك فوراً إلى قلب العالم المشترك حيث ترى أفاتارات الطلاب وسياج كل طالب باسمه وبيوته التي بناها بتركيزه.' },
     { target: 'cityHud', section: 'مدينة الإنجاز', title: 'البيت قيد البناء',
       text: 'هنا تتابع بيتك الحالي وهو يُبنى مرحلة بمرحلة (أساس، جدران، سقف، باب ونوافذ...). شريط التقدم يخبرك كم قطعة بنيت وكم دقيقة تبقى للبنة التالية.' },
     { target: 'cityMinimap', section: 'مدينة الإنجاز', title: 'خريطة المدينة والتجوال',
-      text: 'خريطة مصغّرة للعالم كله: حيّك على اليمين، وساحة اللقاء وبيوت الزوار على اليسار. انقر عليها للانتقال السريع، أو استخدم الأسهم / WASD وأزرار التحرك للمشي. كلما درست أكثر اتسعت مدينتك.' },
+      text: 'خريطة مصغّرة للعالم كله: حيّك المسوّر بلونك على اليمين، وساحة اللقاء وسياجات الزوار بألوانهم على اليسار. انقر عليها للانتقال السريع، أو استخدم الأسهم / WASD وأزرار التحرك للمشي. كلما درست أكثر اتسعت مدينتك.' },
     { target: 'journalPanel', section: 'دفتر المراجعات', title: 'دفتر مراجعاتي وإجاباتي',
       text: 'كل إجابة تحفظها من نافذة الأسئلة تُحفظ هنا مع السؤال والتاريخ وتقييم Gemini، ويمكنك البحث فيها أو حذف ما لا تحتاجه.' },
     { target: 'journalSearch', section: 'دفتر المراجعات', title: 'البحث في الدفتر',
