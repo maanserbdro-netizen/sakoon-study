@@ -2022,10 +2022,13 @@
       box-shadow: inset 0 2px 18px rgba(60,45,20,0.14);
       padding: 10px;
     }
-    .quran-canvas-wrap canvas {
-      max-width: 100%; height: auto; border-radius: 8px;
+    .quran-canvas-wrap canvas, .quran-canvas-wrap img {
+      max-width: none; height: auto; border-radius: 8px;
       box-shadow: 0 8px 28px rgba(40,30,10,0.18);
+      transition: width .18s ease;
     }
+    .quran-canvas-wrap img[hidden], .quran-canvas-wrap canvas[hidden] { display: none; }
+    .quran-canvas-wrap img { width: 100%; }
     .quran-empty {
       margin: auto; max-width: 320px; text-align: center;
       padding: 26px 20px; border-radius: 16px;
@@ -2461,11 +2464,11 @@
               <button class="btn btn-small btn-ok" id="quranMarkBtn" type="button">✓ حفظ كمحفوظة</button>
             </div>
             <div class="quran-canvas-wrap" id="quranViewerWrap">
-              <canvas id="quranCanvas"></canvas>
-              <div class="quran-empty" id="quranEmpty">
-                <b>مصحفك سيُعرض هنا</b><br/>
-                ارفع ملف المصحف PDF لتتصفّح صفحاته وتستخرج آياته، ثم ارفع تلاوة القارئ الصوتية لتبدأ التلاوة والتصحيح.
-                <br/><button class="btn btn-small btn-primary" id="quranEmptyUploadBtn" type="button">📖 اختيار مصحف PDF</button>
+              <img id="quranPageImg" alt="صفحة المصحف الشريف" />
+              <canvas id="quranCanvas" hidden></canvas>
+              <div class="quran-empty" id="quranEmpty" hidden>
+                <b>جارٍ تحميل صفحة المصحف...</b>
+                <br/><button class="btn btn-small btn-primary" id="quranEmptyUploadBtn" type="button">📖 اختيار مصحف PDF آخر</button>
               </div>
             </div>
           </div>
@@ -2473,35 +2476,43 @@
             <div class="quran-box">
               <div class="quran-asset-title">📚 ملفات المصحف والتلاوة</div>
               <div class="quran-asset-row">
-                <button class="btn btn-small" id="quranUploadPdfBtn" type="button">📖 رفع مصحف PDF</button>
-                <span id="quranPdfStatus">لم يُضف بعد</span>
-                <input id="quranPdfInput" type="file" accept="application/pdf,.pdf" hidden />
+                <label style="flex:1;min-width:140px;font-size:11px;color:var(--ink-dim);">السورة
+                  <select class="input" id="quranSurahSelect" style="margin-top:4px;font-size:12.5px;"></select>
+                </label>
+                <label style="width:86px;font-size:11px;color:var(--ink-dim);">الآية
+                  <select class="input" id="quranAyahSelect" style="margin-top:4px;font-size:12.5px;"></select>
+                </label>
               </div>
               <div class="quran-asset-row">
-                <button class="btn btn-small" id="quranUploadAudioBtn" type="button">🎧 رفع تلاوة القارئ</button>
-                <span id="quranAudioStatus">لم تُضف بعد</span>
-                <input id="quranAudioInput" type="file" accept="audio/*" hidden />
+                <span id="quranPdfStatus">جارٍ تجهيز المصحف...</span>
+                <span id="quranAudioStatus">اختر سورة لتشغيل صوت القارئ</span>
               </div>
               <div class="quran-asset-row">
-                <button class="btn btn-small" id="quranUploadTextBtn" type="button">📝 نص الآيات</button>
+                <button class="btn btn-small" id="quranUploadPdfBtn" type="button">📖 مصحف آخر</button>
+                <button class="btn btn-small" id="quranUploadAudioBtn" type="button">🎧 صوت آخر</button>
+                <button class="btn btn-small" id="quranUploadTextBtn" type="button">📝 نص بديل</button>
                 <button class="btn btn-small" id="quranExtractBtn" type="button">استخراج من PDF</button>
+                <input id="quranPdfInput" type="file" accept="application/pdf,.pdf" hidden />
+                <input id="quranAudioInput" type="file" accept="audio/*" hidden />
                 <input id="quranTextInput" type="file" accept=".json,.txt,text/plain,application/json" hidden />
               </div>
               <span id="quranTextStatus" class="quran-status"></span>
-              <audio id="quranAudio" controls preload="metadata"></audio>
+              <audio id="quranAudio" controls preload="none"></audio>
+              <audio id="quranAyahAudio" preload="none" hidden></audio>
             </div>
 
             <div class="quran-box">
               <div class="quran-asset-title">🎙 التلاوة والتصحيح بصوت القارئ</div>
-              <div class="quran-ayah-row">
-                <label>السورة<input class="input" id="quranSurahInput" type="text" placeholder="مثال: الفاتحة" /></label>
-                <label>الآية<input class="input" id="quranAyahInput" type="text" placeholder="مثال: 1" /></label>
-                <button class="btn btn-small" id="quranLoadAyahBtn" type="button">تحميل</button>
+              <div class="quran-ayah-row" style="display:none">
+                <input id="quranSurahInput" type="hidden" />
+                <input id="quranAyahInput" type="hidden" />
+                <button id="quranLoadAyahBtn" type="button" style="display:none"></button>
               </div>
               <textarea class="input" id="quranExpectedInput" rows="2" placeholder="نص الآية المراد تصحيحها (يُملأ تلقائياً من المصحف، ويمكنك تعديله)"></textarea>
               <div class="quran-expected" id="quranExpected">أضف مصحف PDF أو نص الآيات ليظهر النص المطلوب تصحيحه هنا.</div>
               <div class="quran-actions">
-                <button class="btn btn-primary" id="quranPlayBtn" type="button">▶ عرض تلاوة القارئ</button>
+                <button class="btn btn-primary" id="quranPlayBtn" type="button">▶ عرض تلاوة السورة</button>
+                <button class="btn btn-small" id="quranAyahPlayBtn" type="button">🎧 تلاوة الآية</button>
                 <button class="btn quran-mic" id="quranMicBtn" type="button">🎙 تلاوة بالمايك</button>
                 <button class="btn btn-small" id="quranRepeatBtn" type="button">🔁 أعد التصحيح</button>
               </div>
@@ -2674,6 +2685,7 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="quran-text.js"></script>
 <script>
 (() => {
   'use strict';
@@ -2868,11 +2880,11 @@
   const el = {};
   const ids = ['clockTime','clockDate','statusDot','statusText','modeDeepBtn','modeLightBtn','phaseLabel','phaseLabelText','sessionTitle','timeDisplay','timeSub','stepCounter','ringProgress','startPauseBtn','resetBtn','skipBtn','stepsBar','progressPercent','mainTaskWrap','mainTaskLabel','mainTask','secondaryTaskWrap','secondaryTask','cycleGoalWrap','cycleGoal','lightSecondary1Wrap','lightSecondary1','lightSecondary2Wrap','lightSecondary2','pickPdfBtn','pdfOkBtn','testQuizBtn','pdfInput','pdfFileName','pdfSelect','pdfList','pdfStatus','pageFrom','pageTo','pdfHint','taskHint','statSessions','statMinutes','statCycles','todayLabel','quoteText','quoteAuthor','timeline','planHint','modeNote','soundToggle','notifyToggle','autoToggle','tourBtn','tourShield','tourSpot','tourPop','tourKicker','tourCloseBtn','tourTitle','tourText','tourProgressFill','tourSkipBtn','tourPrevBtn','tourNextBtn','tourSwitchBtn','quizModal','quizKicker','quizTitle','quizSub','quizQuestions','quizFeedback','quizEvaluateBtn','quizCloseBtn','quizSaveBtn','streakCount','bestDayValue','dayChart','chartCaption','themeDarkBtn','themeLightBtn','appearanceBox','exportBtn','importBtn','importInput','journalPanel','journalCount','journalSearch','journalClearBtn','journalList','cityPanel','cityHint','cityWorldWrap','cityWorld','cityHud','cityHouseTag','cityHouseName','cityHouseStage','cityProgressFill','cityStepText','cityNextText','citySelectedCard','citySelectedTitle','citySelectedSub','cityCardCloseBtn','cityCenterBtn','cityZoomInBtn','cityZoomOutBtn','cityMinimap','cityTotal','accountBtn','accountAvatar','accountBtnLabel','accountModal','accountKicker','accountModalTitle','accountCloseBtn','accountGuestView','accountIntro','authLoginTab','authSignupTab','loginForm','signupForm','loginEmail','loginPassword','loginError','loginSubmitBtn','signupName','signupEmail','signupPassword','signupError','signupSubmitBtn','accountLoggedInView','accountInfoBox','accountColorRow','accountSyncBtn','accountPlazaBtn','accountLogoutBtn','cloudSetupBtn','cloudModeNote','cloudModal','cloudCloseBtn','cloudUrl','cloudAnonKey','cloudSql','cloudError','cloudCopySqlBtn','cloudClearBtn','cloudSaveBtn','cityWorldBadge','cityOnlineCount','cityPlazaBtn','toast',
     'quranPanel','quranHint','quranPrevPageBtn','quranNextPageBtn','quranPageInput','quranPageLabel',
-    'quranZoomInBtn','quranZoomOutBtn','quranMarkBtn','quranViewerWrap','quranCanvas','quranEmpty',
+    'quranZoomInBtn','quranZoomOutBtn','quranMarkBtn','quranViewerWrap','quranCanvas','quranPageImg','quranEmpty',
     'quranEmptyUploadBtn','quranUploadPdfBtn','quranPdfInput','quranPdfStatus','quranUploadAudioBtn',
-    'quranAudioInput','quranAudioStatus','quranAudio','quranUploadTextBtn','quranTextInput','quranExtractBtn',
-    'quranTextStatus','quranSurahInput','quranAyahInput','quranLoadAyahBtn','quranExpectedInput','quranExpected','quranPlayBtn',
-    'quranMicBtn','quranRepeatBtn','quranMicStatus','quranFeedback','quranMemorizedCount','quranCorrectionCount',
+    'quranAudioInput','quranAudioStatus','quranAudio','quranAyahAudio','quranUploadTextBtn','quranTextInput','quranExtractBtn',
+    'quranTextStatus','quranSurahSelect','quranAyahSelect','quranSurahInput','quranAyahInput','quranLoadAyahBtn','quranExpectedInput','quranExpected','quranPlayBtn',
+    'quranAyahPlayBtn','quranMicBtn','quranRepeatBtn','quranMicStatus','quranFeedback','quranMemorizedCount','quranCorrectionCount',
     'quranPercent','quranProgressFill','quranLog'];
   ids.forEach(id => { el[id] = document.getElementById(id); });
 
@@ -7774,17 +7786,21 @@ end $$;`;
     }
   }
 
-  // ---------- مصحف سكون: عرض المصحف، تلاوة القارئ، المايك والتصحيح الصوتي ----------
-  // تُملأ هذه الثوابت بعد تزويدي بملف المصحف PDF وتلاوة القارئ الصوتية.
-  const QURAN_PDF_URL = '';
-  const QURAN_AUDIO_URL = '';
-  const QURAN_TEXTS = [];
+  // ---------- مصحف سكون: المصحف المصوّر والتلاوة الأصلية بصوت القارئ ----------
+  // صفحات المصحف (604 صفحة عالية الجودة) والتلاوات الأصلية (114 سورة، دون أي ضغط أو تعديل)
+  // مخزّنة على Supabase Storage وتُحفظ تلقائياً على الجهاز عند أول فتح للصفحة.
+  const QURAN_MEDIA_BASE = 'https://mlcrsjvumzbvjhrlcxxh.supabase.co/storage/v1/object/public/sakoon-media/';
+  const QURAN_PAGE_BASE = QURAN_MEDIA_BASE + 'quran/pages/';
+  const QURAN_AYAH_AUDIO_BASE = 'https://cdn.islamic.network/quran/audio/128/ar.mahermuaiqly/';
+  const QURAN_TOTAL_PAGES = 604;
   const QURAN_DB = 'sakoon-quran-db';
   const QURAN_STORE = 'assets';
 
-  let quranDoc = null;
-  let quranVerses = (Array.isArray(QURAN_TEXTS) ? QURAN_TEXTS.slice() : []);
-  let quranPdfUrl = '', quranAudioUrl = '';
+  let quranDoc = null;           // مصحف PDF مخصّف فقط عند رفع المستخدم ملفاً بنفسه
+  let quranDocIsCustom = false;
+  let quranVerses = [];
+  let quranSurahsMeta = [];
+  let quranAudioUrl = '', quranPageObjectUrl = '';
   let quranRenderSeq = 0;
   let quranRecognition = null, quranRecorder = null, quranChunks = [];
   let quranRecording = false, quranPendingGeminiEval = false;
@@ -7793,593 +7809,262 @@ end $$;`;
   function openQuranDb() {
     return new Promise((resolve, reject) => {
       const req = indexedDB.open(QURAN_DB, 1);
-      req.onupgradeneeded = () => {
-        const db = req.result;
-        if (!db.objectStoreNames.contains(QURAN_STORE)) db.createObjectStore(QURAN_STORE);
-      };
+      req.onupgradeneeded = () => { const db = req.result; if (!db.objectStoreNames.contains(QURAN_STORE)) db.createObjectStore(QURAN_STORE); };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
     });
   }
   async function quranGetAsset(key) {
     const db = await openQuranDb();
-    const rec = await new Promise((resolve, reject) => {
-      const req = db.transaction(QURAN_STORE, 'readonly').objectStore(QURAN_STORE).get(key);
-      req.onsuccess = () => resolve(req.result || null);
-      req.onerror = () => reject(req.error);
-    });
-    db.close();
-    return rec;
+    const rec = await new Promise((resolve, reject) => { const req = db.transaction(QURAN_STORE, 'readonly').objectStore(QURAN_STORE).get(key); req.onsuccess = () => resolve(req.result || null); req.onerror = () => reject(req.error); });
+    db.close(); return rec;
   }
   async function quranSetAsset(key, data, name, type) {
     const db = await openQuranDb();
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction(QURAN_STORE, 'readwrite');
-      tx.objectStore(QURAN_STORE).put({ data, name: name || '', type: type || '' }, key);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
+    await new Promise((resolve, reject) => { const tx = db.transaction(QURAN_STORE, 'readwrite'); tx.objectStore(QURAN_STORE).put({ data, name: name || '', type: type || '' }, key); tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error); });
     db.close();
   }
-  function quranDigits(s) {
-    return String(s || '').replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
-  }
+  function quranDigits(s) { return String(s || '').replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))); }
   function quranNorm(s) {
-    return String(s || '')
-      .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
-      .replace(/\u0640/g, '')
-      .replace(/[أإآٱ]/g, 'ا')
-      .replace(/ى/g, 'ي').replace(/ة/g, 'ه')
-      .replace(/[،؛:.!؟?()[\]{}«»﴿﴾۝\-_]/g, ' ')
-      .replace(/\s+/g, ' ').trim();
+    return String(s || '').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '').replace(/\u0640/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[ؤئ]/g, 'ء')
+      .replace(/[،؛:.!؟?()\[\]{}«»﴿﴾۝\-_]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function quranCompare(expected, said) {
     const ew = quranNorm(expected).split(' ').filter(Boolean);
     const sw = quranNorm(said).split(' ').filter(Boolean);
-    let wrongIndex = -1;
-    const limit = Math.max(ew.length, sw.length);
-    for (let i = 0; i < limit; i++) {
-      if ((ew[i] || '') !== (sw[i] || '')) { wrongIndex = i; break; }
-    }
-    return {
-      ok: wrongIndex === -1, wrongIndex, expectedWords: ew, saidWords: sw,
-      expectedWord: wrongIndex >= 0 ? (ew[wrongIndex] || '…') : '',
-      saidWord: wrongIndex >= 0 ? (sw[wrongIndex] || '…') : ''
-    };
+    let wrongIndex = -1; const limit = Math.max(ew.length, sw.length);
+    for (let i = 0; i < limit; i++) { if ((ew[i] || '') !== (sw[i] || '')) { wrongIndex = i; break; } }
+    return { ok: wrongIndex === -1 && ew.length > 0, wrongIndex, expectedWords: ew, saidWords: sw, expectedWord: wrongIndex >= 0 ? (ew[wrongIndex] || '…') : '', saidWord: wrongIndex >= 0 ? (sw[wrongIndex] || '…') : '' };
   }
+  function quranInitData() {
+    const book = window.QURAN_BOOK;
+    if (!book || !Array.isArray(book.a) || !book.a.length) return;
+    quranSurahsMeta = book.n.map((name, i) => { const ayahs = book.a[i] || []; return { num: i + 1, name, ayahCount: ayahs.length, startPage: ayahs.length ? ayahs[0][0] : 1 }; });
+    quranVerses = []; let globalAyah = 0;
+    book.a.forEach((ayahs, si) => { const surah = book.n[si] || ('سورة ' + (si + 1)); (ayahs || []).forEach((row, ai) => { const page = Array.isArray(row) ? row[0] : (row.page || 1); const text = Array.isArray(row) ? row[1] : (row.text || ''); quranVerses.push({ surahNum: si + 1, surah, ayah: ai + 1, globalAyah: ++globalAyah, text: String(text || ''), page: Number(page) || 1 }); }); });
+    state.quran.assets.textCount = quranVerses.length;
+  }
+  function quranSurahByNum(n) { return quranSurahsMeta.find(s => s.num === Number(n)) || null; }
+  function quranSurahByName(name) { const norm = quranNorm(String(name || '').replace(/^سورة\s*/, '').replace(/^سُورَةُ\s*/, '')); return quranSurahsMeta.find(s => quranNorm(String(s.name).replace(/^سُورَةُ\s*/, '').replace(/^سورة\s*/, '')) === norm) || quranSurahsMeta.find(s => { const sn = quranNorm(s.name); return sn.includes(norm) || norm.includes(sn); }) || null; }
+  function quranFindVerse(surahNumOrName, ayah) {
+    if (!quranVerses.length) return null;
+    const a = parseInt(quranDigits(String(ayah || '').trim()), 10);
+    let sNum = parseInt(quranDigits(String(surahNumOrName || '').trim()), 10);
+    if (!Number.isFinite(sNum) || sNum <= 0) { const s = quranSurahByName(surahNumOrName); sNum = s ? s.num : 0; }
+    if (sNum && a) return quranVerses.find(x => x.surahNum === sNum && x.ayah === a) || null;
+    return null;
+  }
+  function quranCurrentVerse() { return quranFindVerse(state.quran.surahNum, state.quran.ayah); }
   function quranExpectedText() {
     const typed = (el.quranExpectedInput && el.quranExpectedInput.value || '').trim();
-    if (typed) return typed;
-    const v = quranFindVerse(el.quranSurahInput.value, el.quranAyahInput.value);
+    if (typed && typed !== String(state.quran.expectedText || '').trim()) return typed;
+    const v = quranCurrentVerse();
     if (v && v.text) return String(v.text).trim();
-    return String(state.quran.expectedText || '').trim();
-  }
-  function quranFindVerse(surah, ayah) {
-    if (!quranVerses.length) return null;
-    const s = quranNorm(String(surah || '').replace(/^سورة\s*/, ''));
-    const a = quranDigits(String(ayah || '').trim());
-    let v = quranVerses.find(x => x && (!s || quranNorm(String(x.surah || '').replace(/^سورة\s*/, '')) === s)
-      && a && quranDigits(x.ayah) === a);
-    if (v) return v;
-    if (a && s) v = quranVerses.find(x => x && quranDigits(x.ayah) === a && Number(x.page) === Number(state.quran.page));
-    return v || null;
+    return typed || String(state.quran.expectedText || '').trim();
   }
   function quranShowExpected(cmp) {
     const text = quranExpectedText();
-    if (!text) {
-      el.quranExpected.textContent = 'أضف مصحف PDF أو اكتب نص الآية هنا ليظهر النص المطلوب تصحيحه.';
-      return;
-    }
+    if (!text) { el.quranExpected.textContent = 'اختر سورة وآية ليظهر النص المطلوب تصحيحه.'; return; }
     if (cmp && !cmp.ok) {
       el.quranExpected.innerHTML = '';
-      cmp.expectedWords.forEach((w, i) => {
-        const sp = document.createElement('span');
-        sp.className = i === cmp.wrongIndex ? 'word-bad' : (i < cmp.wrongIndex ? 'word-ok' : '');
-        sp.textContent = w + (i < cmp.expectedWords.length - 1 ? ' ' : '');
-        el.quranExpected.appendChild(sp);
-      });
-    } else {
-      el.quranExpected.textContent = text;
-    }
+      cmp.expectedWords.forEach((w, i) => { const sp = document.createElement('span'); sp.className = i === cmp.wrongIndex ? 'word-bad' : (i < cmp.wrongIndex ? 'word-ok' : ''); sp.textContent = w + (i < cmp.expectedWords.length - 1 ? ' ' : ''); el.quranExpected.appendChild(sp); });
+    } else { el.quranExpected.textContent = text; }
   }
   function quranCurrentRef() {
-    const s = String(state.quran.surah || el.quranSurahInput.value || '').trim();
-    const a = String(state.quran.ayah || el.quranAyahInput.value || '').trim();
+    const sMeta = quranSurahByNum(state.quran.surahNum);
+    const s = (sMeta ? sMeta.name.replace(/^سُورَةُ\s*/, '') : '') || String(state.quran.surah || '').trim();
+    const a = String(state.quran.ayah || (el.quranAyahSelect && el.quranAyahSelect.value) || '').trim();
     return (s || ('صفحة ' + state.quran.page)) + (a ? ':' + a : '');
   }
-  function quranAddLog(text, hasError) {
-    const q = state.quran;
-    q.log.push({ at: Date.now(), text, error: !!hasError });
-    q.log = q.log.slice(-30);
-    saveState();
-  }
-  function quranMarkMemorized(ref, mistakes) {
-    const q = state.quran;
-    const prev = q.memorized[ref] || { tries: 0, mistakes: 0 };
-    q.memorized[ref] = { at: Date.now(), tries: prev.tries + 1, mistakes: prev.mistakes + (mistakes || 0) };
-    q.corrections += (mistakes || 0);
-    quranAddLog(`حُفظت ${ref}${mistakes ? ` (${mistakes} تصحيح)` : ' ✓'}`, !!mistakes);
-    renderQuran();
-  }
-  function quranPlayCorrectionVoice(text) {
-    const audio = el.quranAudio;
-    if (quranAudioUrl) {
-      const t = Number(state.quran.timings && state.quran.timings[quranCurrentRef()] && state.quran.timings[quranCurrentRef()].start);
-      audio.pause();
-      audio.currentTime = Number.isFinite(t) ? t : (Number(state.quran.audioSec) || 0);
-      audio.play().catch(() => {});
-      return 'audio';
+  function quranAddLog(text, hasError) { const q = state.quran; q.log.push({ at: Date.now(), text, error: !!hasError }); q.log = q.log.slice(-30); saveState(); }
+  function quranMarkMemorized(ref, mistakes) { const q = state.quran; const prev = q.memorized[ref] || { tries: 0, mistakes: 0 }; q.memorized[ref] = { at: Date.now(), tries: prev.tries + 1, mistakes: prev.mistakes + (mistakes || 0) }; q.corrections += (mistakes || 0); quranAddLog(`حُفظت ${ref}${mistakes ? ` (${mistakes} تصحيح)` : ' ✓'}`, !!mistakes); renderQuran(); }
+  function quranAudioSrcForSurah(num) { if (state.quran.audioIsCustom && quranAudioUrl) return quranAudioUrl; const n = String(Number(num) || 1).padStart(3, '0'); return QURAN_MEDIA_BASE + 'quran/audio/' + n + '.mp3'; }
+  async function quranEnsureAudioForCurrentSurah(play) {
+    const surahNum = Number(state.quran.surahNum || (el.quranSurahSelect && el.quranSurahSelect.value) || 1);
+    if (state.quran.audioIsCustom) { if (play) { try { await el.quranAudio.play(); } catch (e) { showToast('تعذّر تشغيل الصوت المرفوع.'); } } return; }
+    const src = quranAudioSrcForSurah(surahNum);
+    if (el.quranAudio.dataset.surahNum !== String(surahNum) || !el.quranAudio.src) {
+      el.quranAudio.src = src; el.quranAudio.dataset.surahNum = String(surahNum);
+      const s = quranSurahByNum(surahNum);
+      el.quranAudioStatus.textContent = s ? ('التلاوة الأصلية: ' + s.name.replace(/^سُورَةُ\s*/, '')) : 'التلاوة الأصلية جاهزة';
+      el.quranAudioStatus.classList.add('ready');
     }
-    if ('speechSynthesis' in window) {
-      try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance('تصحيح النطق: ' + text);
-        u.lang = 'ar-SA'; u.rate = 0.82;
-        const ar = window.speechSynthesis.getVoices().find(v => /^ar/i.test(v.lang || ''));
-        if (ar) u.voice = ar;
-        window.speechSynthesis.speak(u);
-        return 'tts';
-      } catch (e) {}
-    }
-    return 'none';
+    if (play) { try { await el.quranAudio.play(); } catch (e) { showToast('تعذّر تشغيل صوت القارئ (تحقق من الاتصال ثم أعد المحاولة).'); } }
   }
-  function quranShowFeedback(html, good) {
-    el.quranFeedback.hidden = false;
-    el.quranFeedback.classList.toggle('good', !!good);
-    el.quranFeedback.innerHTML = html;
+  function quranPlayAyahAudio(verse) {
+    if (!verse || !verse.globalAyah) return false;
+    const a = el.quranAyahAudio;
+    a.src = QURAN_AYAH_AUDIO_BASE + verse.globalAyah + '.mp3';
+    a.currentTime = 0;
+    a.play().catch(() => { quranSpeakTts(verse.text); });
+    return true;
   }
-  function quranResetFeedback() {
-    quranLastCorrection = null;
-    el.quranFeedback.hidden = true;
-    el.quranFeedback.innerHTML = '';
-    quranShowExpected(null);
-  }
-  function quranStopReciter() {
+  function quranPlayCorrectionVoice(text, verse) {
+    // تصحيح الآية نفسها بصوت الشيخ ماهر المعيقلي (نفس القارئ) دون أي تعديل على الصوت
     el.quranAudio.pause();
-    if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+    const v = verse || quranCurrentVerse();
+    if (quranPlayAyahAudio(v)) return 'audio';
+    return quranSpeakTts(text);
   }
-  function quranStopMic() {
-    quranRecording = false;
-    el.quranMicBtn.classList.remove('recording');
-    el.quranMicBtn.textContent = '🎙 تلاوة بالمايك';
-    try { if (quranRecognition) quranRecognition.stop(); } catch (e) {}
-    quranRecognition = null;
-    try { if (quranRecorder && quranRecorder.state !== 'inactive') quranRecorder.stop(); } catch (e) {}
-  }
+  function quranSpeakTts(text) { if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance('تصحيح النطق: ' + text); u.lang = 'ar-SA'; u.rate = 0.82; const ar = window.speechSynthesis.getVoices().find(v => /^ar/i.test(v.lang || '')); if (ar) u.voice = ar; window.speechSynthesis.speak(u); return 'tts'; } catch (e) {} } return 'none'; }
+  function quranShowFeedback(html, good) { el.quranFeedback.hidden = false; el.quranFeedback.classList.toggle('good', !!good); el.quranFeedback.innerHTML = html; }
+  function quranResetFeedback() { quranLastCorrection = null; el.quranFeedback.hidden = true; el.quranFeedback.innerHTML = ''; quranShowExpected(null); }
+  function quranStopReciter() { el.quranAudio.pause(); el.quranAyahAudio.pause(); if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} } }
+  function quranStopMic() { quranRecording = false; el.quranMicBtn.classList.remove('recording'); el.quranMicBtn.textContent = '🎙 تلاوة بالمايك'; try { if (quranRecognition) quranRecognition.stop(); } catch (e) {} quranRecognition = null; try { if (quranRecorder && quranRecorder.state !== 'inactive') quranRecorder.stop(); } catch (e) {} }
   function quranOnMismatch(cmp, said) {
-    quranPendingGeminiEval = false;
-    quranStopMic();
-    quranStopReciter();
-    quranLastCorrection = { cmp, said, ref: quranCurrentRef() };
-    quranShowExpected(cmp);
-    const voice = quranPlayCorrectionVoice(cmp.expectedWord + '، ' + quranExpectedText());
-    const voiceNote = voice === 'audio' ? 'بصوت القارئ المرفوع' : (voice === 'tts' ? 'بصوت عربي تصحيحي (ارفع تلاوة القارئ لاستخدام صوته)' : '');
-    quranShowFeedback(
-      `<b>توقفت عند كلمة «${cmp.saidWord}»</b><br/>الصواب: <b>${cmp.expectedWord}</b> ${voiceNote ? '— يُصحّح لك الآن ' + voiceNote : ''}` +
-      `<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">` +
-      `<button class="btn btn-small" id="quranReplayCorrection" type="button">🔊 أعد التصحيح</button>` +
-      `<button class="btn btn-small btn-ok" id="quranRetryMic" type="button">🎙 أعد التلاوة</button></div>`
-    );
-    el.quranMicStatus.textContent = 'تم إيقاف التلاوة عند أول كلمة خاطئة، واستمع للتصحيح ثم أعد المحاولة.';
-    state.quran.corrections += 1;
-    quranAddLog(`تصحيح في ${quranCurrentRef()}: «${cmp.saidWord}» ← «${cmp.expectedWord}»`, true);
-    renderQuran();
-    const rb = document.getElementById('quranReplayCorrection');
-    const rt = document.getElementById('quranRetryMic');
-    if (rb) rb.addEventListener('click', () => quranPlayCorrectionVoice(cmp.expectedWord + '، ' + quranExpectedText()));
+    quranPendingGeminiEval = false; quranStopMic(); quranStopReciter(); quranLastCorrection = { cmp, said, ref: quranCurrentRef() }; quranShowExpected(cmp);
+    const voice = quranPlayCorrectionVoice(cmp.expectedWord + '، ' + quranExpectedText(), quranCurrentVerse());
+    const voiceNote = voice === 'audio' ? 'بصوت القارئ للآية نفسها' : (voice === 'tts' ? 'بصوت عربي تصحيحي' : '');
+    quranShowFeedback(`<b>توقفت عند كلمة «${cmp.saidWord}»</b><br/>الصواب: <b>${cmp.expectedWord}</b> ${voiceNote ? '— يُصحّح لك الآن ' + voiceNote : ''}<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-small" id="quranReplayCorrection" type="button">🔊 أعد التصحيح</button><button class="btn btn-small btn-ok" id="quranRetryMic" type="button">🎙 أعد التلاوة</button></div>`);
+    el.quranMicStatus.textContent = 'تم إيقاف التلاوة عند أول كلمة خاطئة، واستمع لتصحيح القارئ ثم أعد المحاولة.'; state.quran.corrections += 1; quranAddLog(`تصحيح في ${quranCurrentRef()}: «${cmp.saidWord}» ← «${cmp.expectedWord}»`, true); renderQuran();
+    const rb = document.getElementById('quranReplayCorrection'); const rt = document.getElementById('quranRetryMic');
+    if (rb) rb.addEventListener('click', () => quranPlayCorrectionVoice(cmp.expectedWord + '، ' + quranExpectedText(), quranCurrentVerse()));
     if (rt) rt.addEventListener('click', quranStartMic);
   }
   async function askGeminiQuranAudio(blob, expected) {
     if (!hasGeminiKey()) throw new Error('NO_KEY');
-    const buf = await blob.arrayBuffer();
-    const b64 = arrayBufferToBase64(new Uint8Array(buf));
+    const buf = await blob.arrayBuffer(); const b64 = arrayBufferToBase64(new Uint8Array(buf));
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`;
-    const prompt =
-      'أنت مُصحّح تلاوة القرآن الكريم. استمع للتلاوة العربية المرفقة وقارنها بالآية المطلوبة كلمة بكلمة، مع تجاهل التشكيل واختلاف ألف المدّ.\n' +
-      'الآية المطلوبة: ' + expected + '\n' +
-      'أرجع JSON فقط: {"recognized":"ما تلاه القارئ","first_error":"أول كلمة أخطأ فيها أو فارغ إن لم يخطئ","correct_word":"الكلمة الصحيحة"}';
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: blob.type || 'audio/webm', data: b64 } }] }],
-        generationConfig: { temperature: 0, maxOutputTokens: 500 }
-      })
-    });
+    const prompt = 'أنت مُصحّح تلاوة القرآن الكريم. استمع للتلاوة العربية المرفقة وقارنها بالآية المطلوبة كلمة بكلمة، مع تجاهل التشكيل واختلاف ألف المدّ.\nالآية المطلوبة: ' + expected + '\nأرجع JSON فقط: {"recognized":"ما تلاه القارئ","first_error":"أول كلمة أخطأ فيها أو فارغ إن لم يخطئ","correct_word":"الكلمة الصحيحة"}';
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: blob.type || 'audio/webm', data: b64 } }] }], generationConfig: { temperature: 0, maxOutputTokens: 500 } }) });
     if (!res.ok) throw new Error('API:' + res.status);
-    const data = await res.json();
-    const txt = (((data.candidates || [])[0] || {}).content || {}).parts?.map(p => p.text || '').join('') || '';
-    const m = txt.match(/\{[\s\S]*\}/);
-    return m ? JSON.parse(m[0]) : { recognized: txt };
+    const data = await res.json(); const txt = (((data.candidates || [])[0] || {}).content || {}).parts?.map(p => p.text || '').join('') || ''; const m = txt.match(/\{[\s\S]*\}/); return m ? JSON.parse(m[0]) : { recognized: txt };
   }
   function quranEvaluateWithGemini(blob, expected) {
     el.quranMicStatus.textContent = 'جارٍ تدقيق التلاوة صوتياً وتحديد أول كلمة خاطئة...';
-    askGeminiQuranAudio(blob, expected).then(d => {
-      const recognized = String(d && d.recognized || '').trim();
-      if (!recognized || recognized.startsWith('{')) throw new Error('EMPTY');
-      const cmp = quranCompare(expected, recognized);
-      if (!cmp.ok && d.first_error && d.correct_word) {
-        cmp.saidWord = String(d.first_error);
-        cmp.expectedWord = String(d.correct_word);
-      }
-      if (cmp.ok) quranFinishMic(true, recognized);
-      else quranOnMismatch(cmp, recognized);
-    }).catch(() => {
-      el.quranMicStatus.textContent = 'تعذّر التدقيق الصوتي الآلي؛ استمع لتلاوة القارئ ثم أعد التلاوة بالمايك.';
-      quranShowFeedback('<b>لم يُمكن تحليل الصوت تلقائياً.</b> استمع للقارئ وقارن تلاوتك، ثم أعد المحاولة.', false);
-    });
+    askGeminiQuranAudio(blob, expected).then(d => { const recognized = String(d && d.recognized || '').trim(); if (!recognized || recognized.startsWith('{')) throw new Error('EMPTY'); const cmp = quranCompare(expected, recognized); if (!cmp.ok && d.first_error && d.correct_word) { cmp.saidWord = String(d.first_error); cmp.expectedWord = String(d.correct_word); } if (cmp.ok) quranFinishMic(true, recognized); else quranOnMismatch(cmp, recognized); }).catch(() => { el.quranMicStatus.textContent = 'تعذّر التدقيق الصوتي الآلي؛ استمع لتلاوة القارئ ثم أعد التلاوة بالمايك.'; quranShowFeedback('<b>لم يُمكن تحليل الصوت تلقائياً.</b> استمع للقارئ وقارن تلاوتك، ثم أعد المحاولة.', false); });
   }
   function quranFinishMic(ok, said, err) {
-    const expected = quranExpectedText();
-    const hadGemini = quranPendingGeminiEval && quranRecorder && quranChunks.length;
-    quranPendingGeminiEval = false;
-    quranStopMic();
-    if (ok) {
-      quranResetFeedback();
-      quranShowFeedback('<b>تلاوة صحيحة ✓</b> أحسنت! حُفظت هذه الآية في تقدّمك.', true);
-      el.quranMicStatus.textContent = 'لا أخطاء — تم تسجيل الآية في الحفظ.';
-      quranMarkMemorized(quranCurrentRef(), 0);
-      return;
-    }
-    if (hadGemini && hasGeminiKey()) {
-      quranEvaluateWithGemini(new Blob(quranChunks, { type: quranRecorder.mimeType || 'audio/webm' }), expected);
-      return;
-    }
-    el.quranMicStatus.textContent = err === 'no-speech'
-      ? 'لم أسمع تلاوة واضحة؛ اقترب من المايك وأعد المحاولة.'
-      : (err ? ('توقّف المايك (' + err + ')، أعد المحاولة.') : 'لم يُطابق الصوت الآية بالكامل؛ أعد التلاوة بوضوح.');
-    quranShowFeedback('<b>لم تُكتمل المطابقة.</b> استمع للقارئ ثم أعد التلاوة بالمايك، وسأوقفك عند أول كلمة خاطئة وأصحّحها.', false);
+    const expected = quranExpectedText(); const hadGemini = quranPendingGeminiEval && quranRecorder && quranChunks.length; quranPendingGeminiEval = false; quranStopMic();
+    if (ok) { quranResetFeedback(); quranShowFeedback('<b>تلاوة صحيحة ✓</b> أحسنت! حُفظت هذه الآية في تقدّمك.', true); el.quranMicStatus.textContent = 'لا أخطاء — تم تسجيل الآية في الحفظ.'; quranMarkMemorized(quranCurrentRef(), 0); return; }
+    if (hadGemini && hasGeminiKey()) { quranEvaluateWithGemini(new Blob(quranChunks, { type: quranRecorder.mimeType || 'audio/webm' }), expected); return; }
+    el.quranMicStatus.textContent = err === 'no-speech' ? 'لم أسمع تلاوة واضحة؛ اقترب من المايك وأعد المحاولة.' : (err ? ('توقّف المايك (' + err + ')، أعد المحاولة.') : 'لم يُطابق الصوت الآية بالكامل؛ أعد التلاوة بوضوح.'); quranShowFeedback('<b>لم تُكتمل المطابقة.</b> استمع للقارئ ثم أعد التلاوة بالمايك، وسأوقفك عند أول كلمة خاطئة وأصحّحها.', false);
   }
   async function quranStartMic() {
-    const expected = quranExpectedText();
-    if (!expected) {
-      showToast('أضف مصحف PDF أو اكتب نص الآية أولاً ليتمكّن التصحيح من العمل.');
-      return;
-    }
-    quranStopReciter();
-    quranResetFeedback();
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+    const expected = quranExpectedText(); if (!expected) { showToast('اختر سورة وآية أولاً ليتمكّن التصحيح من العمل.'); return; }
+    quranStopReciter(); quranResetFeedback();
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition; const canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
     if (!SR && !canRecord) { showToast('المتصفح لا يدعم المايك؛ استخدم Chrome أو Safari.'); return; }
-    el.quranExpectedInput.value = expected;
-    quranRecording = true;
-    el.quranMicBtn.classList.add('recording');
-    el.quranMicBtn.textContent = '■ إيقاف التلاوة';
-    el.quranMicStatus.textContent = 'أتلُ الآية الآن... نراقب كل كلمة.';
-
-    if (canRecord) {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus']
-          .find(m => window.MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m));
-        quranChunks = [];
-        quranRecorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
-        quranRecorder.ondataavailable = e => { if (e.data && e.data.size) quranChunks.push(e.data); };
-        quranRecorder.onstop = () => {
-          stream.getTracks().forEach(t => t.stop());
-          if (quranPendingGeminiEval && quranChunks.length) {
-            const blob = new Blob(quranChunks, { type: quranRecorder.mimeType || 'audio/webm' });
-            quranChunks = [];
-            quranEvaluateWithGemini(blob, expected);
-          }
-        };
-        quranRecorder.start();
-      } catch (e) { quranRecorder = null; }
-    }
-    if (SR) {
-      const rec = new SR();
-      rec.lang = 'ar-SA'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 3;
-      let handled = false;
-      rec.onresult = ev => {
-        if (handled) return;
-        let full = '';
-        for (let i = 0; i < ev.results.length; i++) full += (ev.results[i][0] && ev.results[i][0].transcript || '') + ' ';
-        full = full.trim();
-        const cmp = quranCompare(expected, full);
-        const last = ev.results[ev.results.length - 1];
-        if (cmp.ok && last && last.isFinal) { handled = true; quranFinishMic(true, full); }
-        else if (!cmp.ok && cmp.wrongIndex >= 0 && (cmp.saidWords.length >= cmp.wrongIndex + 2 || (last && last.isFinal))) {
-          handled = true;
-          quranOnMismatch(cmp, full);
-        }
-      };
-      rec.onerror = ev => {
-        if (handled) return;
-        handled = true;
-        quranPendingGeminiEval = !!quranRecorder;
-        quranFinishMic(false, '', ev.error || 'mic');
-      };
-      rec.onend = () => {
-        if (handled) return;
-        handled = true;
-        quranPendingGeminiEval = !!quranRecorder;
-        quranFinishMic(false, '', 'انتهى التسجيل دون نص');
-      };
-      quranRecognition = rec;
-      try { rec.start(); } catch (e) { quranPendingGeminiEval = !!quranRecorder; quranFinishMic(false, '', e.message); }
-    } else {
-      quranPendingGeminiEval = !!quranRecorder && hasGeminiKey();
-      if (!quranPendingGeminiEval) {
-        el.quranMicStatus.textContent = 'سجّل تلاوتك ثم اضغط «■ إيقاف التلاوة» للمقارنة مع نص الآية.';
-      }
-    }
+    el.quranExpectedInput.value = expected; quranRecording = true; el.quranMicBtn.classList.add('recording'); el.quranMicBtn.textContent = '■ إيقاف التلاوة'; el.quranMicStatus.textContent = 'أتلُ الآية الآن... نراقب كل كلمة.';
+    if (canRecord) { try { const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find(m => window.MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)); quranChunks = []; quranRecorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined); quranRecorder.ondataavailable = e => { if (e.data && e.data.size) quranChunks.push(e.data); }; quranRecorder.onstop = () => { stream.getTracks().forEach(t => t.stop()); if (quranPendingGeminiEval && quranChunks.length) { const blob = new Blob(quranChunks, { type: quranRecorder.mimeType || 'audio/webm' }); quranChunks = []; quranEvaluateWithGemini(blob, expected); } }; quranRecorder.start(); } catch (e) { quranRecorder = null; } }
+    if (SR) { const rec = new SR(); rec.lang = 'ar-SA'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 3; let handled = false; rec.onresult = ev => { if (handled) return; let full = ''; for (let i = 0; i < ev.results.length; i++) full += (ev.results[i][0] && ev.results[i][0].transcript || '') + ' '; full = full.trim(); const cmp = quranCompare(expected, full); const last = ev.results[ev.results.length - 1]; if (cmp.ok && last && last.isFinal) { handled = true; quranFinishMic(true, full); } else if (!cmp.ok && cmp.wrongIndex >= 0 && (cmp.saidWords.length >= cmp.wrongIndex + 2 || (last && last.isFinal))) { handled = true; quranOnMismatch(cmp, full); } }; rec.onerror = ev => { if (handled) return; handled = true; quranPendingGeminiEval = !!quranRecorder; quranFinishMic(false, '', ev.error || 'mic'); }; rec.onend = () => { if (handled) return; handled = true; quranPendingGeminiEval = !!quranRecorder; quranFinishMic(false, '', 'انتهى التسجيل دون نص'); }; quranRecognition = rec; try { rec.start(); } catch (e) { quranPendingGeminiEval = !!quranRecorder; quranFinishMic(false, '', e.message); } }
+    else { quranPendingGeminiEval = !!quranRecorder && hasGeminiKey(); if (!quranPendingGeminiEval) el.quranMicStatus.textContent = 'سجّل تلاوتك ثم اضغط «■ إيقاف التلاوة» للمقارنة مع نص الآية.'; }
   }
-  async function quranRenderPage(n) {
-    if (!quranDoc) return;
-    state.quran.page = clamp(Math.floor(Number(n) || 1), 1, quranDoc.numPages);
+
+  async function quranFetchPageBytes(n) {
+    const key = 'page-' + String(n).padStart(3, '0');
+    let rec = null; try { rec = await quranGetAsset(key); } catch (e) {}
+    if (rec && rec.data) return rec.data;
+    const r = await fetch(QURAN_PAGE_BASE + String(n).padStart(3, '0') + '.jpg');
+    if (!r.ok) throw new Error('page ' + n + ' HTTP ' + r.status);
+    const bytes = new Uint8Array(await r.arrayBuffer());
+    try { await quranSetAsset(key, bytes, 'صفحة ' + n, 'image/jpeg'); } catch (e) {}
+    return bytes;
+  }
+  function quranApplyZoom() {
+    const scale = Number(state.quran.scale) || 1;
+    if (quranDocIsCustom) quranRenderPage(state.quran.page);
+    else el.quranPageImg.style.width = Math.round(100 * scale) + '%';
+  }
+  async function quranRenderPage(mushafPage) {
+    const q = state.quran; q.page = clamp(Math.floor(Number(mushafPage) || 1), 1, QURAN_TOTAL_PAGES);
     const seq = ++quranRenderSeq;
-    const page = await quranDoc.getPage(state.quran.page);
-    if (seq !== quranRenderSeq) return;
-    const base = page.getViewport({ scale: 1 });
-    const avail = Math.max(300, (el.quranViewerWrap.clientWidth || 620) - 24);
-    const vp = page.getViewport({ scale: (avail / base.width) * state.quran.scale });
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const cv = el.quranCanvas;
-    cv.width = Math.round(vp.width * dpr);
-    cv.height = Math.round(vp.height * dpr);
-    cv.style.width = Math.round(vp.width) + 'px';
-    cv.style.height = Math.round(vp.height) + 'px';
-    const ctx = cv.getContext('2d');
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    await page.render({ canvasContext: ctx, viewport: vp }).promise;
-    if (seq !== quranRenderSeq) return;
-    el.quranEmpty.hidden = true;
-    el.quranPageInput.value = String(state.quran.page);
-    el.quranPageLabel.textContent = `صفحة ${state.quran.page} من ${quranDoc.numPages}`;
-    const onPage = quranVerses.filter(v => v && Number(v.page) === state.quran.page);
-    if (onPage.length) quranSelectVerse(onPage[0], false);
-    saveState();
-    renderQuran();
+    try {
+      if (quranDocIsCustom && quranDoc) {
+        const pageInDoc = clamp(Number(q.page), 1, quranDoc.numPages);
+        const page = await quranDoc.getPage(pageInDoc); if (seq !== quranRenderSeq) return;
+        const base = page.getViewport({ scale: 1 }); const avail = Math.max(300, (el.quranViewerWrap.clientWidth || 620) - 24);
+        const vp = page.getViewport({ scale: (avail / base.width) * (q.scale || 1) }); const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const cv = el.quranCanvas; cv.width = Math.round(vp.width * dpr); cv.height = Math.round(vp.height * dpr); cv.style.width = Math.round(vp.width) + 'px'; cv.style.height = Math.round(vp.height) + 'px';
+        await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise; if (seq !== quranRenderSeq) return;
+        cv.hidden = false; el.quranPageImg.hidden = true;
+      } else {
+        el.quranMicStatus.textContent = `جارٍ تحميل صفحة المصحف (${q.page}/${QURAN_TOTAL_PAGES})...`;
+        const bytes = await quranFetchPageBytes(q.page); if (seq !== quranRenderSeq) return;
+        if (quranPageObjectUrl) URL.revokeObjectURL(quranPageObjectUrl);
+        quranPageObjectUrl = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' }));
+        el.quranPageImg.src = quranPageObjectUrl; el.quranPageImg.hidden = false; el.quranCanvas.hidden = true;
+        el.quranPageImg.style.width = Math.round(100 * (q.scale || 1)) + '%';
+        quranRenderSeq === seq && (el.quranMicStatus.textContent = 'المصحف مفتوح — اختر سورة وآية أو استمع لتلاوة القارئ.');
+        // تحميل الصفحة التالية مسبقاً لتصفح سلس
+        if (q.page < QURAN_TOTAL_PAGES) quranFetchPageBytes(q.page + 1).catch(() => {});
+      }
+      el.quranEmpty.hidden = true; el.quranPageInput.value = String(q.page); el.quranPageLabel.textContent = `صفحة ${q.page} من ${QURAN_TOTAL_PAGES}`;
+      el.quranPdfStatus.textContent = quranDocIsCustom ? (q.assets.pdfName || 'مصحف مرفوع') : 'المصحف الشريف (مدمج • 604 صفحة)';
+      el.quranPdfStatus.classList.add('ready');
+      const onPage = quranVerses.filter(v => v.page === q.page);
+      if (onPage.length && !onPage.find(v => v.surahNum === Number(q.surahNum) && v.ayah === Number(q.ayah))) quranSelectVerse(onPage[0], false);
+      saveState(); renderQuran();
+    } catch (e) { if (seq !== quranRenderSeq) return; el.quranMicStatus.textContent = 'تعذّر تحميل صفحة المصحف. تحقق من الاتصال ثم أعد المحاولة.'; }
   }
   function quranSelectVerse(v, persist) {
-    if (!v) return;
-    state.quran.surah = v.surah || '';
-    state.quran.ayah = String(v.ayah || '');
-    state.quran.expectedText = String(v.text || '');
-    if (el.quranSurahInput) el.quranSurahInput.value = state.quran.surah;
-    if (el.quranAyahInput) el.quranAyahInput.value = state.quran.ayah;
-    if (el.quranExpectedInput) el.quranExpectedInput.value = state.quran.expectedText;
-    quranResetFeedback();
-    if (persist) { saveState(); renderQuran(); }
+    if (!v) return; state.quran.surahNum = v.surahNum; state.quran.surah = v.surah; state.quran.ayah = v.ayah; state.quran.expectedText = String(v.text || '');
+    if (el.quranSurahSelect) el.quranSurahSelect.value = String(v.surahNum); quranPopulateAyahSelect(v.surahNum, v.ayah);
+    if (el.quranSurahInput) el.quranSurahInput.value = state.quran.surah; if (el.quranAyahInput) el.quranAyahInput.value = String(state.quran.ayah);
+    if (el.quranExpectedInput) el.quranExpectedInput.value = state.quran.expectedText; quranResetFeedback();
+    if (!state.quran.audioIsCustom) quranEnsureAudioForCurrentSurah(false).catch(() => {}); if (persist) { saveState(); renderQuran(); }
   }
-  async function quranLoadPdfBytes(buf, name, persist) {
-    const bytes = new Uint8Array(buf);
-    const lib = await ensurePdfJs();
-    const doc = await lib.getDocument({ data: bytes.slice() }).promise;
-    quranDoc = doc;
-    if (persist) await quranSetAsset('pdf', bytes, name || 'المصحف', 'application/pdf');
-    if (quranPdfUrl) URL.revokeObjectURL(quranPdfUrl);
-    quranPdfUrl = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
-    state.quran.assets.pdfName = name || 'المصحف';
-    el.quranEmpty.hidden = true;
-    saveState();
-    await quranRenderPage(Math.min(state.quran.page || 1, doc.numPages));
-    renderQuran();
-  }
-  async function quranSetAudioBytes(buf, name, persist) {
-    const bytes = new Uint8Array(buf);
-    if (persist) await quranSetAsset('audio', bytes, name || 'تلاوة القارئ', 'audio/mpeg');
-    if (quranAudioUrl) URL.revokeObjectURL(quranAudioUrl);
-    quranAudioUrl = URL.createObjectURL(new Blob([bytes], { type: (name || '').toLowerCase().endsWith('.m4a') ? 'audio/mp4' : 'audio/mpeg' }));
-    el.quranAudio.src = quranAudioUrl;
-    state.quran.assets.audioName = name || 'تلاوة القارئ';
-    saveState();
-    renderQuran();
-  }
-  function quranParseVerses(text) {
-    let raw = String(text || '').trim();
-    if (!raw) return [];
-    if (raw.startsWith('[') || raw.startsWith('{')) {
-      try {
-        const j = JSON.parse(raw);
-        const arr = Array.isArray(j) ? j : (j.verses || j.ayahs || []);
-        return arr.map(x => ({
-          surah: x.surah || x.sura || '', ayah: String(x.ayah || x.number || ''),
-          text: String(x.text || x.ayah_text || ''), page: Number(x.page) || 1,
-          start: x.start, end: x.end
-        })).filter(x => x.text);
-      } catch (e) {}
-    }
-    const out = [];
-    raw.split(/\r?\n/).forEach(line => {
-      const t = line.trim();
-      if (!t) return;
-      const parts = t.split(/\||\t/);
-      if (parts.length >= 2 && /^\d{1,3}$/.test(quranDigits(parts[1].trim()))) {
-        out.push({ surah: parts[0].trim(), ayah: quranDigits(parts[1].trim()), text: parts.slice(2).join(' ').trim() || parts[0].trim(), page: 1 });
-      } else {
-        out.push({ surah: '', ayah: String(out.length + 1), text: t, page: 1 });
-      }
-    });
-    return out.filter(x => x.text);
-  }
+  function quranPopulateSurahSelect() { if (!el.quranSurahSelect) return; el.quranSurahSelect.innerHTML = ''; quranSurahsMeta.forEach(s => { const o = document.createElement('option'); o.value = String(s.num); o.textContent = s.num + '. ' + s.name.replace(/^سُورَةُ\s*/, ''); el.quranSurahSelect.appendChild(o); }); }
+  function quranPopulateAyahSelect(surahNum, selectedAyah) { const s = quranSurahByNum(surahNum); if (!s || !el.quranAyahSelect) return; el.quranAyahSelect.innerHTML = ''; for (let i = 1; i <= s.ayahCount; i++) { const o = document.createElement('option'); o.value = String(i); o.textContent = 'آية ' + i; el.quranAyahSelect.appendChild(o); } el.quranAyahSelect.value = String(clamp(Number(selectedAyah) || 1, 1, s.ayahCount)); }
+  async function quranLoadPdfBytes(buf, name, persistAsCustom) { const bytes = new Uint8Array(buf); const lib = await ensurePdfJs(); quranDoc = await lib.getDocument({ data: bytes.slice() }).promise; quranDocIsCustom = true; if (persistAsCustom) { try { await quranSetAsset('pdf-custom', bytes, name || 'مصحف مرفوع', 'application/pdf'); } catch (e) {} } state.quran.assets.pdfName = name || 'مصحف مرفوع'; el.quranEmpty.hidden = true; saveState(); await quranRenderPage(Math.min(state.quran.page || 1, quranDoc.numPages)); renderQuran(); }
+  async function quranSetAudioBytes(buf, name, persist) { const bytes = new Uint8Array(buf); if (persist) { try { await quranSetAsset('audio-custom', bytes, name || 'تلاوة القارئ', 'audio/mpeg'); } catch (e) {} } if (quranAudioUrl && quranAudioUrl.startsWith('blob:')) URL.revokeObjectURL(quranAudioUrl); quranAudioUrl = URL.createObjectURL(new Blob([bytes], { type: (name || '').toLowerCase().endsWith('.m4a') ? 'audio/mp4' : 'audio/mpeg' })); el.quranAudio.src = quranAudioUrl; el.quranAudio.dataset.surahNum = ''; state.quran.assets.audioName = name || 'تلاوة القارئ'; state.quran.audioIsCustom = true; saveState(); renderQuran(); }
+  function quranParseVerses(text) { let raw = String(text || '').trim(); if (!raw) return []; if (raw.startsWith('[') || raw.startsWith('{')) { try { const j = JSON.parse(raw); const arr = Array.isArray(j) ? j : (j.verses || j.ayahs || []); return arr.map(x => ({ surahNum: Number(x.surahNum||x.chapter||0)||0, surah: x.surah || x.sura || '', ayah: Number(x.ayah || x.number || 0)||0, text: String(x.text || x.ayah_text || ''), page: Number(x.page) || 1 })).filter(x => x.text); } catch (e) {} } const out = []; raw.split(/\r?\n/).forEach(line => { const t = line.trim(); if (!t) return; const parts = t.split(/\||\t/); if (parts.length >= 2 && /^\d{1,3}$/.test(quranDigits(parts[1].trim()))) { out.push({ surahNum: 0, surah: parts[0].trim(), ayah: parseInt(quranDigits(parts[1].trim()),10), text: parts.slice(2).join(' ').trim() || parts[0].trim(), page: 1 }); } else { out.push({ surahNum:0, surah:'', ayah: out.length + 1, text: t, page: 1 }); } }); return out.filter(x => x.text); }
   function renderQuran() {
-    if (!el.quranPanel) return;
-    const q = state.quran;
-    const pdfReady = !!q.assets.pdfName;
-    const audioReady = !!q.assets.audioName;
-    el.quranPdfStatus.textContent = pdfReady ? q.assets.pdfName : 'لم يُضف بعد';
-    el.quranPdfStatus.classList.toggle('ready', pdfReady);
-    el.quranAudioStatus.textContent = audioReady ? q.assets.audioName : 'لم تُضف بعد';
-    el.quranAudioStatus.classList.toggle('ready', audioReady);
-    el.quranTextStatus.textContent = quranVerses.length ? `تم تحميل ${quranVerses.length} آية/سطر للمطابقة` : '';
-    el.quranHint.textContent = pdfReady && audioReady
-      ? 'المصحف وتلاوة القارئ جاهزان للتلاوة والتصحيح'
-      : (pdfReady ? 'المصحف جاهز — أضف تلاوة القارئ' : 'بانتظار مصحف PDF وتلاوة القارئ');
-    if (document.activeElement !== el.quranSurahInput) el.quranSurahInput.value = q.surah || '';
-    if (document.activeElement !== el.quranAyahInput) el.quranAyahInput.value = q.ayah || '';
-    if (document.activeElement !== el.quranExpectedInput && !quranLastCorrection) {
-      el.quranExpectedInput.value = q.expectedText || '';
-    }
+    if (!el.quranPanel) return; const q = state.quran;
+    el.quranPdfStatus.textContent = quranDocIsCustom ? (q.assets.pdfName || 'مصحف مرفوع') : 'المصحف الشريف (مدمج • 604 صفحة)'; el.quranPdfStatus.classList.add('ready');
+    const sMeta = quranSurahByNum(q.surahNum || (el.quranSurahSelect && el.quranSurahSelect.value) || 1);
+    el.quranAudioStatus.textContent = q.audioIsCustom ? (q.assets.audioName || 'تلاوة مرفوعة') : (sMeta ? ('التلاوة الأصلية: ' + sMeta.name.replace(/^سُورَةُ\s*/, '')) : 'التلاوة الأصلية جاهزة'); el.quranAudioStatus.classList.add('ready');
+    el.quranTextStatus.textContent = quranVerses.length ? `النص القرآني محمّل (${quranVerses.length} آية) — التصحيح كلمة بكلمة جاهز` : '';
+    el.quranHint.textContent = 'المصحف وتلاوة القارئ الأصلية جاهزان — اختر سورة وآية ثم ابدأ التلاوة';
+    if (el.quranSurahSelect && q.surahNum && el.quranSurahSelect.value !== String(q.surahNum)) el.quranSurahSelect.value = String(q.surahNum);
+    if (el.quranAyahSelect && q.ayah && el.quranAyahSelect.value !== String(q.ayah)) el.quranAyahSelect.value = String(q.ayah);
+    if (document.activeElement !== el.quranExpectedInput && !quranLastCorrection) el.quranExpectedInput.value = q.expectedText || '';
     if (document.activeElement !== el.quranPageInput) el.quranPageInput.value = String(q.page || 1);
-    if (quranDoc) el.quranPageLabel.textContent = `صفحة ${q.page} من ${quranDoc.numPages}`;
+    el.quranPageLabel.textContent = `صفحة ${q.page || 1} من ${QURAN_TOTAL_PAGES}`;
     if (!quranLastCorrection) quranShowExpected(null);
-    const total = Object.keys(q.memorized || {}).length;
-    const pctAll = quranVerses.length ? Math.round((total / quranVerses.length) * 100) : (total ? 100 : 0);
-    el.quranMemorizedCount.textContent = String(total);
-    el.quranCorrectionCount.textContent = String(q.corrections || 0);
-    el.quranPercent.textContent = Math.min(100, pctAll) + '%';
-    el.quranProgressFill.style.width = Math.min(100, pctAll) + '%';
-    el.quranLog.innerHTML = '';
-    const logs = (q.log || []).slice().reverse().slice(0, 12);
-    if (!logs.length) {
-      const d = document.createElement('div');
-      d.className = 'quran-log-item';
-      d.textContent = 'ستظهر هنا آخر آياتك المحفوظة وتصحيحاتك الصوتية.';
-      el.quranLog.appendChild(d);
-    } else {
-      logs.forEach(item => {
-        const d = document.createElement('div');
-        d.className = 'quran-log-item' + (item.error ? ' has-error' : '');
-        const t = document.createElement('span');
-        t.className = 'quran-log-time';
-        t.textContent = new Date(item.at).toLocaleDateString('ar-DZ') + ' • ';
-        d.appendChild(t);
-        d.appendChild(document.createTextNode(item.text));
-        el.quranLog.appendChild(d);
-      });
-    }
+    const total = Object.keys(q.memorized || {}).length; const pctAll = quranVerses.length ? Math.round((total / quranVerses.length) * 100) : 0;
+    el.quranMemorizedCount.textContent = String(total); el.quranCorrectionCount.textContent = String(q.corrections || 0); el.quranPercent.textContent = Math.min(100, pctAll) + '%'; el.quranProgressFill.style.width = Math.min(100, pctAll) + '%';
+    el.quranLog.innerHTML = ''; const logs = (q.log || []).slice().reverse().slice(0, 12); if (!logs.length) { const d = document.createElement('div'); d.className = 'quran-log-item'; d.textContent = 'ستظهر هنا آخر آياتك المحفوظة وتصحيحاتك الصوتية.'; el.quranLog.appendChild(d); } else logs.forEach(item => { const d = document.createElement('div'); d.className = 'quran-log-item' + (item.error ? ' has-error' : ''); const t = document.createElement('span'); t.className = 'quran-log-time'; t.textContent = new Date(item.at).toLocaleDateString('ar-DZ') + ' • '; d.appendChild(t); d.appendChild(document.createTextNode(item.text)); el.quranLog.appendChild(d); });
   }
   async function initQuran() {
+    quranInitData(); quranPopulateSurahSelect();
+    const startSurah = Number(state.quran.surahNum) || 1; const startAyah = Number(state.quran.ayah) || 1; quranPopulateAyahSelect(startSurah, startAyah); if (el.quranSurahSelect) el.quranSurahSelect.value = String(startSurah);
+    const v = quranFindVerse(startSurah, startAyah); if (v && !state.quran.expectedText) { state.quran.surahNum = v.surahNum; state.quran.surah = v.surah; state.quran.ayah = v.ayah; state.quran.expectedText = v.text; state.quran.page = v.page; }
+    if (v && state.quran.expectedText && !el.quranExpectedInput.value) el.quranExpectedInput.value = state.quran.expectedText;
+    // تهيئة صوت السورة فوراً دون انتظار تحميل أي صفحة
+    quranEnsureAudioForCurrentSurah(false).catch(() => {});
     renderQuran();
     try {
-      const pdfRec = await quranGetAsset('pdf');
-      if (pdfRec && pdfRec.data) await quranLoadPdfBytes(pdfRec.data, pdfRec.name, false);
-      else if (QURAN_PDF_URL) {
-        const r = await fetch(QURAN_PDF_URL);
-        if (r.ok) await quranLoadPdfBytes(await r.arrayBuffer(), 'المصحف الشريف', true);
-      }
-      const audioRec = await quranGetAsset('audio');
-      if (audioRec && audioRec.data) await quranSetAudioBytes(audioRec.data, audioRec.name, false);
-      else if (QURAN_AUDIO_URL) {
-        const r = await fetch(QURAN_AUDIO_URL);
-        if (r.ok) await quranSetAudioBytes(await r.arrayBuffer(), 'تلاوة القارئ', true);
-      }
-      const txtRec = await quranGetAsset('verses');
-      if (txtRec && txtRec.data) {
-        const parsed = quranParseVerses(typeof txtRec.data === 'string' ? txtRec.data : new TextDecoder().decode(txtRec.data));
-        if (parsed.length) quranVerses = parsed;
-      }
-      if (quranVerses.length) {
-        state.quran.assets.textCount = quranVerses.length;
-        saveState();
-      }
-      renderQuran();
-    } catch (e) {}
+      const audioRec = await quranGetAsset('audio-custom'); if (audioRec && audioRec.data) await quranSetAudioBytes(audioRec.data, audioRec.name, false);
+      const pdfRec = await quranGetAsset('pdf-custom'); if (pdfRec && pdfRec.data) { await quranLoadPdfBytes(pdfRec.data, pdfRec.name, false); return; }
+      await quranRenderPage(state.quran.page || (v ? v.page : 1));
+    } catch (e) { /* سيُعاد المحاولة عند التنقل */ }
   }
   function bindQuran() {
-    const pick = id => document.getElementById(id);
-    ['quranUploadPdfBtn', 'quranEmptyUploadBtn'].forEach(id => {
-      const b = pick(id);
-      if (b) b.addEventListener('click', () => el.quranPdfInput.click());
-    });
-    el.quranPdfInput.addEventListener('change', async e => {
-      const f = (e.target.files || [])[0];
-      e.target.value = '';
-      if (!f) return;
-      try {
-        showToast('جارٍ تجهيز المصحف...');
-        await quranLoadPdfBytes(await f.arrayBuffer(), f.name, true);
-        showToast('تم حفظ المصحف على جهازك بنجاح 📖');
-      } catch (err) { showToast('تعذّر فتح ملف المصحف PDF.'); }
-    });
+    ['quranUploadPdfBtn', 'quranEmptyUploadBtn'].forEach(id => { const b = document.getElementById(id); if (b) b.addEventListener('click', () => el.quranPdfInput.click()); });
+    el.quranPdfInput.addEventListener('change', async e => { const f = (e.target.files || [])[0]; e.target.value = ''; if (!f) return; try { showToast('جارٍ تجهيز المصحف...'); await quranLoadPdfBytes(await f.arrayBuffer(), f.name, true); showToast('تم حفظ المصحف على جهازك بنجاح 📖'); } catch (err) { showToast('تعذّر فتح ملف المصحف PDF.'); } });
     el.quranUploadAudioBtn.addEventListener('click', () => el.quranAudioInput.click());
-    el.quranAudioInput.addEventListener('change', async e => {
-      const f = (e.target.files || [])[0];
-      e.target.value = '';
-      if (!f) return;
-      try {
-        await quranSetAudioBytes(await f.arrayBuffer(), f.name, true);
-        showToast('تم حفظ تلاوة القارئ على جهازك 🎧');
-      } catch (err) { showToast('تعذّر حفظ ملف الصوت.'); }
-    });
+    el.quranAudioInput.addEventListener('change', async e => { const f = (e.target.files || [])[0]; e.target.value = ''; if (!f) return; try { await quranSetAudioBytes(await f.arrayBuffer(), f.name, true); showToast('تم حفظ تلاوة القارئ على جهازك 🎧'); } catch (err) { showToast('تعذّر حفظ ملف الصوت.'); } });
     el.quranUploadTextBtn.addEventListener('click', () => el.quranTextInput.click());
-    el.quranTextInput.addEventListener('change', async e => {
-      const f = (e.target.files || [])[0];
-      e.target.value = '';
-      if (!f) return;
-      try {
-        const parsed = quranParseVerses(await f.text());
-        if (!parsed.length) { showToast('لم يُعثر على آيات في الملف.'); return; }
-        quranVerses = parsed;
-        await quranSetAsset('verses', JSON.stringify(parsed), f.name, 'application/json');
-        state.quran.assets.textCount = parsed.length;
-        saveState(); renderQuran();
-        quranSelectVerse(parsed[0], true);
-        showToast(`تم تحميل ${parsed.length} آية للمطابقة الصوتية.`);
-      } catch (err) { showToast('تعذّر قراءة ملف الآيات.'); }
-    });
-    el.quranExtractBtn.addEventListener('click', async () => {
-      if (!quranDoc) { showToast('ارفع مصحف PDF أولاً.'); return; }
-      try {
-        showToast('جارٍ استخراج نص المصحف...');
-        const out = [];
-        for (let p = 1; p <= quranDoc.numPages; p++) {
-          const page = await quranDoc.getPage(p);
-          const tc = await page.getTextContent();
-          let cur = '';
-          const lines = [];
-          for (const it of tc.items) {
-            if (!it.str) continue;
-            if (it.hasEOL) { lines.push((cur + ' ' + it.str).trim()); cur = ''; }
-            else cur += ' ' + it.str;
-          }
-          if (cur.trim()) lines.push(cur.trim());
-          lines.forEach(line => {
-            const clean = line.replace(/[\u06D6-\u06ED]/g, '').replace(/\s+/g, ' ').trim();
-            if (clean.length >= 4) out.push({ surah: '', ayah: String(out.length + 1), text: clean, page: p });
-          });
-        }
-        if (!out.length) { showToast('ملف PDF لا يحتوي على طبقة نص قابلة للاستخراج.'); return; }
-        quranVerses = out;
-        await quranSetAsset('verses', JSON.stringify(out), 'نص المصحف المستخرج', 'application/json');
-        state.quran.assets.textCount = out.length;
-        quranSelectVerse(out.find(v => v.page === state.quran.page) || out[0], false);
-        saveState(); renderQuran();
-        showToast(`تم استخراج ${out.length} سطراً من المصحف للمطابقة.`);
-      } catch (e) { showToast('تعذّر استخراج النص من المصحف.'); }
-    });
-    el.quranPrevPageBtn.addEventListener('click', () => quranRenderPage(state.quran.page - 1));
-    el.quranNextPageBtn.addEventListener('click', () => quranRenderPage(state.quran.page + 1));
+    el.quranTextInput.addEventListener('change', async e => { const f = (e.target.files || [])[0]; e.target.value = ''; if (!f) return; try { const parsed = quranParseVerses(await f.text()); if (!parsed.length) { showToast('لم يُعثر على آيات في الملف.'); return; } quranVerses = parsed; await quranSetAsset('verses', JSON.stringify(parsed), f.name, 'application/json'); state.quran.assets.textCount = parsed.length; saveState(); renderQuran(); quranSelectVerse(parsed[0], true); showToast(`تم تحميل ${parsed.length} آية للمطابقة الصوتية.`); } catch (err) { showToast('تعذّر قراءة ملف الآيات.'); } });
+    el.quranExtractBtn.addEventListener('click', () => showToast('النص القرآني الكامل (6236 آية) مدمج بالفعل للتصحيح كلمة بكلمة.'));
+    el.quranPrevPageBtn.addEventListener('click', () => quranRenderPage((state.quran.page || 1) - 1));
+    el.quranNextPageBtn.addEventListener('click', () => quranRenderPage((state.quran.page || 1) + 1));
     el.quranPageInput.addEventListener('change', e => quranRenderPage(e.target.value));
-    el.quranZoomInBtn.addEventListener('click', () => { state.quran.scale = clamp(state.quran.scale + 0.15, 0.6, 2.4); quranRenderPage(state.quran.page); });
-    el.quranZoomOutBtn.addEventListener('click', () => { state.quran.scale = clamp(state.quran.scale - 0.15, 0.6, 2.4); quranRenderPage(state.quran.page); });
-    el.quranMarkBtn.addEventListener('click', () => {
-      quranMarkMemorized(quranCurrentRef(), quranLastCorrection ? 1 : 0);
-      showToast('تم حفظ هذه الآية في تقدّم الحفظ ✓');
-    });
-    el.quranLoadAyahBtn.addEventListener('click', () => {
-      const v = quranFindVerse(el.quranSurahInput.value, el.quranAyahInput.value);
-      if (v) { quranSelectVerse(v, true); showToast('تم تحميل نص الآية.'); }
-      else {
-        state.quran.surah = el.quranSurahInput.value.trim();
-        state.quran.ayah = quranDigits(el.quranAyahInput.value.trim());
-        state.quran.expectedText = el.quranExpectedInput.value.trim();
-        quranResetFeedback(); saveState(); renderQuran();
-        showToast(state.quran.expectedText ? 'تم اعتماد النص المكتوب للتصحيح.' : 'اكتب نص الآية أو ارفع ملف الآيات.');
-      }
-    });
-    el.quranExpectedInput.addEventListener('input', () => {
-      state.quran.expectedText = el.quranExpectedInput.value.trim();
-      quranResetFeedback();
-      saveState();
-    });
-    el.quranPlayBtn.addEventListener('click', () => {
-      if (!quranAudioUrl) { showToast('ارفع تلاوة القارئ أولاً لتشغيل الصوت.'); return; }
-      quranResetFeedback();
-      el.quranAudio.currentTime = Number(state.quran.timings && state.quran.timings[quranCurrentRef()] && state.quran.timings[quranCurrentRef()].start) || 0;
-      el.quranAudio.play().catch(() => showToast('تعذّر تشغيل ملف الصوت.'));
-    });
+    el.quranZoomInBtn.addEventListener('click', () => { state.quran.scale = clamp((state.quran.scale || 1) + 0.15, 0.6, 2.4); quranApplyZoom(); saveState(); });
+    el.quranZoomOutBtn.addEventListener('click', () => { state.quran.scale = clamp((state.quran.scale || 1) - 0.15, 0.6, 2.4); quranApplyZoom(); saveState(); });
+    el.quranMarkBtn.addEventListener('click', () => { quranMarkMemorized(quranCurrentRef(), quranLastCorrection ? 1 : 0); showToast('تم حفظ هذه الآية في تقدّم الحفظ ✓'); });
+    if (el.quranSurahSelect) el.quranSurahSelect.addEventListener('change', () => { const surahNum = Number(el.quranSurahSelect.value || 1); quranPopulateAyahSelect(surahNum, 1); const v = quranFindVerse(surahNum, 1); if (v) { quranSelectVerse(v, true); if (v.page !== state.quran.page) quranRenderPage(v.page).catch(()=>{}); } });
+    if (el.quranAyahSelect) el.quranAyahSelect.addEventListener('change', () => { const surahNum = Number(el.quranSurahSelect.value || 1); const ayah = Number(el.quranAyahSelect.value || 1); const v = quranFindVerse(surahNum, ayah); if (v) { quranSelectVerse(v, true); if (v.page !== state.quran.page) quranRenderPage(v.page).catch(()=>{}); } });
+    el.quranLoadAyahBtn.addEventListener('click', () => { const v = quranFindVerse(el.quranSurahInput.value, el.quranAyahInput.value); if (v) { quranSelectVerse(v, true); showToast('تم تحميل نص الآية.'); } });
+    el.quranExpectedInput.addEventListener('input', () => { state.quran.expectedText = el.quranExpectedInput.value.trim(); quranResetFeedback(); saveState(); });
+    el.quranPlayBtn.addEventListener('click', async () => { quranResetFeedback(); el.quranAyahAudio.pause(); await quranEnsureAudioForCurrentSurah(true); });
+    el.quranAyahPlayBtn.addEventListener('click', () => { quranResetFeedback(); el.quranAudio.pause(); if (!quranPlayAyahAudio(quranCurrentVerse())) showToast('اختر سورة وآية أولاً.'); else el.quranMicStatus.textContent = 'تلاوة الآية بصوت الشيخ ماهر المعيقلي — استمع ثم تلُ بالمايك.'; });
     el.quranAudio.addEventListener('pause', () => { state.quran.audioSec = el.quranAudio.currentTime || 0; saveState(); });
-    el.quranMicBtn.addEventListener('click', () => {
-      if (quranRecording) { quranPendingGeminiEval = !!quranRecorder; quranFinishMic(false, '', 'أوقفته يدوياً'); }
-      else quranStartMic();
-    });
-    el.quranRepeatBtn.addEventListener('click', () => {
-      if (quranLastCorrection) quranPlayCorrectionVoice(quranLastCorrection.cmp.expectedWord + '، ' + quranExpectedText());
-      else quranPlayCorrectionVoice(quranExpectedText());
-    });
-    window.addEventListener('resize', () => { if (quranDoc) quranRenderPage(state.quran.page); });
+    el.quranMicBtn.addEventListener('click', () => { if (quranRecording) { quranPendingGeminiEval = !!quranRecorder; quranFinishMic(false, '', 'أوقفته يدوياً'); } else quranStartMic(); });
+    el.quranRepeatBtn.addEventListener('click', () => { if (quranLastCorrection) quranPlayCorrectionVoice(quranLastCorrection.cmp.expectedWord + '، ' + quranExpectedText(), quranCurrentVerse()); else quranPlayCorrectionVoice(quranExpectedText(), quranCurrentVerse()); });
+    window.addEventListener('resize', () => { if (quranDocIsCustom && quranDoc) quranRenderPage(state.quran.page); });
   }
 
   function bindTasks() {

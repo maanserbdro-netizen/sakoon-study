@@ -1,7 +1,8 @@
-const CACHE = 'sakoon-v26';
+const CACHE = 'sakoon-v28';
 const ASSETS = [
   './',
   './index.html',
+  './quran-text.js',
   './manifest.webmanifest',
   './icon.svg',
   './icon-192.png',
@@ -23,16 +24,19 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const isPage = event.request.mode === 'navigate';
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const updated = fetch(event.request).then((res) => {
-        if (res && res.status === 200 && res.type === 'basic') {
-          const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put(event.request, copy));
-        }
-        return res;
-      }).catch(() => cached);
-      return cached || updated;
+    fetch(event.request).then((res) => {
+      if (res && res.status === 200 && (res.type === 'basic' || event.request.url.startsWith(self.location.origin))) {
+        const copy = res.clone();
+        caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+      }
+      return res;
+    }).catch(async () => {
+      const cached = await caches.match(event.request);
+      if (cached) return cached;
+      if (isPage) return caches.match('./index.html');
+      return Response.error();
     })
   );
 });
