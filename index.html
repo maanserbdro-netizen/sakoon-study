@@ -2507,19 +2507,15 @@
             </div>
 
             <div class="quran-box">
-              <div class="quran-asset-title">🎙 التلاوة والتصحيح بصوت القارئ</div>
-              <div class="quran-ayah-row" style="display:none">
-                <input id="quranSurahInput" type="hidden" />
-                <input id="quranAyahInput" type="hidden" />
-                <button id="quranLoadAyahBtn" type="button" style="display:none"></button>
-              </div>
-              <textarea class="input" id="quranExpectedInput" rows="2" placeholder="نص الآية المراد تصحيحها (يُملأ تلقائياً من المصحف، ويمكنك تعديله)"></textarea>
-              <div class="quran-expected" id="quranExpected">أضف مصحف PDF أو نص الآيات ليظهر النص المطلوب تصحيحه هنا.</div>
-              <div class="quran-actions">
+              <div class="quran-asset-title">🎙 التلاوة والتصحيح</div>
+              <div class="quran-status" id="quranSelectedRef" style="margin-bottom:8px;font-weight:700;color:var(--accent-2)">الآية المحددة: —</div>
+              <div class="quran-expected" id="quranExpected">اختر سورة وآية من القائمة ليظهر النص هنا.</div>
+              <textarea id="quranExpectedInput" hidden></textarea>
+              <div class="quran-actions" style="margin-top:10px;">
                 <button class="btn btn-primary" id="quranPlayBtn" type="button">▶ تشغيل تلاوة القارئ</button>
                 <button class="btn quran-mic" id="quranMicBtn" type="button">🎙 ابدأ التلاوة للتحقق</button>
               </div>
-              <div class="quran-status" id="quranMicStatus">شغّل تلاوة القارئ للاستماع، ثم اضغط «ابدأ التلاوة للتحقق» واقرأ الآية؛ إذا أخطأت سيصدر صوت تنبيه ويظهر لك موضع الخطأ.</div>
+              <div class="quran-status" id="quranMicStatus">اختر الآية، ثم شغّل التلاوة للاستماع أو اضغط «ابدأ التلاوة للتحقق» واقرأ نفس الآية.</div>
               <div class="quran-feedback" id="quranFeedback" hidden></div>
             </div>
 
@@ -2887,7 +2883,7 @@
     'quranZoomInBtn','quranZoomOutBtn','quranMarkBtn','quranViewerWrap','quranCanvas','quranPageImg','quranEmpty',
     'quranEmptyUploadBtn','quranUploadPdfBtn','quranPdfInput','quranPdfStatus','quranUploadAudioBtn',
     'quranAudioInput','quranAudioStatus','quranAudio','quranAyahAudio','quranUploadTextBtn','quranTextInput','quranExtractBtn',
-    'quranTextStatus','quranReciterSelect','quranSurahSelect','quranAyahSelect','quranSurahInput','quranAyahInput','quranLoadAyahBtn','quranExpectedInput','quranExpected','quranPlayBtn',
+    'quranTextStatus','quranReciterSelect','quranSurahSelect','quranAyahSelect','quranExpectedInput','quranExpected','quranSelectedRef','quranPlayBtn',
     'quranMicBtn','quranMicStatus','quranFeedback','quranMemorizedCount','quranCorrectionCount',
     'quranPercent','quranProgressFill','quranLog'];
   ids.forEach(id => { el[id] = document.getElementById(id); });
@@ -7892,11 +7888,9 @@ end $$;`;
   }
   function quranCurrentVerse() { return quranFindVerse(state.quran.surahNum, state.quran.ayah); }
   function quranExpectedText() {
-    const typed = (el.quranExpectedInput && el.quranExpectedInput.value || '').trim();
-    if (typed && typed !== String(state.quran.expectedText || '').trim()) return typed;
     const v = quranCurrentVerse();
     if (v && v.text) return String(v.text).trim();
-    return typed || String(state.quran.expectedText || '').trim();
+    return String(state.quran.expectedText || '').trim();
   }
   function quranShowExpected(cmp) {
     const text = quranExpectedText();
@@ -8020,9 +8014,12 @@ end $$;`;
   async function quranStartMic() {
     const expected = quranExpectedText(); if (!expected) { showToast('اختر سورة وآية أولاً ليتمكّن التصحيح من العمل.'); return; }
     quranResetFeedback();
+    // ثبّت الآية الحالية قبل البدء حتى لا يتغيّر النص أثناء التحقق
+    const v = quranCurrentVerse(); if (v) quranSelectVerse(v, false);
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition; const canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
     if (!SR && !canRecord) { showToast('المتصفح لا يدعم المايك؛ استخدم Chrome أو Safari.'); return; }
-    el.quranExpectedInput.value = expected; quranRecording = true; el.quranMicBtn.classList.add('recording'); el.quranMicBtn.textContent = '■ إيقاف التحقق'; el.quranMicStatus.textContent = 'أتلُ الآية كاملة الآن... اضغط «إيقاف التحقق» عندما تنتهي، ثم سيظهر لك نتيجة التصحيح.';
+    quranRecording = true; el.quranMicBtn.classList.add('recording'); el.quranMicBtn.textContent = '■ إيقاف التحقق';
+    el.quranMicStatus.textContent = 'اقرأ الآن: ' + quranCurrentRef() + ' — ثم اضغط «إيقاف التحقق».';
     let finalText = '';
     if (canRecord) { try { const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find(m => window.MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)); quranChunks = []; quranRecorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined); quranRecorder.ondataavailable = e => { if (e.data && e.data.size) quranChunks.push(e.data); }; quranRecorder.onstop = () => { stream.getTracks().forEach(t => t.stop()); }; quranRecorder.start(); } catch (e) { quranRecorder = null; } }
     if (SR) {
@@ -8120,11 +8117,18 @@ end $$;`;
     } catch (e) { if (seq !== quranRenderSeq) return; el.quranMicStatus.textContent = 'تعذّر تحميل صفحة المصحف. تحقق من الاتصال ثم أعد المحاولة.'; }
   }
   function quranSelectVerse(v, persist) {
-    if (!v) return; state.quran.surahNum = v.surahNum; state.quran.surah = v.surah; state.quran.ayah = v.ayah; state.quran.expectedText = String(v.text || '');
-    if (el.quranSurahSelect) el.quranSurahSelect.value = String(v.surahNum); quranPopulateAyahSelect(v.surahNum, v.ayah);
-    if (el.quranSurahInput) el.quranSurahInput.value = state.quran.surah; if (el.quranAyahInput) el.quranAyahInput.value = String(state.quran.ayah);
-    if (el.quranExpectedInput) el.quranExpectedInput.value = state.quran.expectedText; quranResetFeedback();
-    if (!state.quran.audioIsCustom) quranEnsureAudioForCurrentSurah(false).catch(() => {}); if (persist) { saveState(); renderQuran(); }
+    if (!v) return;
+    state.quran.surahNum = v.surahNum;
+    state.quran.surah = v.surah;
+    state.quran.ayah = v.ayah;
+    state.quran.expectedText = String(v.text || '');
+    if (el.quranSurahSelect) el.quranSurahSelect.value = String(v.surahNum);
+    quranPopulateAyahSelect(v.surahNum, v.ayah);
+    if (el.quranAyahSelect) el.quranAyahSelect.value = String(v.ayah);
+    quranResetFeedback();
+    if (el.quranSelectedRef) el.quranSelectedRef.textContent = 'الآية المحددة: ' + quranCurrentRef() + ' (صفحة ' + (v.page || state.quran.page || 1) + ')';
+    if (!state.quran.audioIsCustom) quranEnsureAudioForCurrentSurah(false).catch(() => {});
+    if (persist) { saveState(); renderQuran(); }
   }
   function quranPopulateReciterSelect() { if (!el.quranReciterSelect) return; el.quranReciterSelect.innerHTML = ''; QURAN_RECITERS.forEach(r => { const o = document.createElement('option'); o.value = r.id; o.textContent = r.name; el.quranReciterSelect.appendChild(o); }); el.quranReciterSelect.value = quranReciter().id; }
   function quranPopulateSurahSelect() { if (!el.quranSurahSelect) return; el.quranSurahSelect.innerHTML = ''; quranSurahsMeta.forEach(s => { const o = document.createElement('option'); o.value = String(s.num); o.textContent = s.num + '. ' + s.name.replace(/^سُورَةُ\s*/, ''); el.quranSurahSelect.appendChild(o); }); }
@@ -8143,7 +8147,7 @@ end $$;`;
     el.quranHint.textContent = 'المصحف وتلاوة القارئ الأصلية جاهزان — اختر سورة وآية ثم ابدأ التلاوة';
     if (el.quranSurahSelect && q.surahNum && el.quranSurahSelect.value !== String(q.surahNum)) el.quranSurahSelect.value = String(q.surahNum);
     if (el.quranAyahSelect && q.ayah && el.quranAyahSelect.value !== String(q.ayah)) el.quranAyahSelect.value = String(q.ayah);
-    if (document.activeElement !== el.quranExpectedInput && !quranLastCorrection) el.quranExpectedInput.value = q.expectedText || '';
+    if (el.quranSelectedRef) { const v = quranCurrentVerse(); el.quranSelectedRef.textContent = 'الآية المحددة: ' + quranCurrentRef() + (v ? ' (صفحة ' + v.page + ')' : ''); }
     if (document.activeElement !== el.quranPageInput) el.quranPageInput.value = String(q.page || 1);
     el.quranPageLabel.textContent = `صفحة ${q.page || 1} من ${QURAN_TOTAL_PAGES}`;
     if (!quranLastCorrection) quranShowExpected(null);
@@ -8188,8 +8192,7 @@ end $$;`;
     el.quranMarkBtn.addEventListener('click', () => { quranMarkMemorized(quranCurrentRef(), quranLastCorrection ? 1 : 0); showToast('تم حفظ هذه الآية في تقدّم الحفظ ✓'); });
     if (el.quranSurahSelect) el.quranSurahSelect.addEventListener('change', () => { const surahNum = Number(el.quranSurahSelect.value || 1); quranPopulateAyahSelect(surahNum, 1); const v = quranFindVerse(surahNum, 1); if (v) { quranSelectVerse(v, true); if (v.page !== state.quran.page) quranRenderPage(v.page).catch(()=>{}); } });
     if (el.quranAyahSelect) el.quranAyahSelect.addEventListener('change', () => { const surahNum = Number(el.quranSurahSelect.value || 1); const ayah = Number(el.quranAyahSelect.value || 1); const v = quranFindVerse(surahNum, ayah); if (v) { quranSelectVerse(v, true); if (v.page !== state.quran.page) quranRenderPage(v.page).catch(()=>{}); } });
-    el.quranLoadAyahBtn.addEventListener('click', () => { const v = quranFindVerse(el.quranSurahInput.value, el.quranAyahInput.value); if (v) { quranSelectVerse(v, true); showToast('تم تحميل نص الآية.'); } });
-    el.quranExpectedInput.addEventListener('input', () => { state.quran.expectedText = el.quranExpectedInput.value.trim(); quranResetFeedback(); saveState(); });
+    // اختيار السورة/الآية يتم مباشرة من القائمتين أعلاه.
     el.quranPlayBtn.addEventListener('click', async () => { quranResetFeedback(); el.quranAyahAudio.pause(); await quranEnsureAudioForCurrentSurah(true); });
     el.quranAudio.addEventListener('pause', () => { state.quran.audioSec = el.quranAudio.currentTime || 0; saveState(); });
     el.quranMicBtn.addEventListener('click', () => {
