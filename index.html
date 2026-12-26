@@ -7991,14 +7991,42 @@ end $$;`;
     if (!hasGeminiKey()) throw new Error('NO_KEY');
     const buf = await blob.arrayBuffer(); const b64 = arrayBufferToBase64(new Uint8Array(buf));
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`;
-    const prompt = 'أنت مُصحّح تلاوة القرآن الكريم. استمع للتلاوة العربية المرفقة وقارنها بالآية المطلوبة كلمة بكلمة، مع تجاهل التشكيل واختلاف ألف المدّ.\nالآية المطلوبة: ' + expected + '\nأرجع JSON فقط: {"recognized":"ما تلاه القارئ","first_error":"أول كلمة أخطأ فيها أو فارغ إن لم يخطئ","correct_word":"الكلمة الصحيحة"}';
-    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: blob.type || 'audio/webm', data: b64 } }] }], generationConfig: { temperature: 0, maxOutputTokens: 500 } }) });
+    const prompt = 'أنت مُصحّح تلاوة قرآن كريم. استمع إلى التسجيل الصوتي وقارنه بالآية المطلوبة بدقة.\nالآية المطلوبة: ' + expected + '\nالمطلوب: حدّد أول كلمة خاطئة فقط إن وُجد خطأ.\nأرجع JSON فقط بدون أي نص إضافي بهذا الشكل:\n{"verdict":"correct|wrong","recognized":"النص الذي قاله المستخدم","first_error":"الكلمة الخاطئة التي قالها أو فارغة","correct_word":"الكلمة الصحيحة من الآية أو فارغة"}\nإذا كانت التلاوة صحيحة اجعل verdict=correct وfirst_error وcorrect_word فارغتين.';
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: blob.type || 'audio/webm', data: b64 } }] }], generationConfig: { temperature: 0, maxOutputTokens: 300 } }) });
     if (!res.ok) throw new Error('API:' + res.status);
     const data = await res.json(); const txt = (((data.candidates || [])[0] || {}).content || {}).parts?.map(p => p.text || '').join('') || ''; const m = txt.match(/\{[\s\S]*\}/); return m ? JSON.parse(m[0]) : { recognized: txt };
   }
   function quranEvaluateWithGemini(blob, expected) {
-    el.quranMicStatus.textContent = 'جارٍ تدقيق التلاوة صوتياً وتحديد أول كلمة خاطئة...';
-    askGeminiQuranAudio(blob, expected).then(d => { const recognized = String(d && d.recognized || '').trim(); if (!recognized || recognized.startsWith('{')) throw new Error('EMPTY'); const cmp = quranCompare(expected, recognized); if (!cmp.ok && d.first_error && d.correct_word) { cmp.saidWord = String(d.first_error); cmp.expectedWord = String(d.correct_word); } if (cmp.ok) quranFinishMic(true, recognized); else quranOnMismatch(cmp, recognized); }).catch(() => { el.quranMicStatus.textContent = 'تعذّر التدقيق الصوتي الآلي؛ استمع لتلاوة القارئ ثم أعد التلاوة بالمايك.'; quranShowFeedback('<b>لم يُمكن تحليل الصوت تلقائياً.</b> استمع للقارئ وقارن تلاوتك، ثم أعد المحاولة.', false); });
+    const saidFallback = (typeof el.quranMicBtn._quranGetFinal === 'function') ? el.quranMicBtn._quranGetFinal() : '';
+    el.quranMicStatus.textContent = 'جارٍ تدقيق التلاوة صوتياً وتحديد الخطأ...';
+    askGeminiQuranAudio(blob, expected).then(d => {
+      const recognized = String(d && (d.recognized || d.recognized_text || d.transcript) || '').trim();
+      const firstErr = String(d && (d.first_error || d.wrong_word || d.said_word) || '').trim();
+      const correct = String(d && (d.correct_word || d.expected_word || d.right_word) || '').trim();
+      const verdict = String(d && (d.verdict || d.status || '')).toLowerCase();
+      if (verdict === 'correct' || verdict === 'ok' || d.correct === true) { quranFinishMic(true, recognized || expected); return; }
+      if (firstErr && correct) {
+        const cmp = quranCompare(expected, recognized || expected);
+        cmp.ok = false; cmp.partial = false; cmp.saidWord = firstErr; cmp.expectedWord = correct;
+        // حاول تحديد موضع الكلمة الصحيحة داخل الآية للتمييز
+        const idx = (cmp.expectedWords || []).findIndex(w => quranNorm(w) === quranNorm(correct));
+        if (idx >= 0) cmp.wrongIndex = idx;
+        quranOnMismatch(cmp, recognized || firstErr);
+        return;
+      }
+      if (recognized) {
+        const cmp = quranCompare(expected, recognized);
+        if (cmp.ok) quranFinishMic(true, recognized); else quranOnMismatch(cmp, recognized);
+        return;
+      }
+      // fallback لنص المتصفح إن وجد
+      if (saidFallback) { const cmp = quranCompare(expected, saidFallback); if (cmp.ok) quranFinishMic(true, saidFallback); else quranOnMismatch(cmp, saidFallback); return; }
+      throw new Error('EMPTY');
+    }).catch(() => {
+      if (saidFallback) { const cmp = quranCompare(expected, saidFallback); if (cmp.ok) quranFinishMic(true, saidFallback); else { quranOnMismatch(cmp, saidFallback); } return; }
+      el.quranMicStatus.textContent = 'تعذّر تحليل الصوت. تأكد من الاتصال/الميكروفون وأعد المحاولة.';
+      quranShowFeedback('<b>لم يُلتقط التحليل.</b> أعد المحاولة واقرأ الآية بوضوح قرب المايك.', false);
+    });
   }
   function quranFinishMic(ok, said, err) {
     const expected = quranExpectedText();
@@ -8201,8 +8229,18 @@ end $$;`;
         const said = (typeof el.quranMicBtn._quranGetFinal === 'function') ? el.quranMicBtn._quranGetFinal() : '';
         const rec = quranRecognition; quranRecognition = null; try { if (rec) rec.onend = null; } catch(e) {}
         try { if (rec) rec.stop(); } catch(e) {}
-        if (quranRecorder && quranRecorder.state !== 'inactive') { try { quranRecorder.stop(); } catch(e) {} }
-        quranFinishMic(false, said, said ? '' : 'no-speech');
+        const finish = () => {
+          const expected = quranExpectedText();
+          const blob = (quranRecorder && quranChunks.length) ? new Blob(quranChunks, { type: (quranRecorder && quranRecorder.mimeType) || 'audio/webm' }) : null;
+          quranStopMic();
+          // الأفضل: تقييم الصوت المسجّل عبر Gemini (أدق من نص المتصفح) عندما يتوفر المفتاح
+          if (blob && hasGeminiKey()) { quranEvaluateWithGemini(blob, expected); return; }
+          if (said) { const cmp = quranCompare(expected, said); if (cmp.ok) { quranFinishMic(true, said); } else { quranOnMismatch(cmp, said); } return; }
+          quranFinishMic(false, '', 'no-speech');
+        };
+        if (quranRecorder && quranRecorder.state !== 'inactive') {
+          try { quranRecorder.addEventListener('stop', finish, { once: true }); quranRecorder.stop(); } catch(e) { finish(); }
+        } else { finish(); }
       } else quranStartMic();
     });
     window.addEventListener('resize', () => { if (quranDocIsCustom && quranDoc) quranRenderPage(state.quran.page); });
