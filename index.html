@@ -2507,16 +2507,16 @@
             </div>
 
             <div class="quran-box">
-              <div class="quran-asset-title">🎙 التلاوة والتصحيح</div>
-              <div class="quran-status" id="quranSelectedRef" style="margin-bottom:8px;font-weight:700;color:var(--accent-2)">الآية المحددة: —</div>
-              <div class="quran-expected" id="quranExpected">اختر سورة وآية من القائمة ليظهر النص هنا.</div>
-              <textarea id="quranExpectedInput" hidden></textarea>
-              <div class="quran-actions" style="margin-top:10px;">
+              <div class="quran-asset-title">🎙 الاستماع والتحقق</div>
+              <div class="quran-actions">
                 <button class="btn btn-primary" id="quranPlayBtn" type="button">▶ تشغيل تلاوة القارئ</button>
                 <button class="btn quran-mic" id="quranMicBtn" type="button">🎙 ابدأ التلاوة للتحقق</button>
               </div>
-              <div class="quran-status" id="quranMicStatus">اختر الآية، ثم شغّل التلاوة للاستماع أو اضغط «ابدأ التلاوة للتحقق» واقرأ نفس الآية.</div>
+              <div class="quran-status" id="quranMicStatus">اختر السورة/الآية من القائمة أعلاه، ثم شغّل القارئ أو تحقّق من تلاوتك.</div>
               <div class="quran-feedback" id="quranFeedback" hidden></div>
+              <div id="quranExpected" hidden></div>
+              <div id="quranSelectedRef" hidden></div>
+              <textarea id="quranExpectedInput" hidden></textarea>
             </div>
 
             <div class="quran-box">
@@ -8127,6 +8127,7 @@ end $$;`;
     if (el.quranAyahSelect) el.quranAyahSelect.value = String(v.ayah);
     quranResetFeedback();
     if (el.quranSelectedRef) el.quranSelectedRef.textContent = 'الآية المحددة: ' + quranCurrentRef() + ' (صفحة ' + (v.page || state.quran.page || 1) + ')';
+    if (el.quranMicStatus && !quranRecording) el.quranMicStatus.textContent = 'جاهز: ' + quranCurrentRef() + ' — شغّل القارئ أو اضغط «ابدأ التلاوة للتحقق».';
     if (!state.quran.audioIsCustom) quranEnsureAudioForCurrentSurah(false).catch(() => {});
     if (persist) { saveState(); renderQuran(); }
   }
