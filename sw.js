@@ -1,4 +1,4 @@
-const CACHE = 'sakoon-v31';
+const CACHE = 'sakoon-v32';
 const ASSETS = [
   './',
   './index.html',
